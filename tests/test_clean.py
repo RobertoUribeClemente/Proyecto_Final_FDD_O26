@@ -1,0 +1,153 @@
+import pytest
+from pydantic import ValidationError
+
+from heardle.models import Song
+from heardle.pipeline.clean import aliases, clean_title
+from heardle.text import normalize
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Yonaguni", "Yonaguni"),
+        ("Peaches (feat. Daniel Caesar & Giveon)", "Peaches"),
+        ("Bohemian Rhapsody (Remastered 2011)", "Bohemian Rhapsody"),
+        ("Despacito (Remix) [feat. Justin Bieber]", "Despacito (Remix)"),
+        ("Hotel California - Live", "Hotel California"),
+        ("Ella Baila Sola", "Ella Baila Sola"),
+    ],
+)
+def test_clean_title_plan_examples(raw: str, expected: str) -> None:
+    assert clean_title(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Song (with Someone)", "Song"),
+        ("Song [ft. Guest]", "Song"),
+        ("Song (Live at Estadio Azteca)", "Song"),
+        ("Song - Single", "Song"),
+        ("Song (2011 Remaster)", "Song"),
+        ("Song (Live) (Remastered 2011)", "Song"),
+        ("Song (Remix) (Remastered 2020) [feat. Artist] - Live", "Song (Remix)"),
+        ("Song (feat. Artist) (Remix)", "Song (Remix)"),
+        ("Tití Me Preguntó (Live)", "Tití Me Preguntó"),
+        ("(Everything I Do) I Do It for You", "(Everything I Do) I Do It for You"),
+        ("99 Luftballons (German Version)", "99 Luftballons (German Version)"),
+        ("Spider-Man", "Spider-Man"),
+    ],
+)
+def test_clean_title_suffixes_and_meaningful_parens(raw: str, expected: str) -> None:
+    assert clean_title(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Movement I - Movement II - 2011 Remaster", "Movement I - Movement II"),
+        ("Song - Live at Wembley / Second Song", "Song / Second Song"),
+        ("Song (Remix - Club Edit)", "Song (Remix - Club Edit)"),
+        ("Song (Love / Hate)", "Song (Love / Hate)"),
+        ("Song - Part 2", "Song - Part 2"),
+        ("(With a Little Help from My Friends) Reprise", "(With a Little Help from My Friends) Reprise"),
+        ("Song (feat. DJ (UK))", "Song"),
+        ("Song [feat. Artist)", "Song [feat. Artist)"),
+        ("Song (Live) (Remix)", "Song (Remix)"),
+        ("Song (Remix / 2011 Remaster)", "Song (Remix)"),
+        ("Song (with Someone) (Remix)", "Song (Remix)"),
+        ("Song - Live at Wembley (London)", "Song"),
+        ("Song - 2011 Remaster (Abbey Road)", "Song"),
+        ("Song (Remix) - Live at Wembley (London)", "Song (Remix)"),
+        ("Movement I - Movement II (2011 Remaster)", "Movement I - Movement II"),
+        ("(feat. Artist / Guest)", ""),
+        ("(Live)", ""),
+    ],
+)
+def test_clean_title_regression_cases(raw: str, expected: str) -> None:
+    assert clean_title(raw) == expected
+
+
+def test_aliases_include_normalized_and_original() -> None:
+    assert aliases("Tití Me Preguntó") == ["titi me pregunto"]
+
+
+def test_aliases_include_cleaned_and_original_without_removed_metadata_parts() -> None:
+    result = aliases("Hotel California - Live")
+    assert result == ["hotel california", "hotel california live"]
+
+
+def test_aliases_do_not_split_removed_feat_metadata() -> None:
+    result = aliases("Peaches (feat. Daniel Caesar / Giveon)")
+    assert "peaches" in result
+    assert "daniel caesar" not in result
+    assert "giveon" not in result
+
+
+def test_aliases_preserve_top_level_medley_titles() -> None:
+    assert aliases("Song A / Song B") == ["song a song b", "song a", "song b"]
+    assert aliases("Song - Live at Wembley / Second Song") == [
+        "song second song",
+        "song live at wembley second song",
+        "song",
+        "second song",
+    ]
+
+
+def test_aliases_no_standalone_from_nested_annotations_or_generic_qualifiers() -> None:
+    club_aliases = aliases("Song (Remix - Club Edit)")
+    assert club_aliases == ["song remix club edit"]
+    assert "club edit" not in club_aliases
+
+    love_hate_aliases = aliases("Song (Love / Hate)")
+    assert love_hate_aliases == ["song love hate"]
+    assert "hate" not in love_hate_aliases
+
+    part2_aliases = aliases("Song - Part 2")
+    assert part2_aliases == ["song part 2"]
+    assert "part 2" not in part2_aliases
+
+    medley_part2_aliases = aliases("Song / Part 2")
+    assert medley_part2_aliases == ["song part 2", "song"]
+    assert "part 2" not in medley_part2_aliases
+
+
+def test_aliases_unicode_compatibility_deduplication() -> None:
+    result = aliases("𝐀 / A")
+    assert result == ["a a", "a"]
+
+
+def test_aliases_are_unique_deterministic_and_nonempty() -> None:
+    first = aliases("Despacito (Remix) [feat. Justin Bieber]")
+    second = aliases("Despacito (Remix) [feat. Justin Bieber]")
+    assert first == second
+    assert len(first) == len(set(first))
+    assert all(alias and normalize(alias) == alias for alias in first)
+
+
+@pytest.mark.parametrize("raw", ["!!!", "!!! - ???", "(Live)", "(feat. Artist / Guest)"])
+def test_aliases_empty_when_no_guessable_title_remains(raw: str) -> None:
+    assert aliases(raw) == []
+
+
+def test_metadata_only_title_rejected_by_song_model(yonaguni: dict) -> None:
+    for metadata_only in ("(Live)", "(feat. Artist / Guest)"):
+        raw_result = dict(yonaguni["results"][0])
+        raw_result["trackName"] = metadata_only
+        with pytest.raises(ValidationError):
+            Song.from_lookup(
+                raw_result,
+                answer_title=clean_title(metadata_only),
+                aliases=aliases(metadata_only),
+            )
+
+
+def test_clean_and_aliases_compatible_with_song_model(yonaguni: dict) -> None:
+    raw_result = dict(yonaguni["results"][0])
+    raw_result["trackName"] = "Yonaguni (Remix) [feat. Someone] - Single"
+    cleaned = clean_title(raw_result["trackName"])
+    song_aliases = aliases(raw_result["trackName"])
+
+    song = Song.from_lookup(raw_result, answer_title=cleaned, aliases=song_aliases)
+    assert song.answer_title == "Yonaguni (Remix)"
+    assert song.aliases == ("yonaguni remix", "yonaguni remix feat someone single")

@@ -1,18 +1,41 @@
 [project]
 name = "proyecto-final-fdd-o26"
 version = "0.1.0"
-description = "Add your description here"
+description = "Multiplayer Heardle (Kahoot-style) with Apple Music previews"
 readme = "README.md"
 authors = [
     { name = "Natalia Agredo", email = "nat.aglo2020@gmail.com" },
     { name = "Roberto Uribe", email = "joserobertouribeclemente@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "boto3>=1.44.22",
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "polars>=2.2.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "rapidfuzz>=3.14.7",
+    "redis>=8.2.0",
+    "uvicorn[standard]>=0.56.0",
+]
 
 [project.scripts]
-proyecto-final-fdd-o26 = "proyecto_final_fdd_o26:main"
+heardle = "heardle.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "heardle"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]

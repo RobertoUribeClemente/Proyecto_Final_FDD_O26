@@ -22,12 +22,18 @@ Responsabilidades principales:
 
 El proyecto usa Python 3.13 y `uv` (ver `pyproject.toml`). Cuando existan paquetes y código ejecutable, usar `uv` para instalar dependencias y correr herramientas del proyecto.
 
+Comandos disponibles:
+
+- `uv sync` para instalar dependencias.
+- `uv run pytest -v` para las pruebas unitarias.
+- `docker compose config` para validar el Compose (servicios `game-server`, `postgres`, `redis`; perfiles `pipeline` y `harness`).
+
 Los siguientes comandos son objetivos de la implementación, pero **aún no están disponibles** porque sus archivos o herramientas no existen en el repositorio:
 
-- `docker compose up` para levantar el entorno local.
+- `docker compose up` para levantar el entorno local (falta `heardle.server`, Tarea 10).
 - La orden de lint y formato que se defina para Python.
-- La orden de pruebas unitarias e integración.
-- El perfil de Compose del harness.
+- Las pruebas de integración.
+- `docker compose --profile pipeline run pipeline ...` (falta `heardle.pipeline`, Tarea 4) y `docker compose --profile harness run harness` (falta `harness/`, Tarea 12).
 - Las órdenes de despliegue a AWS.
 
 No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, incorporar su comando real en el README y actualizar esta guía si cambia el flujo de trabajo.

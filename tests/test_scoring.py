@@ -15,3 +15,9 @@ from heardle.game.scoring import points
 )
 def test_points(elapsed_s: float, first: bool, expected: int) -> None:
     assert points(elapsed_s, first=first) == expected
+
+
+@pytest.mark.parametrize("elapsed_s", [-5.0, -0.1, float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("first", [False, True])
+def test_invalid_elapsed_scores_zero(elapsed_s: float, first: bool) -> None:
+    assert points(elapsed_s, first=first) == 0

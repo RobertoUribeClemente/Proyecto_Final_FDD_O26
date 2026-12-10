@@ -1,0 +1,66 @@
+x-app-env: &app-env
+  env_file:
+    - path: .env
+      required: false
+
+services:
+  game-server:
+    build: .
+    <<: *app-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-heardle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-heardle}
+      POSTGRES_DB: ${POSTGRES_DB:-heardle}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/heardle/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  # docker compose --profile pipeline run pipeline build --deck most-played-mx
+  pipeline:
+    build: .
+    <<: *app-env
+    profiles: ["pipeline"]
+    entrypoint: ["python", "-m", "heardle.pipeline"]
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # docker compose --profile harness run harness
+  harness:
+    build: .
+    <<: *app-env
+    profiles: ["harness"]
+    environment:
+      AUDIO_PROVIDER: mock
+      GAME_SERVER_URL: http://game-server:8000
+    entrypoint: ["python", "-m", "harness"]
+    volumes:
+      - ./harness/out:/app/harness/out
+    depends_on:
+      - game-server
+
+volumes:
+  pgdata:

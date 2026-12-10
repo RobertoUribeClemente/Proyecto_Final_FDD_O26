@@ -3,6 +3,7 @@
 ## Estado y organización del repositorio
 
 El proyecto es un Heardle multijugador con previews de Apple y despliegue planeado en AWS. El diseño acordado está en [2026-12-08-heardle-apple-aws-design.md](2026-12-08-heardle-apple-aws-design.md).
+El plan de implementación por tareas y responsables está en [2026-12-09-heardle-implementacion.md](2026-12-09-heardle-implementacion.md).
 
 La estructura prevista separa estas piezas:
 
@@ -22,12 +23,18 @@ Responsabilidades principales:
 
 El proyecto usa Python 3.13 y `uv` (ver `pyproject.toml`). Cuando existan paquetes y código ejecutable, usar `uv` para instalar dependencias y correr herramientas del proyecto.
 
+Comandos disponibles:
+
+- `uv sync` para instalar dependencias.
+- `uv run pytest -v` para las pruebas unitarias.
+- `docker compose config` para validar el Compose (servicios `game-server`, `postgres`, `redis`; perfiles `pipeline` y `harness`).
+
 Los siguientes comandos son objetivos de la implementación, pero **aún no están disponibles** porque sus archivos o herramientas no existen en el repositorio:
 
-- `docker compose up` para levantar el entorno local.
+- `docker compose up` para levantar el entorno local (falta `heardle.server`, Tarea 10).
 - La orden de lint y formato que se defina para Python.
-- La orden de pruebas unitarias e integración.
-- El perfil de Compose del harness.
+- Las pruebas de integración.
+- `docker compose --profile pipeline run pipeline ...` (falta `heardle.pipeline`, Tarea 4) y `docker compose --profile harness run harness` (falta `harness/`, Tarea 12).
 - Las órdenes de despliegue a AWS.
 
 No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, incorporar su comando real en el README y actualizar esta guía si cambia el flujo de trabajo.
@@ -39,6 +46,13 @@ No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, 
 - Trabajar en ramas de funcionalidad y abrir PRs separados para que la contribución de cada integrante sea verificable.
 - Usar commits convencionales e informativos, por ejemplo `feat: agregar validación del seed` o `fix: expirar token de ronda`.
 - Mantener los límites de módulos anteriores: las interfaces compartidas, especialmente `songs`, se acuerdan antes de conectar pipeline y juego.
+- El contrato de datos es `Song` y `ChartItem` en `src/heardle/models.py`, junto con `normalize()` en `src/heardle/text.py` y `src/heardle/db/schema.sql`. Cambiarlo requiere avisar en el PR y la revisión de la otra persona. `Song` valida:
+  - `preview_url`: URL `https` absoluta cuyo host es `apple.com` o un subdominio; sin usuario, contraseña ni puerto distinto de 443. El servidor la descarga, así que no se relaja esta regla.
+  - `artwork_url` y `track_view_url`: solo `https`.
+  - Textos obligatorios sin vacíos; `answer_title` y cada alias deben seguir teniendo texto después de `normalize()`.
+  - `explicit`: `trackExplicitness` debe ser `explicit`, `cleaned` o `notExplicit` (o un bool si viene de Postgres).
+  - `aliases` es una tupla; `Song` es inmutable y se puede usar como llave.
+  - Si un lookup no pasa la validación, el pipeline omite la canción y lo registra en el log.
 
 ## Seguridad, datos y contenido de Apple
 

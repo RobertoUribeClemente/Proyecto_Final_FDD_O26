@@ -7,7 +7,6 @@ import re
 from heardle.text import normalize
 
 _MATCHING_CLOSE = {"(": ")", "[": "]"}
-_CLOSING_DELIMS = {")", "]"}
 
 _FEAT_RE = re.compile(r"^(?:feat|ft)(?:\.|\b)", re.IGNORECASE)
 _WITH_RE = re.compile(r"^with\b", re.IGNORECASE)
@@ -18,17 +17,16 @@ _LIVE_RE = re.compile(
 )
 _SINGLE_RE = re.compile(r"^single$", re.IGNORECASE)
 
-_TOP_LEVEL_SLASH_RE = re.compile(r"\s+/\s+")
+_SLASH_RE = re.compile(r"\s+/\s+")
 _SPACED_DASH_RE = re.compile(r"\s+-\s+")
 _SPACES_RE = re.compile(r"\s+")
 
 _GENERIC_QUALIFIER_RE = re.compile(
-    r"^(?:"
     r"(?:part|pt|vol|volume|chapter|ch|act)\s+(?:\d+|[ivxlcdm]+)"
-    r"|intro|outro|interlude|reprise|skit|instrumental|acoustic"
-    r"|remix|edit|version|mix|demo|live|single|remaster(?:ed)?"
-    r")$",
-    re.IGNORECASE,
+    r"|intro|outro|interlude|reprise|skit"
+)
+_ALIAS_VERSION_RE = re.compile(
+    r"^version\b|\b(?:remix|edit|version|mix|demo|instrumental|acoustic)$"
 )
 
 
@@ -39,10 +37,9 @@ def _matched_delimiters(text: str) -> dict[int, int]:
     for idx, ch in enumerate(text):
         if ch in _MATCHING_CLOSE:
             stack.append((idx, ch))
-        elif ch in _CLOSING_DELIMS:
-            if stack and _MATCHING_CLOSE[stack[-1][1]] == ch:
-                open_idx, _ = stack.pop()
-                pairs[open_idx] = idx
+        elif stack and _MATCHING_CLOSE[stack[-1][1]] == ch:
+            open_idx, _ = stack.pop()
+            pairs[open_idx] = idx
     return pairs
 
 
@@ -59,41 +56,28 @@ def _top_level_spans(pairs: dict[int, int]) -> list[tuple[int, int]]:
     return spans
 
 
-def _inside_spans(index: int, spans: list[tuple[int, int]]) -> bool:
-    return any(start <= index <= end for start, end in spans)
-
-
-def _split_top_level_slashes(text: str) -> list[str]:
-    """Split text on spaced slashes outside balanced parentheses and brackets."""
+def _split_top_level(
+    text: str, separator: re.Pattern[str], *, last_only: bool = False
+) -> list[str]:
+    """Split on separators outside balanced parentheses and brackets."""
     spans = _top_level_spans(_matched_delimiters(text))
+    matches = [
+        match
+        for match in separator.finditer(text)
+        if not any(start <= match.start() <= end for start, end in spans)
+    ]
     parts: list[str] = []
     last = 0
-    for match in _TOP_LEVEL_SLASH_RE.finditer(text):
-        if _inside_spans(match.start(), spans):
-            continue
-        parts.append(text[last : match.start()].strip())
+    for match in matches[-1:] if last_only else matches:
+        parts.append(text[last : match.start()])
         last = match.end()
-    parts.append(text[last:].strip())
-    return [part for part in parts if part]
-
-
-def _last_top_level_dash(text: str) -> tuple[str, str] | None:
-    """Split text at the rightmost spaced dash outside balanced delimiters."""
-    spans = _top_level_spans(_matched_delimiters(text))
-    last_match: re.Match[str] | None = None
-    for match in _SPACED_DASH_RE.finditer(text):
-        if not _inside_spans(match.start(), spans):
-            last_match = match
-    if last_match is None:
-        return None
-    return text[: last_match.start()], text[last_match.end() :]
+    parts.append(text[last:])
+    return parts
 
 
 def _is_credit_annotation(inner: str, *, allow_with: bool) -> bool:
     stripped = inner.strip()
-    if _FEAT_RE.match(stripped):
-        return True
-    return allow_with and bool(_WITH_RE.match(stripped))
+    return bool(_FEAT_RE.match(stripped) or (allow_with and _WITH_RE.match(stripped)))
 
 
 def _is_version_annotation(inner: str) -> bool:
@@ -102,12 +86,7 @@ def _is_version_annotation(inner: str) -> bool:
 
 
 def _is_dash_metadata(segment: str) -> bool:
-    stripped = segment.strip()
-    return bool(
-        _SINGLE_RE.match(stripped)
-        or _LIVE_RE.match(stripped)
-        or _REMASTER_RE.search(stripped)
-    )
+    return bool(_SINGLE_RE.match(segment.strip()) or _is_version_annotation(segment))
 
 
 def _clean_annotation_group(
@@ -121,7 +100,7 @@ def _clean_annotation_group(
     if _is_credit_annotation(inner, allow_with=allow_with):
         return None
 
-    sub_items = _split_top_level_slashes(inner)
+    sub_items = [item for part in _split_top_level(inner, _SLASH_RE) if (item := part.strip())]
     if len(sub_items) > 1:
         kept = [
             item
@@ -160,12 +139,9 @@ def _strip_top_level_feat_groups(text: str) -> str:
 
 def _trailing_open_index(text: str) -> int | None:
     """Return the opening index if text ends with a balanced () or [] group."""
-    if not text:
-        return None
-    end_idx = len(text) - 1
-    top_spans = _top_level_spans(_matched_delimiters(text))
+    end_index = len(text) - 1
     return next(
-        (open_idx for open_idx, close_idx in top_spans if close_idx == end_idx),
+        (start for start, end in _top_level_spans(_matched_delimiters(text)) if end == end_index),
         None,
     )
 
@@ -184,8 +160,8 @@ def _clean_single_segment(segment: str) -> str:
     kept_trailing_groups: list[str] = []
 
     while work:
-        dash_split = _last_top_level_dash(work)
-        if dash_split is not None:
+        dash_split = _split_top_level(work, _SPACED_DASH_RE, last_only=True)
+        if len(dash_split) == 2:
             before, after = dash_split
             lead = _strip_trailing_balanced_groups(after)
             if lead and _is_dash_metadata(lead):
@@ -232,37 +208,42 @@ def clean_title(track_name: str) -> str:
 
     Returns an empty string if the track name consists solely of removable metadata.
     """
-    original = track_name.strip()
-    if not original:
-        return ""
+    parts = _split_top_level(track_name.strip(), _SLASH_RE)
+    return " / ".join(cleaned for part in parts if (cleaned := _clean_single_segment(part)))
 
-    medley_parts = _split_top_level_slashes(original)
-    cleaned_parts = [_clean_single_segment(part) for part in medley_parts]
-    nonempty_parts = [part for part in cleaned_parts if part]
-    return " / ".join(nonempty_parts)
+
+def _without_version_suffix(part: str) -> str:
+    """Shorten a title with a trailing parenthetical version label."""
+    while (start := _trailing_open_index(part)) is not None:
+        if part[start] != "(" or not _ALIAS_VERSION_RE.search(normalize(part[start + 1 : -1])):
+            break
+        part = part[:start].rstrip()
+    return part
 
 
 def aliases(track_name: str) -> list[str]:
     """Build deterministic, unique, nonempty normalized aliases from a track name."""
     cleaned = clean_title(track_name)
-    if not cleaned or not _normalize_alias(cleaned):
+    cleaned_alias = _normalize_alias(cleaned)
+    if not cleaned_alias:
         return []
 
-    candidates: list[str] = [cleaned, track_name]
+    result = dict.fromkeys((cleaned_alias, _normalize_alias(track_name)))
+    for part in _split_top_level(cleaned, _SLASH_RE):
+        segments = _split_top_level(part, _SPACED_DASH_RE)
+        # Keep structural subtitles such as "Part 2" attached to their title.
+        if _GENERIC_QUALIFIER_RE.fullmatch(_normalize_alias(segments[-1])):
+            segments = []
+        for segment in [part, *segments]:
+            for candidate in (segment, _without_version_suffix(segment)):
+                norm = _normalize_alias(candidate)
+                lead = normalize(_strip_trailing_balanced_groups(candidate)) or norm
+                if norm and not (
+                    _GENERIC_QUALIFIER_RE.fullmatch(norm)
+                    or _ALIAS_VERSION_RE.search(lead)
+                    or _is_dash_metadata(lead)
+                    or _FEAT_RE.match(lead)
+                ):
+                    result[norm] = None
 
-    medley_parts = _split_top_level_slashes(cleaned)
-    if len(medley_parts) > 1:
-        for part in medley_parts:
-            norm_part = _normalize_alias(part)
-            if norm_part and not _GENERIC_QUALIFIER_RE.match(norm_part):
-                candidates.append(part)
-
-    result: list[str] = []
-    seen: set[str] = set()
-    for candidate in candidates:
-        norm = _normalize_alias(candidate)
-        if norm and norm not in seen:
-            seen.add(norm)
-            result.append(norm)
-
-    return result
+    return list(result)

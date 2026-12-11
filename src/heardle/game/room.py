@@ -189,12 +189,17 @@ class Room:
             now - self._starts_at >= self.round_seconds or self._all_connected_guessed()
         ):
             return self._end_round()
-        if self._phase is Phase.REVEAL and self._round >= self.rounds:
+        # Skipped songs can use up the deck before the last round: end the game
+        # then, instead of waiting in the reveal for a round that cannot start.
+        if self._phase is Phase.REVEAL and (self._round >= self.rounds or not self._queue):
             return self._finish()
         return None
 
     def next_round(self, now: float) -> RoundStart:
-        """Open the next round. Only valid after a RoundEnd that was not the last."""
+        """Open the next round. Only valid after a RoundEnd that was not the last.
+
+        Raises DeckExhausted if skips used up the deck; the next tick ends the game.
+        """
         if self._phase is not Phase.REVEAL or self._round >= self.rounds:
             raise RuntimeError("no round to start now")
         return self._begin_round(now)

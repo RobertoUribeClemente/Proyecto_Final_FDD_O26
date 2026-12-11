@@ -219,6 +219,19 @@ def test_skip_song_fails_when_deck_runs_out() -> None:
         room.skip_song(now=102.0)
 
 
+def test_game_ends_early_when_skips_use_up_the_deck() -> None:
+    room, _ = started()  # 6 songs for 5 rounds: one spare
+    room.skip_song(now=101.0)  # uses the spare...
+    room.skip_song(now=101.0)  # ...and the song meant for round 5
+    for n in range(1, 4):
+        assert isinstance(room.tick(now=100.0 + 20 * n), RoundEnd)
+        room.next_round(now=105.0 + 20 * n)
+    assert isinstance(room.tick(now=180.0), RoundEnd)  # round 4, deck now empty
+    with pytest.raises(DeckExhausted):
+        room.next_round(now=185.0)
+    assert isinstance(room.tick(now=185.0), GameEnd)  # instead of hanging in the reveal
+
+
 # --- Disconnections ---------------------------------------------------------------
 
 

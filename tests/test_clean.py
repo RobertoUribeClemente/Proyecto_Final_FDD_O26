@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from heardle.game.answers import is_correct
 from heardle.models import Song
 from heardle.pipeline.clean import aliases, clean_title
 from heardle.text import normalize
@@ -72,6 +73,34 @@ def test_aliases_include_normalized_and_original() -> None:
     assert aliases("Tití Me Preguntó") == ["titi me pregunto"]
 
 
+@pytest.mark.parametrize(
+    ("raw", "guess", "metadata"),
+    [
+        ("Despacito (Remix)", "Despacito", "Remix"),
+        ("Mon Amour - Remix", "Mon Amour", "Remix"),
+        ("La Bachata (Versión Mariachi)", "La Bachata", "Versión Mariachi"),
+        ("Daddy Yankee - Gasolina", "Gasolina", None),
+    ],
+)
+def test_game_accepts_cleaning_aliases(
+    yonaguni: dict, raw: str, guess: str, metadata: str | None
+) -> None:
+    raw_result = dict(yonaguni["results"][0], trackName=raw)
+    song = Song.from_lookup(raw_result, answer_title=clean_title(raw), aliases=aliases(raw))
+
+    assert song.answer_title == raw
+    assert is_correct(guess, song)
+    if metadata is not None:
+        assert not is_correct(metadata, song)
+
+
+@pytest.mark.parametrize(
+    "raw", ["Song - (Remix)", "Song - Club Remix (2020)", "Song (German Version)"]
+)
+def test_aliases_keep_base_title_without_standalone_version_label(raw: str) -> None:
+    assert aliases(raw) == [normalize(raw), "song"]
+
+
 def test_aliases_include_cleaned_and_original_without_removed_metadata_parts() -> None:
     result = aliases("Hotel California - Live")
     assert result == ["hotel california", "hotel california live"]
@@ -96,7 +125,7 @@ def test_aliases_preserve_top_level_medley_titles() -> None:
 
 def test_aliases_no_standalone_from_nested_annotations_or_generic_qualifiers() -> None:
     club_aliases = aliases("Song (Remix - Club Edit)")
-    assert club_aliases == ["song remix club edit"]
+    assert club_aliases == ["song remix club edit", "song"]
     assert "club edit" not in club_aliases
 
     love_hate_aliases = aliases("Song (Love / Hate)")
@@ -150,4 +179,4 @@ def test_clean_and_aliases_compatible_with_song_model(yonaguni: dict) -> None:
 
     song = Song.from_lookup(raw_result, answer_title=cleaned, aliases=song_aliases)
     assert song.answer_title == "Yonaguni (Remix)"
-    assert song.aliases == ("yonaguni remix", "yonaguni remix feat someone single")
+    assert song.aliases == ("yonaguni remix", "yonaguni remix feat someone single", "yonaguni")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -17,11 +18,14 @@ DEFAULT_CHART_LIMIT = 50
 DEFAULT_MIN_INTERVAL = 4.0
 DEFAULT_BLOCK_WAIT = 60.0
 DEFAULT_TIMEOUT = 10.0
+DEFAULT_MAX_REDIRECTS = 20
 
 CHART_URL_TEMPLATE = (
     "https://rss.marketingtools.apple.com/api/v2/{country}/music/most-played/{limit}/songs.json"
 )
 LOOKUP_URL = "https://itunes.apple.com/lookup"
+
+logger = logging.getLogger(__name__)
 
 
 class AppleError(Exception):
@@ -53,10 +57,14 @@ class LookupResponse:
 
 
 class AppleClient:
-    """Rate-limited client for Apple's public chart RSS and iTunes lookup APIs."""
+    """Sequential, rate-limited client for Apple's public chart RSS and iTunes lookup APIs.
+
+    Only unauthenticated ``httpx.Client`` instances are supported.
+    """
 
     def __init__(
         self,
+        client: httpx.Client | None = None,
         *,
         country: str = DEFAULT_COUNTRY,
         chart_limit: int = DEFAULT_CHART_LIMIT,
@@ -66,7 +74,6 @@ class AppleClient:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         transport: httpx.BaseTransport | None = None,
-        client: httpx.Client | None = None,
     ) -> None:
         if chart_limit <= 0:
             raise ValueError("chart_limit must be positive")
@@ -86,7 +93,7 @@ class AppleClient:
         if client is None:
             resolved_timeout = httpx.Timeout(timeout) if isinstance(timeout, (int, float)) else timeout
             self._client = httpx.Client(
-                follow_redirects=True,
+                follow_redirects=False,
                 timeout=resolved_timeout,
                 transport=transport,
             )
@@ -94,6 +101,7 @@ class AppleClient:
         else:
             self._client = client
             self._owns_client = False
+            self._ensure_unauthenticated()
 
     def __enter__(self) -> Self:
         return self
@@ -124,8 +132,7 @@ class AppleClient:
 
         url = CHART_URL_TEMPLATE.format(country=resolved_country, limit=resolved_limit)
         raw = self._request_json(url)
-        items = _parse_chart(raw)
-        return ChartResponse(raw=raw, items=items)
+        return ChartResponse(raw=raw, items=_parse_chart(raw))
 
     def fetch_chart(
         self,
@@ -146,8 +153,7 @@ class AppleClient:
             LOOKUP_URL,
             params={"id": str(track_id), "country": resolved_country},
         )
-        result = _parse_lookup(raw)
-        return LookupResponse(raw=raw, result=result)
+        return LookupResponse(raw=raw, result=_parse_lookup(raw))
 
     def lookup(
         self,
@@ -157,22 +163,38 @@ class AppleClient:
         """Look up a track by ID and return the first result dict, or None."""
         return self.lookup_with_raw(track_id=track_id, country=country).result
 
-    def _wait_rate_limit(self) -> None:
-        if self._last_request_at is None:
-            return
-        elapsed = self._clock() - self._last_request_at
-        remaining = self._min_interval - elapsed
-        if remaining > 0:
-            self._sleep(remaining)
+    def _ensure_unauthenticated(self) -> None:
+        if (
+            self._client.auth is not None
+            or "authorization" in self._client.headers
+            or "proxy-authorization" in self._client.headers
+        ):
+            raise ValueError(
+                "AppleClient supports unauthenticated httpx.Client instances only"
+            )
 
-    def _get(
-        self,
-        url: str,
-        *,
-        params: dict[str, str] | None = None,
-    ) -> httpx.Response:
+    def _wait_before_request(self, min_wait: float = 0.0) -> None:
+        remaining = 0.0
+        if self._last_request_at is not None:
+            remaining = max(0.0, self._min_interval - (self._clock() - self._last_request_at))
+        wait_seconds = max(min_wait, remaining)
+        if wait_seconds > 0:
+            self._sleep(wait_seconds)
+
+    def _get(self, request: httpx.Request, *, min_wait: float = 0.0) -> httpx.Response:
+        self._ensure_unauthenticated()
+        # Strip any URL userinfo (e.g. from redirect targets) so every outgoing request stays unauthenticated.
+        if request.url.username or request.url.password:
+            request.url = request.url.copy_with(username=None, password=None)
+        request.headers.pop("authorization", None)
+        request.headers.pop("proxy-authorization", None)
+
+        self._wait_before_request(min_wait=min_wait)
         self._last_request_at = self._clock()
-        return self._client.get(url, params=params)
+        try:
+            return self._client.send(request, auth=None, follow_redirects=False)
+        except httpx.HTTPError as exc:
+            raise AppleError(f"Apple API request failed for {request.url}: {exc}") from exc
 
     def _request_json(
         self,
@@ -180,16 +202,45 @@ class AppleClient:
         *,
         params: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        self._wait_rate_limit()
-        response = self._get(url, params=params)
+        self._ensure_unauthenticated()
+        try:
+            request = self._client.build_request("GET", url, params=params)
+        except httpx.HTTPError as exc:
+            raise AppleError(f"Apple API request failed for {url}: {exc}") from exc
 
-        if response.status_code == 403:
-            self._sleep(self._block_wait)
-            response = self._get(url, params=params)
+        max_redirects = getattr(self._client, "max_redirects", DEFAULT_MAX_REDIRECTS)
+        redirects_followed = 0
+        retried_403 = False
+        min_wait = 0.0
+
+        while True:
+            response = self._get(request, min_wait=min_wait)
+            min_wait = 0.0
+
             if response.status_code == 403:
-                raise AppleBlockedError(f"Apple API returned HTTP 403 twice for {url}")
+                if retried_403:
+                    raise AppleBlockedError(f"Apple API returned HTTP 403 twice for {request.url}")
+                retried_403 = True
+                min_wait = self._block_wait
+                continue
 
-        response.raise_for_status()
+            if response.next_request is not None:
+                if redirects_followed >= max_redirects:
+                    raise AppleError(
+                        f"Apple API exceeded maximum redirects ({max_redirects}) for {url}"
+                    )
+                redirects_followed += 1
+                request = response.next_request
+                continue
+
+            break
+
+        try:
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise AppleError(
+                f"Apple API returned HTTP {response.status_code} for {request.url}"
+            ) from exc
 
         try:
             payload: Any = response.json()
@@ -212,9 +263,14 @@ def _parse_chart(payload: dict[str, Any]) -> list[ChartItem]:
         raise AppleResponseError("Chart response missing 'results' list")
 
     items: list[ChartItem] = []
-    for entry in results:
+    for index, entry in enumerate(results):
         if not isinstance(entry, dict):
-            raise AppleResponseError("Chart entry must be a JSON object")
+            logger.warning(
+                "Skipping malformed chart entry at index %d: expected JSON object, got %s",
+                index,
+                type(entry).__name__,
+            )
+            continue
         try:
             items.append(
                 ChartItem(
@@ -224,7 +280,13 @@ def _parse_chart(payload: dict[str, Any]) -> list[ChartItem]:
                 )
             )
         except ValidationError as exc:
-            raise AppleResponseError("Invalid chart entry in Apple response") from exc
+            logger.warning(
+                "Skipping malformed chart entry at index %d (id=%r): %s",
+                index,
+                entry.get("id"),
+                exc,
+            )
+            continue
 
     return items
 

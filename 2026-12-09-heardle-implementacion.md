@@ -119,7 +119,7 @@ def test_song_from_lookup(yonaguni):
 
 **Interfaces:**
 - Consume: `ChartItem` (Tarea 1).
-- Produce: `class AppleClient(http: httpx.Client, min_interval: float = 4.0, sleep=time.sleep)` con `fetch_chart(country: str = "mx", limit: int = 50) -> list[ChartItem]` y `lookup(track_id: int, country: str = "mx") -> dict | None` (regresa `results[0]` o `None`). URL del chart: `https://rss.marketingtools.apple.com/api/v2/{country}/music/most-played/{limit}/songs.json` (seguir redirecciones). Si Apple responde 403: esperar 60 s y reintentar una vez; si vuelve a fallar, lanzar `AppleBlockedError`.
+- Produce: `class AppleClient(client: httpx.Client | None = None, *, country: str = "mx", chart_limit: int = 50, min_interval: float = 4.0, block_wait: float = 60.0, timeout: float | httpx.Timeout = 10.0, clock=time.monotonic, sleep=time.sleep, transport: httpx.BaseTransport | None = None)` con `fetch_chart(country: str | None = None, limit: int | None = None) -> list[ChartItem]`, `fetch_chart_with_raw(...) -> ChartResponse`, `lookup(track_id: int, country: str | None = None) -> dict | None` (regresa `results[0]` o `None`) y `lookup_with_raw(...) -> LookupResponse`. URL del chart: `https://rss.marketingtools.apple.com/api/v2/{country}/music/most-played/{limit}/songs.json` (seguir redirecciones). Si Apple responde 403: esperar 60 s y reintentar una vez; si vuelve a fallar, lanzar `AppleBlockedError`.
 
 - [ ] **Paso 1: pruebas que fallan** (con `httpx.MockTransport`, sin red):
 

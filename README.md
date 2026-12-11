@@ -8,7 +8,7 @@ Integrantes:
 
 ## Desarrollo
 
-Requisitos: [uv](https://docs.astral.sh/uv/) (instala Python 3.13 solo) y Docker con Compose.
+Requisitos: [uv](https://docs.astral.sh/uv/) (instala Python 3.13 solo), Docker con Compose y `ffmpeg` (las pruebas de audio lo usan; en Ubuntu: `sudo apt install ffmpeg`).
 
 ```bash
 uv sync                 # instala dependencias

@@ -1,0 +1,117 @@
+"""Audio providers selected by AUDIO_PROVIDER=apple|mock|off.
+
+Audio only lives in memory: Apple's preview is downloaded into bytes and
+piped through ffmpeg (stdin -> stdout). Nothing touches the disk.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Protocol
+
+import httpx
+
+from heardle.models import Song
+
+CLIP_SECONDS = 15.0
+DOWNLOAD_TIMEOUT = 10.0
+FFMPEG_TIMEOUT = 20.0
+
+
+class AudioUnavailable(Exception):
+    """No clip can be served for this song (download, decode or provider is off)."""
+
+
+class AudioProvider(Protocol):
+    async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes: ...
+
+
+async def _run_ffmpeg(
+    args: list[str], stdin: bytes | None = None, timeout: float = FFMPEG_TIMEOUT
+) -> bytes:
+    """Run ffmpeg with stdin/stdout pipes and return stdout.
+
+    -xerror makes ffmpeg exit non-zero on input errors; without it, an unreadable
+    input still exits 0 with an empty MP3.
+    """
+    try:
+        process = await asyncio.create_subprocess_exec(
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-xerror", *args,
+            stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+    except OSError as exc:
+        raise AudioUnavailable("ffmpeg could not start") from exc
+
+    try:
+        async with asyncio.timeout(timeout):
+            stdout, stderr = await process.communicate(stdin)
+    except TimeoutError as exc:
+        raise AudioUnavailable("ffmpeg timed out") from exc
+    finally:
+        # Also runs when the caller cancels (e.g. the round ended): don't leave ffmpeg behind.
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+
+    if process.returncode != 0 or not stdout:
+        detail = stderr.decode(errors="replace").strip()[:200]
+        raise AudioUnavailable(f"ffmpeg failed ({process.returncode}): {detail}")
+    return stdout
+
+
+class AppleProvider:
+    """Downloads the song's Apple preview and trims it to an untagged MP3."""
+
+    def __init__(self, http: httpx.AsyncClient) -> None:
+        self._http = http
+
+    async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
+        try:
+            # Song only accepts Apple hosts for preview_url; a redirect could
+            # leave that host, so redirects are treated as failures.
+            response = await self._http.get(
+                song.preview_url, follow_redirects=False, timeout=DOWNLOAD_TIMEOUT
+            )
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise AudioUnavailable(f"preview download failed: {exc}") from exc
+        if response.status_code != 200:
+            raise AudioUnavailable(f"preview download returned {response.status_code}")
+
+        # -map 0:a:0 keeps only the audio (drops cover art); -map_metadata -1
+        # drops the tags, so the title can't be read from the clip.
+        return await _run_ffmpeg(
+            ["-i", "pipe:0", "-map", "0:a:0", "-t", str(seconds),
+             "-map_metadata", "-1", "-f", "mp3", "pipe:1"],
+            stdin=response.content,
+        )
+
+
+class MockProvider:
+    """A 440 Hz tone for tests and the harness; never calls Apple."""
+
+    async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
+        return await _run_ffmpeg(
+            ["-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}", "-f", "mp3", "pipe:1"]
+        )
+
+
+class OffProvider:
+    """Kill switch: audio is withdrawn immediately."""
+
+    async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
+        raise AudioUnavailable("audio is turned off (AUDIO_PROVIDER=off)")
+
+
+def make_provider(name: str, http: httpx.AsyncClient | None = None) -> AudioProvider:
+    """Build the provider named by AUDIO_PROVIDER. The server should pass its own
+    AsyncClient for "apple" so it can close it on shutdown."""
+    if name == "apple":
+        return AppleProvider(http or httpx.AsyncClient())
+    if name == "mock":
+        return MockProvider()
+    if name == "off":
+        return OffProvider()
+    raise ValueError(f"unknown AUDIO_PROVIDER {name!r}: expected apple, mock or off")

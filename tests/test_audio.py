@@ -1,5 +1,7 @@
+import asyncio
 import json
 import subprocess
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import httpx
@@ -112,6 +114,21 @@ async def test_apple_network_error_raises() -> None:
 
     with pytest.raises(AudioUnavailable):
         await apple_with(handler).clip(SONG)
+
+
+async def test_apple_slow_download_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    """httpx's timeout is per read: a server that drips bytes never triggers it,
+    so the whole download needs its own deadline."""
+    monkeypatch.setattr(audio, "DOWNLOAD_TIMEOUT", 0.1)
+
+    async def drip() -> AsyncIterator[bytes]:
+        for _ in range(20):
+            await asyncio.sleep(0.05)
+            yield b"x"
+
+    provider = apple_with(lambda request: httpx.Response(200, content=drip()))
+    with pytest.raises(AudioUnavailable, match="download timed out"):
+        await provider.clip(SONG)
 
 
 async def test_apple_undecodable_audio_raises() -> None:

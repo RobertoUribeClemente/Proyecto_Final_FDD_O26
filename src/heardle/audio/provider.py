@@ -71,10 +71,14 @@ class AppleProvider:
         try:
             # Song only accepts Apple hosts for preview_url; a redirect could
             # leave that host, so redirects are treated as failures.
-            response = await self._http.get(
-                song.preview_url, follow_redirects=False, timeout=DOWNLOAD_TIMEOUT
-            )
+            # httpx's timeout is per read, so a slow drip needs the outer deadline.
+            async with asyncio.timeout(DOWNLOAD_TIMEOUT):
+                response = await self._http.get(
+                    song.preview_url, follow_redirects=False, timeout=DOWNLOAD_TIMEOUT
+                )
             response.raise_for_status()
+        except TimeoutError as exc:
+            raise AudioUnavailable("preview download timed out") from exc
         except httpx.HTTPError as exc:
             raise AudioUnavailable(f"preview download failed: {exc}") from exc
         if response.status_code != 200:

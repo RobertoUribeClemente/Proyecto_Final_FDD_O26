@@ -178,7 +178,7 @@ def test_aliases_include_normalized_and_original():
 **Interfaces:**
 - Consume: `AppleClient` (T2), `clean_title`, `aliases` (T3), `Song` (T1).
 - Produce:
-  - `RawStore.save(name: str, payload: dict, run_date: date) -> str`: guarda en `s3://{S3_BUCKET}/raw/{run_date}/{name}.json` si `S3_BUCKET` tiene valor; si no, en `data/raw/{run_date}/{name}.json`. Regresa la ruta.
+  - `RawStore.save(name: str, payload: dict, run_date: date) -> str`: guarda en `s3://{S3_BUCKET}/raw/{run_date}/{run_id}/{name}.json` (con `IfNoneMatch="*"`) si `S3_BUCKET` tiene valor; si no, en `data/raw/{run_date}/{run_id}/{name}.json` de forma atómica sin sobrescribir. Si ya existe la respuesta para `(run_date, run_id, name)`, lanza `DuplicateRawResponseError`. Regresa la ruta.
   - `repo.upsert_song(conn, song: Song)`, `repo.create_or_replace_deck(conn, name: str, source: str, track_ids: list[int])`, `repo.get_deck(conn, name: str) -> list[Song]`, `repo.freeze_deck(conn, name: str)`, `repo.is_frozen(conn, name: str) -> bool`.
   - `build_deck(name: str, client: AppleClient, store: RawStore, conn) -> int` (cuántas canciones quedaron).
   - CLI: `python -m heardle.pipeline build --deck most-played-mx`, `freeze --deck most-played-mx`, `export-seed --deck most-played-mx --out data/seed/mazo-congelado.json`.

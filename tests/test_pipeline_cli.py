@@ -1,6 +1,7 @@
 """Exercise the module entry point and CLI wiring without external services."""
 
 import json
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -102,6 +103,7 @@ def test_build_freeze_and_export(
     out = tmp_path / "data" / "seed" / "deck.json"
     assert cli.main(["export-seed", "--deck", DECK, "--out", str(out)]) == 0
     assert str(out) in capsys.readouterr().out
+    assert stat.S_IMODE(out.stat().st_mode) == 0o644
     raw = out.read_text(encoding="utf-8")
     seed = json.loads(raw)
     assert seed.keys() == {"deck", "songs"}

@@ -17,6 +17,46 @@ cp .env.example .env    # variables locales (.env nunca se sube al repo)
 docker compose config   # valida docker-compose.yml
 ```
 
+## Servidor del juego
+
+```bash
+cp .env.example .env    # si aún no existe
+docker compose up -d --build
+docker compose --profile pipeline run --rm pipeline build --deck most-played-mx   # si la base está vacía
+curl http://localhost:8000/health    # {"ok":true}
+```
+
+`AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
+u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
+`DECK_NAME` es el mazo que se juega; necesita al menos 5 canciones.
+
+| Ruta | Uso |
+| --- | --- |
+| `POST /rooms` | Crea una sala: `{"code": "ABCD"}` |
+| `WS /ws/{code}` | La partida; mensajes JSON con un campo `type` |
+| `GET /audio/{round_token}` | Clip de la ronda en curso; 404 cuando termina |
+| `GET /health` | `{"ok": true}` |
+
+Mensajes del navegador: `join {name}`, `start` (solo quien creó la sala) y `guess {text}`.
+
+Mensajes del servidor:
+
+| `type` | Campos |
+| --- | --- |
+| `lobby` | `players` (el primero puede iniciar), `titles` |
+| `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
+| `guess_result` | `correct`, `points` |
+| `player_scored` | `player`, `points` |
+| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `results` (puntos de la ronda), `scores` (acumulado) |
+| `game_end` | `scores` |
+| `error` | `message` |
+
+`starts_at` y `server_now` usan el reloj del servidor: el audio empieza
+`starts_at - server_now` segundos después de recibir el mensaje. Para reconectarse
+hay 30 segundos: se abre otro WebSocket y se manda `join` con el mismo nombre.
+
+Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
+
 ## Pipeline de mazos
 
 La CLI requiere `DATABASE_URL` con una conexión a Postgres donde ya se haya aplicado

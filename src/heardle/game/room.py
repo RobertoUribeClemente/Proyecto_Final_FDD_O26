@@ -218,6 +218,23 @@ class Room:
                 self._players[name].score -= earned
         return self._play(song, now)
 
+    def schedule_round(self, starts_at: float) -> RoundStart:
+        """Set when the current round really starts, once its audio is ready.
+
+        Downloading the clip takes a while; without this it would eat into the
+        round. Guesses before `starts_at` are rejected. Call it before anyone
+        can guess.
+        """
+        if self._phase is not Phase.PLAYING or self._token is None:
+            raise RuntimeError("no round in progress")
+        self._starts_at = starts_at
+        return RoundStart(
+            round=self._round,
+            round_token=self._token,
+            starts_at=starts_at,
+            duration=self.round_seconds,
+        )
+
     # --- Disconnections -------------------------------------------------------
 
     def disconnect(self, player: str, now: float) -> None:

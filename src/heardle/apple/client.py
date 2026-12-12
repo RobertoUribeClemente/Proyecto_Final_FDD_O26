@@ -37,7 +37,11 @@ class AppleBlockedError(AppleError):
 
 
 class AppleResponseError(AppleError, ValueError):
-    """Raised when an Apple API response cannot be parsed as expected."""
+    """Raised for an invalid response, with the decoded object when available."""
+
+    def __init__(self, message: str, *, raw: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.raw = raw
 
 
 @dataclass(frozen=True, slots=True)
@@ -256,11 +260,11 @@ class AppleClient:
 def _parse_chart(payload: dict[str, Any]) -> list[ChartItem]:
     feed = payload.get("feed")
     if not isinstance(feed, dict):
-        raise AppleResponseError("Chart response missing 'feed' object")
+        raise AppleResponseError("Chart response missing 'feed' object", raw=payload)
 
     results = feed.get("results")
     if not isinstance(results, list):
-        raise AppleResponseError("Chart response missing 'results' list")
+        raise AppleResponseError("Chart response missing 'results' list", raw=payload)
 
     items: list[ChartItem] = []
     for index, entry in enumerate(results):
@@ -294,13 +298,13 @@ def _parse_chart(payload: dict[str, Any]) -> list[ChartItem]:
 def _parse_lookup(payload: dict[str, Any]) -> dict[str, Any] | None:
     results = payload.get("results")
     if not isinstance(results, list):
-        raise AppleResponseError("Lookup response missing 'results' list")
+        raise AppleResponseError("Lookup response missing 'results' list", raw=payload)
 
     if not results:
         return None
 
     first = results[0]
     if not isinstance(first, dict):
-        raise AppleResponseError("Lookup result entry must be a JSON object")
+        raise AppleResponseError("Lookup result entry must be a JSON object", raw=payload)
 
     return first

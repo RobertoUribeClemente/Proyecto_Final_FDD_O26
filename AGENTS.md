@@ -28,14 +28,14 @@ Comandos disponibles:
 - `uv sync` para instalar dependencias.
 - `uv run pytest -v` para las pruebas unitarias.
 - `docker compose config` para validar el Compose (servicios `game-server`, `postgres`, `redis`; perfiles `pipeline` y `harness`).
-- `docker compose up` para levantar el entorno local (la base necesita un mazo; ver README).
+- `docker compose up` para levantar el entorno local (si la base está vacía, el servidor carga el seed al arrancar; ver README).
 - `uv run python -m heardle.pipeline --help` o `docker compose --profile pipeline run pipeline --help` para consultar los comandos del pipeline.
 
 Los siguientes comandos son objetivos de la implementación, pero **aún no están disponibles** porque sus archivos o herramientas no existen en el repositorio:
 
 - La orden de lint y formato que se defina para Python.
 - Las pruebas de integración.
-- `docker compose --profile harness run harness` (falta `harness/`, Tarea 12).
+- `docker compose --profile harness run harness` (falta `harness/__main__.py`, Tarea 12).
 - Las órdenes de despliegue a AWS.
 
 No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, incorporar su comando real en el README y actualizar esta guía si cambia el flujo de trabajo.

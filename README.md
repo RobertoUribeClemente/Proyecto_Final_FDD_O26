@@ -22,13 +22,25 @@ docker compose config   # valida docker-compose.yml
 ```bash
 cp .env.example .env    # si aún no existe
 docker compose up -d --build
-docker compose --profile pipeline run --rm pipeline build --deck most-played-mx   # si la base está vacía
 curl http://localhost:8000/health    # {"ok":true}
 ```
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
 u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
 `DECK_NAME` es el mazo que se juega; necesita al menos 5 canciones.
+
+Si la base está vacía, el servidor carga al arrancar el [seed](data/seed/mazo-congelado.json)
+y lo deja congelado con el nombre `most-played-mx`. Por eso, después de arrancar,
+`build --deck most-played-mx` falla. Para jugar con canciones reales, crea un mazo con otro
+nombre, pon `DECK_NAME=mi-mazo` y `AUDIO_PROVIDER=apple` en `.env` y reinicia el servidor:
+
+```bash
+docker compose --profile pipeline run --rm pipeline build --deck mi-mazo
+docker compose up -d game-server
+```
+
+Una base que ya tiene canciones no vuelve a leer el seed. Para cargar uno nuevo hay que
+vaciarla con `docker compose down -v`, que también borra las partidas guardadas.
 
 | Ruta | Uso |
 | --- | --- |

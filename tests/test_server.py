@@ -5,13 +5,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from conftest import make_song
 from heardle.audio.provider import AudioUnavailable, MockProvider, OffProvider
+from heardle.db import repo
 from heardle.models import Song
 from heardle.server import FinishedGame, Timing, create_app
+from test_repo import _isolated_test_db, clean_db  # noqa: F401  (fixtures)
 
 TITLES = ["Amanecer", "Bolero Triste", "Carretera", "Diluvio", "Estrella Fugaz", "Fuego Lento"]
 DECK = [make_song(title, track_id=9_000_000 + i) for i, title in enumerate(TITLES)]
@@ -463,4 +466,27 @@ def test_database_down_is_a_503(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
     monkeypatch.delenv("REDIS_URL", raising=False)
     with TestClient(create_app()) as client:
+        assert client.post("/rooms").status_code == 503
+
+
+def test_empty_database_gets_the_repo_seed_on_startup(
+    clean_db: str, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", clean_db)
+    monkeypatch.delenv("DECK_NAME", raising=False)
+    with TestClient(create_app(provider=FakeProvider(), save_scores=ignore)) as client:
+        new_room(client)
+    with psycopg.connect(clean_db) as conn:
+        assert repo.is_frozen(conn, "most-played-mx")
+
+
+def test_unreadable_seed_does_not_stop_the_server(
+    clean_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", clean_db)
+    app = create_app(
+        provider=FakeProvider(), save_scores=ignore, seed_path=tmp_path / "missing.json"
+    )
+    with TestClient(app) as client:
+        assert client.get("/health").status_code == 200
         assert client.post("/rooms").status_code == 503

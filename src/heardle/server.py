@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, field_val
 from heardle.audio.provider import AudioProvider, make_provider
 from heardle.db import repo
 from heardle.db.games import save_game as insert_game
+from heardle.db.seed import load_seed_if_empty
 from heardle.game.room import GameAlreadyStarted, NotEnoughPlayers, Room, RoomFull, RoundStart
 from heardle.game.session import (
     FinishedGame,
@@ -41,7 +42,9 @@ from heardle.models import Song
 
 logger = logging.getLogger(__name__)
 
-STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+STATIC_DIR = PROJECT_DIR / "static"
+SEED_PATH = PROJECT_DIR / "data" / "seed" / "mazo-congelado.json"
 DEFAULT_DECK = "most-played-mx"
 ROUNDS = 5
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I or O: they look like 1 and 0
@@ -88,6 +91,15 @@ _client_message: TypeAdapter[JoinMessage | StartMessage | GuessMessage] = TypeAd
 
 
 # --- Storage ------------------------------------------------------------------
+
+
+def _load_seed(dsn: str, path: Path) -> None:
+    """Fill an empty database. On failure the server still starts, without a deck."""
+    try:
+        with psycopg.connect(dsn, connect_timeout=5) as conn:  # commits on exit
+            load_seed_if_empty(conn, path)
+    except (psycopg.Error, OSError, ValueError):
+        logger.exception("could not load the seed deck from %s", path)
 
 
 def _postgres_storage(dsn: str, deck_name: str) -> tuple[LoadDeck, SaveGame]:
@@ -302,6 +314,7 @@ def create_app(
     save_scores: SaveScores | None = None,
     timing: Timing = Timing(),
     static_dir: Path = STATIC_DIR,
+    seed_path: Path = SEED_PATH,
 ) -> FastAPI:
     """Build the app. Anything not given is configured from the environment."""
 
@@ -312,6 +325,8 @@ def create_app(
             dsn = os.environ.get("DATABASE_URL")
             if not dsn:
                 raise RuntimeError("DATABASE_URL is not set (see .env.example)")
+            if deck_loader is None:
+                await asyncio.to_thread(_load_seed, dsn, seed_path)
             from_db, to_db = _postgres_storage(dsn, os.environ.get("DECK_NAME") or DEFAULT_DECK)
             deck_loader, game_saver = deck_loader or from_db, game_saver or to_db
 

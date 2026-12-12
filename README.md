@@ -1,6 +1,10 @@
 # Proyecto_Final_FDD_O26
 
-Este es el repositorio del proyecto final de la materia Fuentes de Datos.
+Heardle es el proyecto final de la materia Fuentes de Datos. El juego web
+multijugador está diseñado para que de 2 a 4 personas compitan por adivinar lo
+antes posible el título de una canción a partir de un fragmento de audio. El
+objetivo del proyecto es construir, a partir de datos de Apple, los mazos de
+canciones populares que se usarán en las partidas.
 
 Integrantes:
 - Natalia Agredo López - 213619
@@ -18,6 +22,31 @@ docker compose config   # valida docker-compose.yml
 ```
 
 ## Pipeline de mazos
+
+```mermaid
+flowchart TD
+    apple["Apple: chart RSS y /lookup"] --> build["Extracción (build)"]
+    build --> raw["JSON crudos en disco local o S3"]
+    build --> clean["Limpieza de títulos y generación de alias"]
+    clean --> validate["Validación con Song"]
+    validate --> db["PostgreSQL: songs, decks y deck_songs"]
+    db --> freeze["Congelación (freeze)"]
+    freeze --> seed["Exportación a JSON (export-seed)"]
+```
+
+1. **Extracción.** `build` obtiene el ranking de canciones más escuchadas y
+   consulta `/lookup` una vez por cada ID distinto del ranking.
+2. **Almacenamiento crudo.** Se guardan las respuestas JSON completas del chart
+   y de los lookups por fecha y corrida. Estas respuestas contienen metadatos.
+3. **Limpieza.** Se eliminan anotaciones como `feat.` o `Remastered` del título
+   que se usará como respuesta y se generan variantes normalizadas para los alias.
+4. **Validación.** `Song` comprueba los campos obligatorios y exige una URL HTTPS
+   de Apple para el preview. El pipeline registra y omite los lookups vacíos,
+   los registros inválidos y las canciones cuyo ID difiere del solicitado.
+5. **Persistencia.** En una transacción, PostgreSQL inserta o actualiza las
+   canciones por `track_id` y guarda el mazo en el orden del ranking.
+6. **Congelación y exportación.** `freeze` fija las canciones del mazo y su orden.
+   `export-seed` exporta sus metadatos ordenados a un archivo JSON.
 
 La CLI requiere `DATABASE_URL` con una conexión a Postgres donde ya se haya aplicado
 `src/heardle/db/schema.sql`. `build` usa el chart de México con 50 entradas por defecto.
@@ -58,6 +87,23 @@ de `Song` y puede validarse con `Song.model_validate()`.
 
 El archivo contiene solo metadatos. `export-seed` crea los directorios necesarios
 y reemplaza el archivo de destino si la exportación se completa.
+
+## Música y derechos
+
+El código del proyecto se publica bajo la [licencia MIT](LICENSE). Los derechos
+sobre las canciones y sus fragmentos corresponden a sus respectivos titulares.
+
+Al revelar la canción, la interfaz prevista mostrará el botón «Listen on Apple
+Music», enlazado a `track_view_url`, y la leyenda «provided courtesy of iTunes».
+El diseño prevé recortar el preview con `ffmpeg` en memoria, servirlo con
+`Cache-Control: no-store` y descartarlo al terminar la ronda. El interruptor
+`AUDIO_PROVIDER` permite seleccionar `apple` para previews, `mock` para tonos
+sintéticos de prueba u `off` para desactivar el audio.
+
+El diseño identifica restricciones de Apple sobre la finalidad promocional y la
+reproducción en streaming de sus previews, así como sobre la descarga, el
+almacenamiento y la caché. Queda por aclarar si el uso en un juego académico y
+el recorte en memoria por parte del servidor encajan en esas condiciones.
 
 ## Documentación del proyecto
 

@@ -59,6 +59,10 @@ de `Song` y puede validarse con `Song.model_validate()`.
 El archivo contiene solo metadatos. `export-seed` crea los directorios necesarios
 y reemplaza el archivo de destino si la exportación se completa.
 
+El [seed provisional](data/seed/mazo-congelado.json) incluye 10 canciones sintéticas
+en el mazo `most-played-mx`. Usa `AUDIO_PROVIDER=mock` para probar con audio
+simulado. Las URLs son marcadores ficticios.
+
 ## Documentación del proyecto
 
 - Diseño: [2026-12-08-heardle-apple-aws-design.md](2026-12-08-heardle-apple-aws-design.md)

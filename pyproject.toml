@@ -20,6 +20,9 @@ dependencies = [
     "uvicorn[standard]>=0.56.0",
 ]
 
+[project.optional-dependencies]
+aws-login = ["botocore[crt]"]
+
 [project.scripts]
 heardle = "heardle.server:main"
 
@@ -32,6 +35,7 @@ module-name = "heardle"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 

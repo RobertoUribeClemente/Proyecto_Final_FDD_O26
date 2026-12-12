@@ -43,6 +43,28 @@ docker compose --profile pipeline run --rm pipeline freeze --deck most-played-mx
 docker compose --profile pipeline run --rm pipeline export-seed --deck most-played-mx --out data/seed/mazo-congelado.json
 ```
 
+### Autenticación local de S3 con `aws login`
+
+Si ejecutas el pipeline local con `uv` y guardas los JSON crudos en S3,
+instala el extra `aws-login` para que Botocore pueda usar las credenciales
+temporales del perfil de AWS CLI. Configura `S3_BUCKET` con el nombre de tu bucket
+y ejecuta estos comandos en la misma terminal que usarás para el pipeline.
+
+```bash
+uv sync --locked --extra aws-login
+aws login --profile heardle
+export AWS_PROFILE=heardle
+```
+
+Al ejecutar el pipeline, incluye `--extra aws-login` para conservar el extra
+durante la sincronización de `uv run`.
+
+```bash
+uv run --locked --extra aws-login python -m heardle.pipeline build --deck most-played-mx
+```
+
+### Seed congelado
+
 El seed es un objeto JSON en UTF-8. `deck` contiene el nombre del mazo y `songs`
 contiene una lista en el orden del mazo. Cada elemento contiene todos los campos
 de `Song` y puede validarse con `Song.model_validate()`.

@@ -445,6 +445,52 @@ def test_game_ends_when_a_player_does_not_come_back() -> None:
             assert set(until(ana, "game_end")["scores"]) == {"ana"}
 
 
+def test_new_room_does_not_delete_a_game_whose_players_all_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("heardle.server.EMPTY_ROOM_SECONDS", -1.0)  # every room is old
+    recorder = Recorder()
+    timing = Timing(start_delay=0.0, tick_seconds=0.01, reconnect_seconds=0.5)
+    with client_for(timing=timing, save_game=recorder.save_game) as client:
+        code = new_room(client)
+        with client.websocket_connect(f"/ws/{code}") as ana:
+            join(ana, "ana")
+            with client.websocket_connect(f"/ws/{code}") as beto:
+                join(beto, "beto")
+                ana.send_json({"type": "start"})
+                until(ana, "round_start")
+        new_room(client)
+        with client.websocket_connect(f"/ws/{code}") as ana:
+            join(ana, "ana")
+            until(ana, "game_end")  # beto never comes back
+    assert [game.room_code for game in recorder.games] == [code]
+
+
+def test_new_room_deletes_old_empty_lobbies(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("heardle.server.EMPTY_ROOM_SECONDS", -1.0)
+    with client_for() as client:
+        code = new_room(client)
+        new_room(client)
+        with client.websocket_connect(f"/ws/{code}") as ws:
+            assert ws.receive_json()["type"] == "error"
+
+
+def test_guesses_after_the_correct_one_are_not_recorded() -> None:
+    provider, recorder = FakeProvider(), Recorder()
+    timing = Timing(start_delay=0.0, reveal_seconds=0.01, tick_seconds=0.01, reconnect_seconds=0.1)
+
+    def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
+        for text in ("mal", provider.songs[0].answer_title, provider.songs[0].answer_title, "mal"):
+            ana.send_json({"type": "guess", "text": text})
+            until(ana, "guess_result")
+        beto.close()
+        until(ana, "game_end")
+
+    play(client_for(provider, timing=timing, save_game=recorder.save_game), body)
+    (game,) = recorder.games
+    assert [(g.round, g.correct) for g in game.guesses if g.round == 1] == [(1, False), (1, True)]
+
+
 # --- Start-up -------------------------------------------------------------------
 
 

@@ -28,7 +28,14 @@ from heardle.audio.provider import AudioProvider, make_provider
 from heardle.db import repo
 from heardle.db.games import save_game as insert_game
 from heardle.db.seed import load_seed_if_empty
-from heardle.game.room import GameAlreadyStarted, NotEnoughPlayers, Room, RoomFull, RoundStart
+from heardle.game.room import (
+    GameAlreadyStarted,
+    NotEnoughPlayers,
+    Phase,
+    Room,
+    RoomFull,
+    RoundStart,
+)
 from heardle.game.session import (
     FinishedGame,
     Message,
@@ -203,7 +210,7 @@ class Lobby:
         try:
             finished = await session.run(first_round)
         finally:
-            del self._sessions[session.room.code]
+            self._sessions.pop(session.room.code, None)
         save = asyncio.create_task(store("game", self._save_game(finished)))
         self._saves.add(save)
         save.add_done_callback(self._saves.discard)
@@ -217,7 +224,8 @@ class Lobby:
     def _drop_abandoned(self) -> None:
         limit = clock() - EMPTY_ROOM_SECONDS
         for code, session in list(self._sessions.items()):
-            if session.is_empty and session.created_at < limit:
+            in_lobby = session.room.phase is Phase.LOBBY  # a game may get its players back
+            if in_lobby and session.is_empty and session.created_at < limit:
                 del self._sessions[code]
 
 

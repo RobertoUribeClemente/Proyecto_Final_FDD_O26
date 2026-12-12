@@ -127,7 +127,8 @@ class Session:
         else:
             result = self.room.guess(name, text, now)
             elapsed = now - current.starts_at
-            if 0 <= elapsed <= current.duration:
+            repeated = result.correct and not result.points  # had already got it right
+            if 0 <= elapsed <= current.duration and not repeated:
                 self._guesses.append(
                     GuessRecord(
                         current.round, name, text, result.correct,

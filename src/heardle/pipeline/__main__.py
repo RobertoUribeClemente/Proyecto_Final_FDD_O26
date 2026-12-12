@@ -59,6 +59,7 @@ def _write_seed(out: Path, deck: str, songs: list[Song]) -> None:
         with file:
             json.dump(payload, file, ensure_ascii=False, indent=2)
             file.write("\n")
+        temp_path.chmod(0o644)
         temp_path.replace(out)
     finally:
         temp_path.unlink(missing_ok=True)

@@ -1,6 +1,7 @@
 """HTTP and WebSocket server, with a fake deck and no Apple, Postgres or Redis."""
 
 import json
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -489,6 +490,77 @@ def test_guesses_after_the_correct_one_are_not_recorded() -> None:
     play(client_for(provider, timing=timing, save_game=recorder.save_game), body)
     (game,) = recorder.games
     assert [(g.round, g.correct) for g in game.guesses if g.round == 1] == [(1, False), (1, True)]
+
+
+# --- Skipping the reveal ----------------------------------------------------------
+
+
+def seconds_until_round_2(
+    timing: Timing, after_reveal: Callable[[Any, Any], None]
+) -> float:
+    """Time from the first `round_end` to the second `round_start`, as ana sees it."""
+    provider = FakeProvider()
+    waited = 0.0
+
+    def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
+        nonlocal waited
+        both_guess(ana, beto, provider.songs[-1].answer_title)
+        until(ana, "round_end")
+        until(beto, "round_end")
+        since = time.monotonic()
+        after_reveal(ana, beto)
+        assert until(ana, "round_start")["round"] == 2
+        waited = time.monotonic() - since
+
+    play(client_for(provider, timing=timing), body)
+    return waited
+
+
+def reveal(seconds: float, skip_after: float = 0.0) -> Timing:
+    return Timing(
+        start_delay=0.0, reveal_seconds=seconds, skip_after=skip_after, tick_seconds=0.01
+    )
+
+
+def skip(*sockets: Any) -> None:
+    for ws in sockets:
+        ws.send_json({"type": "skip"})
+
+
+def test_round_end_says_when_the_reveal_can_be_skipped() -> None:
+    provider = FakeProvider()
+
+    def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
+        both_guess(ana, beto, provider.songs[-1].answer_title)
+        end = until(ana, "round_end")
+        assert (end["skip_after"], end["duration"]) == (0.0, 0.5)
+
+    play(client_for(provider, timing=reveal(0.5)), body)
+
+
+def test_reveal_ends_when_everyone_skips() -> None:
+    assert seconds_until_round_2(reveal(5.0), skip) < 2.0
+
+
+def test_reveal_waits_for_whoever_does_not_skip() -> None:
+    def only_ana(ana: Any, beto: Any) -> None:
+        skip(ana, ana)  # twice: she still counts once
+        assert until(beto, "skipped")["players"] == ["ana"]
+
+    assert seconds_until_round_2(reveal(0.6), only_ana) > 0.4
+
+
+def test_skip_is_ignored_before_its_time() -> None:
+    assert seconds_until_round_2(reveal(0.6, skip_after=5.0), skip) > 0.4
+
+
+def test_reveal_does_not_wait_for_a_disconnected_player() -> None:
+    def ana_skips_and_beto_leaves(ana: Any, beto: Any) -> None:
+        skip(ana)
+        until(ana, "skipped")
+        beto.close()
+
+    assert seconds_until_round_2(reveal(5.0), ana_skips_and_beto_leaves) < 2.0
 
 
 # --- Start-up -------------------------------------------------------------------

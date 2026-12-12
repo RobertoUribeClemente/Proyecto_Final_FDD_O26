@@ -92,8 +92,13 @@ class GuessMessage(BaseModel):
         return value.replace("\x00", "")  # Postgres rejects NUL in TEXT
 
 
-_client_message: TypeAdapter[JoinMessage | StartMessage | GuessMessage] = TypeAdapter(
-    Annotated[JoinMessage | StartMessage | GuessMessage, Field(discriminator="type")]
+class SkipMessage(BaseModel):
+    type: Literal["skip"]
+
+
+ClientMessage = JoinMessage | StartMessage | GuessMessage | SkipMessage
+_client_message: TypeAdapter[ClientMessage] = TypeAdapter(
+    Annotated[ClientMessage, Field(discriminator="type")]
 )
 
 
@@ -259,7 +264,7 @@ class Connection:
             while True:
                 await self._websocket.send_json(await self._outbox.get())
 
-    async def _receive(self) -> JoinMessage | StartMessage | GuessMessage | None:
+    async def _receive(self) -> ClientMessage | None:
         """The next message, or None if it is not valid."""
         event = await self._websocket.receive()
         if event["type"] == "websocket.disconnect":
@@ -269,7 +274,7 @@ class Connection:
         except ValueError:
             return None
 
-    def _handle(self, message: JoinMessage | StartMessage | GuessMessage | None) -> None:
+    def _handle(self, message: ClientMessage | None) -> None:
         if message is None:
             self._error("Mensaje no válido.")
         elif isinstance(message, JoinMessage):
@@ -278,6 +283,8 @@ class Connection:
             self._error("Primero únete a la sala.")
         elif isinstance(message, StartMessage):
             self._start(self._name)
+        elif isinstance(message, SkipMessage):
+            self._session.skip(self._name)
         else:
             self._session.guess(self._name, message.text)
 

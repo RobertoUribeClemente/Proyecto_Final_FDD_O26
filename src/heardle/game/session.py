@@ -39,7 +39,8 @@ clock = time.monotonic
 @dataclass(frozen=True)
 class Timing:
     start_delay: float = 3.0  # time for browsers to preload the clip
-    reveal_seconds: float = 5.0
+    reveal_seconds: float = 15.0  # at most: it ends early if everyone skips
+    skip_after: float = 5.0
     tick_seconds: float = 0.1
     round_seconds: float = 15.0
     reconnect_seconds: float = 30.0
@@ -84,6 +85,8 @@ class Session:
         self._current: RoundStart | None = None  # set only while the round can be heard
         self._clip: bytes | None = None
         self._guesses: list[GuessRecord] = []
+        self._skip_from: float | None = None  # set only during the reveal
+        self._skipped: set[str] = set()
 
     @property
     def is_empty(self) -> bool:
@@ -141,6 +144,13 @@ class Session:
         if result.points:
             self._broadcast({"type": "player_scored", "player": name, "points": result.points})
 
+    def skip(self, name: str) -> None:
+        """Vote to end the reveal. Ignored outside it and before `skip_after`."""
+        if self._skip_from is None or clock() < self._skip_from:
+            return
+        self._skipped.add(name)
+        self._broadcast({"type": "skipped", "players": sorted(self._skipped)})
+
     # --- Game -------------------------------------------------------------------
 
     async def run(self, start: RoundStart) -> FinishedGame:
@@ -170,14 +180,23 @@ class Session:
             if isinstance(event, GameEnd):
                 return event.scores
             self._broadcast(self._round_end(event))
-            reveal_until = clock() + self._timing.reveal_seconds
-            await store("scores", self._save_scores(self.room.code, self.room.scores))
-            await asyncio.sleep(reveal_until - clock())
+            await self._reveal()
             # After the reveal, a tick ends the game if this was the last round.
             last = self.room.tick(clock())
             if isinstance(last, GameEnd):
                 return last.scores
             start = self.room.next_round(clock())
+
+    async def _reveal(self) -> None:
+        """Wait until every connected player skips, or the time is up."""
+        now = clock()
+        until = now + self._timing.reveal_seconds
+        self._skipped.clear()
+        self._skip_from = now + self._timing.skip_after
+        await store("scores", self._save_scores(self.room.code, self.room.scores))
+        while clock() < until and not (self._players and self._players.keys() <= self._skipped):
+            await asyncio.sleep(self._timing.tick_seconds)
+        self._skip_from = None
 
     async def _open_round(self, start: RoundStart) -> bool:
         """Get the clip, skipping songs that fail, and announce the round."""
@@ -244,4 +263,6 @@ class Session:
             "track_view_url": end.song.track_view_url,
             "results": end.results,
             "scores": self.room.scores,
+            "skip_after": self._timing.skip_after,
+            "duration": self._timing.reveal_seconds,
         }

@@ -1,0 +1,452 @@
+// Browser side of the game. The protocol is documented in README.md.
+
+const ROUNDS = 5;
+const RECONNECT_MS = 30_000; // the server keeps the seat this long
+const RETRY_MS = 1_000;
+const MAX_SUGGESTIONS = 5;
+
+const $ = (id) => document.getElementById(id);
+const screens = ["home", "lobby", "round", "reveal", "end"];
+
+let socket = null;
+let me = "";
+let room = "";
+let joined = false; // the server accepted us on the current socket
+let playing = false;
+let lostAt = 0; // when the connection dropped; 0 while connected
+let players = [];
+let titles = [];
+let scores = {};
+let gains = {}; // points won in the current round
+let round = null; // { startsAt, duration } in performance.now() milliseconds
+
+// --- Screens --------------------------------------------------------------------
+
+function show(id) {
+  for (const screen of screens) $(screen).hidden = screen !== id;
+  fitBillings();
+}
+
+function notice(text) {
+  $("notice").textContent = text;
+  $("notice").hidden = !text;
+}
+
+/** Stretch each line to the full width: first the letter width, then the size. */
+function fitBillings() {
+  for (const line of document.querySelectorAll("section:not([hidden]) [data-fit]")) {
+    const available = line.closest(".billing").clientWidth;
+    const height = Math.min(150, available * 0.3);
+    const widthAt = (stretch, size) => {
+      line.style.fontStretch = `${stretch}%`;
+      line.style.fontSize = `${size}px`;
+      return line.getBoundingClientRect().width;
+    };
+    const narrow = widthAt(62, height);
+    const wide = widthAt(125, height);
+    const ratio = (available - narrow) / (wide - narrow);
+    const stretch = 62 + 63 * Math.min(1, Math.max(0, ratio));
+    const size = (height * available) / widthAt(stretch, height);
+    widthAt(stretch, Math.min(size, height * 1.6) * 0.995);
+  }
+}
+
+function billingLine(tag, text) {
+  const item = document.createElement(tag);
+  const line = document.createElement("span");
+  line.dataset.fit = "";
+  line.textContent = text;
+  item.append(line);
+  return item;
+}
+
+function renderScores(list) {
+  const names = [...new Set([...players, ...Object.keys(scores)])];
+  const total = (name) => scores[name] ?? 0;
+  names.sort((a, b) => total(b) - total(a));
+  $(list).replaceChildren(
+    ...names.map((name) => {
+      const item = document.createElement("li");
+      const cells = {
+        player: name === me ? `${name} (tú)` : name,
+        gain: gains[name] ? `+${gains[name]}` : "",
+        total: String(total(name)),
+      };
+      for (const [className, text] of Object.entries(cells)) {
+        const cell = document.createElement("span");
+        cell.className = className;
+        cell.textContent = text;
+        item.append(cell);
+      }
+      return item;
+    }),
+  );
+}
+
+// --- Sound ------------------------------------------------------------------------
+
+let audio = null;
+let source = null;
+let clipRequest = null;
+
+/** Browsers only allow sound after a tap, so every button that leads to a game calls this. */
+function unlockAudio() {
+  if (!audio) {
+    // Without this, an iPhone in silent mode plays nothing.
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    audio = new AudioContext();
+    audio.onstatechange = updateUnmute;
+  }
+  audio.resume();
+}
+
+function updateUnmute() {
+  $("unmute").hidden = !round || audio?.state === "running";
+}
+
+async function playClip(url, startsAt) {
+  stopClip();
+  const request = (clipRequest = new AbortController());
+  try {
+    const response = await fetch(url, { signal: request.signal });
+    if (!response.ok) throw new Error(`audio: ${response.status}`);
+    const clip = await audio.decodeAudioData(await response.arrayBuffer());
+    if (request.signal.aborted) return;
+    const wait = (startsAt - performance.now()) / 1000;
+    source = audio.createBufferSource();
+    source.buffer = clip;
+    source.connect(audio.destination);
+    // Late (a reconnection, a slow network): join the others mid-clip.
+    source.start(audio.currentTime + Math.max(0, wait), Math.max(0, -wait));
+  } catch (error) {
+    if (request.signal.aborted) return;
+    console.error(error);
+    $("feedback").textContent = "No se pudo cargar el audio de esta canción.";
+  }
+}
+
+function stopClip() {
+  clipRequest?.abort();
+  source?.stop();
+  source = null;
+}
+
+// --- Connection -------------------------------------------------------------------
+
+function connect() {
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${scheme}://${location.host}/ws/${room}`);
+  socket = ws;
+  joined = false;
+  let rejection = "";
+
+  ws.onopen = () => send({ type: "join", name: me });
+  ws.onmessage = ({ data }) => {
+    if (ws !== socket) return;
+    const message = JSON.parse(data);
+    if (message.type === "error" && !joined) {
+      rejection = message.message;
+      ws.close();
+      return;
+    }
+    handlers[message.type]?.(message);
+  };
+  ws.onclose = () => {
+    if (ws !== socket) return;
+    if (joined) lostAt = performance.now();
+    // After a drop, the server may still hold our name for a moment: keep trying.
+    if (lostAt && performance.now() - lostAt < RECONNECT_MS) {
+      notice("Se perdió la conexión. Reconectando…");
+      joined = false;
+      setTimeout(() => ws === socket && connect(), RETRY_MS);
+    } else {
+      goHome(rejection || "No hay conexión con el servidor. Inténtalo de nuevo.");
+    }
+  };
+}
+
+function send(message) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+function disconnect() {
+  const ws = socket;
+  socket = null; // its onclose is ignored from here on
+  ws?.close();
+}
+
+function goHome(message = "") {
+  disconnect();
+  endRound();
+  playing = false;
+  lostAt = 0;
+  players = [];
+  scores = {};
+  gains = {};
+  delete document.body.dataset.round;
+  notice(message);
+  show("home");
+}
+
+// --- Messages from the server -----------------------------------------------------
+
+const handlers = {
+  lobby(message) {
+    joined = true;
+    lostAt = 0;
+    notice("");
+    ({ players, titles } = message);
+    if (playing) return; // reconnected mid-game: the next message sets the screen
+    history.replaceState(null, "", `?sala=${room}`);
+    renderLobby();
+  },
+
+  round_start(message) {
+    playing = true;
+    gains = {};
+    const startsAt = performance.now() + (message.starts_at - message.server_now) * 1000;
+    round = { startsAt, duration: message.duration * 1000 };
+    document.body.dataset.round = message.round;
+    notice("");
+    $("round-title").textContent = `Canción ${message.round} de ${ROUNDS}`;
+    $("feedback").textContent = "";
+    $("guess").value = "";
+    $("guess-form").hidden = false;
+    closeSuggestions();
+    renderScores("round-players");
+    updateClock();
+    updateUnmute();
+    show("round");
+    $("guess").focus();
+    playClip(message.audio_url, startsAt);
+  },
+
+  guess_result({ correct, points }) {
+    if (!correct) {
+      $("feedback").textContent = `No es «${lastGuess}». Sigue intentando.`;
+    } else {
+      $("feedback").textContent = points ? `¡Acertaste! +${points} puntos` : "Ya habías acertado.";
+      $("guess-form").hidden = true;
+    }
+  },
+
+  player_scored({ player, points }) {
+    gains[player] = points;
+    scores[player] = (scores[player] ?? 0) + points;
+    renderScores("round-players");
+  },
+
+  round_end(message) {
+    endRound();
+    gains = message.results;
+    scores = message.scores;
+    $("song-title").textContent = message.title;
+    $("song-artist").textContent = message.artist;
+    $("artwork").hidden = false;
+    $("artwork").src = message.artwork_url;
+    $("apple-link").href = message.track_view_url;
+    renderScores("reveal-players");
+    show("reveal");
+  },
+
+  game_end(message) {
+    disconnect();
+    endRound();
+    playing = false;
+    scores = message.scores;
+    players = Object.keys(scores);
+    gains = {};
+    const best = Math.max(0, ...Object.values(scores));
+    const winners = players.filter((name) => best > 0 && scores[name] === best);
+    const lines = winners.length
+      ? [winners.length > 1 ? "Empate" : "Ganó", ...winners]
+      : ["Nadie", "acertó"];
+    $("winner").ariaLabel = lines.join(" ");
+    $("winner").replaceChildren(...lines.map((text) => billingLine("span", text)));
+    renderScores("end-players");
+    history.replaceState(null, "", location.pathname);
+    $("code").value = "";
+    show("end");
+  },
+
+  error({ message }) {
+    notice(message);
+  },
+};
+
+// --- Lobby --------------------------------------------------------------------------
+
+function renderLobby() {
+  const host = players[0];
+  const enough = players.length >= 2;
+  $("room-code").textContent = room;
+  $("lobby-players").replaceChildren(...players.map((name) => billingLine("li", name)));
+  $("start").hidden = host !== me;
+  $("start").disabled = !enough;
+  if (!enough) $("lobby-status").textContent = "Falta al menos un jugador. Comparte el código de la sala.";
+  else if (host === me) $("lobby-status").textContent = `${players.length} de 4 jugadores. Empieza cuando estén todos.`;
+  else $("lobby-status").textContent = `${host} empieza la partida.`;
+  show("lobby");
+}
+
+async function shareRoom() {
+  const url = `${location.origin}${location.pathname}?sala=${room}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Heardle", url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      $("share").textContent = "Enlace copiado";
+      setTimeout(() => ($("share").textContent = "Compartir enlace"), 2000);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") notice(`No se pudo copiar. El enlace es ${url}`);
+  }
+}
+
+// --- Round --------------------------------------------------------------------------
+
+function updateClock() {
+  if (!round) return;
+  const elapsed = performance.now() - round.startsAt;
+  const left = Math.max(0, round.duration - Math.max(0, elapsed));
+  $("seconds").textContent = Math.ceil(left / 1000);
+  document.body.style.setProperty("--spent", 1 - left / round.duration);
+}
+
+function endRound() {
+  round = null;
+  stopClip();
+  updateUnmute();
+  document.body.style.setProperty("--spent", 0);
+}
+
+let lastGuess = "";
+
+function guess(text) {
+  text = text.trim();
+  closeSuggestions();
+  if (!text || !round) return;
+  if (performance.now() < round.startsAt) {
+    $("feedback").textContent = "Espera a que empiece la canción.";
+    return;
+  }
+  lastGuess = text;
+  send({ type: "guess", text });
+  $("guess").value = "";
+  $("guess").focus();
+}
+
+const plain = (text) =>
+  text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+let selected = -1;
+
+function suggest() {
+  const query = plain($("guess").value);
+  const matches = query ? titles.filter((title) => plain(title).includes(query)) : [];
+  matches.sort((a, b) => plain(b).startsWith(query) - plain(a).startsWith(query));
+  $("suggestions").replaceChildren(
+    ...matches.slice(0, MAX_SUGGESTIONS).map((title, index) => {
+      const option = document.createElement("li");
+      option.id = `suggestion-${index}`;
+      option.role = "option";
+      option.textContent = title;
+      return option;
+    }),
+  );
+  $("suggestions").hidden = !matches.length;
+  $("guess").setAttribute("aria-expanded", String(matches.length > 0));
+  select(-1);
+}
+
+function select(index) {
+  const options = [...$("suggestions").children];
+  selected = index;
+  options.forEach((option, i) => option.setAttribute("aria-selected", String(i === index)));
+  if (index < 0) $("guess").removeAttribute("aria-activedescendant");
+  else $("guess").setAttribute("aria-activedescendant", options[index].id);
+}
+
+function closeSuggestions() {
+  $("suggestions").replaceChildren();
+  $("suggestions").hidden = true;
+  $("guess").setAttribute("aria-expanded", "false");
+  select(-1);
+}
+
+// --- Events -------------------------------------------------------------------------
+
+function enter(code) {
+  me = $("name").value.trim();
+  room = code.toUpperCase();
+  sessionStorage.setItem("name", me);
+  notice("");
+  disconnect();
+  connect();
+}
+
+$("create").addEventListener("click", async () => {
+  if (!$("name").value.trim()) $("name").value = "";
+  if (!$("name").reportValidity()) return;
+  unlockAudio();
+  $("create").disabled = true;
+  try {
+    const response = await fetch("/rooms", { method: "POST" });
+    const body = await response.json();
+    if (response.ok) enter(body.code);
+    else notice(body.detail);
+  } catch {
+    notice("No hay conexión con el servidor. Inténtalo de nuevo.");
+  } finally {
+    $("create").disabled = false;
+  }
+});
+
+$("join-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!$("name").value.trim()) {
+    $("name").value = "";
+    $("name").reportValidity();
+    return;
+  }
+  unlockAudio();
+  enter($("code").value);
+});
+
+$("share").addEventListener("click", shareRoom);
+$("start").addEventListener("click", () => {
+  unlockAudio();
+  send({ type: "start" });
+});
+$("unmute").addEventListener("click", unlockAudio);
+$("again").addEventListener("click", () => goHome());
+$("artwork").addEventListener("error", () => ($("artwork").hidden = true));
+
+$("guess").addEventListener("input", suggest);
+$("guess").addEventListener("keydown", (event) => {
+  const count = $("suggestions").children.length;
+  if (event.key === "Escape") closeSuggestions();
+  if (!count || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+  event.preventDefault();
+  const step = event.key === "ArrowDown" ? 1 : -1;
+  select(selected < 0 && step < 0 ? count - 1 : (selected + step + count) % count);
+});
+$("guess-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  guess($("suggestions").children[selected]?.textContent ?? $("guess").value);
+});
+// pointerdown would close the phone keyboard by moving the focus.
+$("suggestions").addEventListener("pointerdown", (event) => event.preventDefault());
+$("suggestions").addEventListener("click", (event) => {
+  const option = event.target.closest("li");
+  if (option) guess(option.textContent);
+});
+
+setInterval(updateClock, 50);
+addEventListener("resize", fitBillings);
+document.fonts.ready.then(fitBillings);
+
+$("name").value = sessionStorage.getItem("name") ?? "";
+$("code").value = (new URLSearchParams(location.search).get("sala") ?? "").slice(0, 4).toUpperCase();
+show("home");

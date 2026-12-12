@@ -20,6 +20,9 @@ dependencies = [
     "uvicorn[standard]>=0.56.0",
 ]
 
+[project.optional-dependencies]
+aws-login = ["botocore[crt]"]
+
 [project.scripts]
 heardle = "heardle.server:main"
 

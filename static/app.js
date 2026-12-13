@@ -19,6 +19,7 @@ let titles = [];
 let scores = {};
 let gains = {}; // points won in the current round
 let round = null; // { startsAt, duration } in performance.now() milliseconds
+let reveal = null; // { skipAt, endsAt, last } in performance.now() milliseconds
 
 // --- Screens --------------------------------------------------------------------
 
@@ -87,6 +88,7 @@ function renderScores(list) {
 
 let audio = null;
 let source = null;
+let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
 
 /** Browsers only allow sound after a tap, so every button that leads to a game calls this. */
@@ -95,6 +97,8 @@ function unlockAudio() {
     // Without this, an iPhone in silent mode plays nothing.
     if (navigator.audioSession) navigator.audioSession.type = "playback";
     audio = new AudioContext();
+    meter = new AnalyserNode(audio, { fftSize: 512 });
+    meter.connect(audio.destination);
     audio.onstatechange = updateUnmute;
   }
   audio.resume();
@@ -115,7 +119,7 @@ async function playClip(url, startsAt) {
     const wait = (startsAt - performance.now()) / 1000;
     source = audio.createBufferSource();
     source.buffer = clip;
-    source.connect(audio.destination);
+    source.connect(meter);
     // Late (a reconnection, a slow network): join the others mid-clip.
     source.start(audio.currentTime + Math.max(0, wait), Math.max(0, -wait));
   } catch (error) {
@@ -129,6 +133,23 @@ function stopClip() {
   clipRequest?.abort();
   source?.stop();
   source = null;
+  $("speakers").style.setProperty("--level", 0);
+}
+
+/** Draw enough cabinets for the widest screens; the extra ones are cut off. */
+function buildSpeakers() {
+  const cabinet = '<svg viewBox="0 0 120 200"><use href="#cabinet"/></svg>';
+  $("speakers").innerHTML = cabinet.repeat(25);
+}
+
+function moveSpeakers() {
+  if (source) {
+    const samples = new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(samples);
+    const loudness = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+    $("speakers").style.setProperty("--level", Math.min(1, loudness * 3).toFixed(2));
+  }
+  requestAnimationFrame(moveSpeakers);
 }
 
 // --- Connection -------------------------------------------------------------------
@@ -178,6 +199,7 @@ function disconnect() {
 function goHome(message = "") {
   disconnect();
   endRound();
+  reveal = null;
   playing = false;
   lostAt = 0;
   players = [];
@@ -203,6 +225,7 @@ const handlers = {
 
   round_start(message) {
     playing = true;
+    reveal = null;
     gains = {};
     const startsAt = performance.now() + (message.starts_at - message.server_now) * 1000;
     round = { startsAt, duration: message.duration * 1000 };
@@ -245,13 +268,34 @@ const handlers = {
     $("artwork").hidden = false;
     $("artwork").src = message.artwork_url;
     $("apple-link").href = message.track_view_url;
+    $("my-gain").textContent = gains[me] ? `+${gains[me]}` : "";
+    const now = performance.now();
+    reveal = {
+      skipAt: now + message.skip_after * 1000,
+      endsAt: now + message.duration * 1000,
+      last: document.body.dataset.round === String(ROUNDS),
+      sent: false,
+    };
+    $("skip-status").textContent = "";
+    updateSkip();
     renderScores("reveal-players");
     show("reveal");
+  },
+
+  skipped(message) {
+    const waiting = players.filter((name) => name !== me && !message.players.includes(name));
+    if (message.players.includes(me)) {
+      $("skip-status").textContent = waiting.length ? `Esperando a ${listNames(waiting)}.` : "";
+    } else {
+      const verb = message.players.length > 1 ? "quieren" : "quiere";
+      $("skip-status").textContent = `${listNames(message.players)} ya ${verb} seguir.`;
+    }
   },
 
   game_end(message) {
     disconnect();
     endRound();
+    reveal = null;
     playing = false;
     scores = message.scores;
     players = Object.keys(scores);
@@ -280,7 +324,12 @@ function renderLobby() {
   const host = players[0];
   const enough = players.length >= 2;
   $("room-code").textContent = room;
-  $("lobby-players").replaceChildren(...players.map((name) => billingLine("li", name)));
+  const seats = players.map((name) => billingLine("li", name));
+  if (!enough) {
+    seats.push(billingLine("li", "¿Contra quién?"));
+    seats.at(-1).className = "vacant";
+  }
+  $("lobby-players").replaceChildren(...seats);
   $("start").hidden = host !== me;
   $("start").disabled = !enough;
   if (!enough) $("lobby-status").textContent = "Falta al menos un jugador. Comparte el código de la sala.";
@@ -319,6 +368,19 @@ function endRound() {
   stopClip();
   updateUnmute();
   document.body.style.setProperty("--spent", 0);
+}
+
+const listNames = (names) => new Intl.ListFormat("es").format(names);
+
+function updateSkip() {
+  if (!reveal) return;
+  const now = performance.now();
+  const seconds = (until) => Math.max(0, Math.ceil((until - now) / 1000));
+  const action = reveal.last ? "Ver resultado" : "Saltar";
+  const early = now < reveal.skipAt;
+  $("skip").disabled = early || reveal.sent;
+  if (early) $("skip").textContent = `${action} en ${seconds(reveal.skipAt)}`;
+  else $("skip").textContent = `${reveal.sent ? "Listo" : action} (${seconds(reveal.endsAt)})`;
 }
 
 let lastGuess = "";
@@ -420,6 +482,12 @@ $("start").addEventListener("click", () => {
   send({ type: "start" });
 });
 $("unmute").addEventListener("click", unlockAudio);
+$("skip").addEventListener("click", () => {
+  if (!reveal) return;
+  reveal.sent = true;
+  send({ type: "skip" });
+  updateSkip();
+});
 $("again").addEventListener("click", () => goHome());
 $("artwork").addEventListener("error", () => ($("artwork").hidden = true));
 
@@ -443,7 +511,12 @@ $("suggestions").addEventListener("click", (event) => {
   if (option) guess(option.textContent);
 });
 
-setInterval(updateClock, 50);
+setInterval(() => {
+  updateClock();
+  updateSkip();
+}, 50);
+buildSpeakers();
+moveSpeakers();
 addEventListener("resize", fitBillings);
 document.fonts.ready.then(fitBillings);
 

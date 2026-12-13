@@ -1,5 +1,6 @@
-/* A dance-hall poster: one ink on coloured stock. Each song gets its own stock,
-   and the stock drains to white as the 15 seconds run out. */
+/* A sonidero dance poster: dark ink and a second colour on coloured stock, with
+   the sound system at the foot. Each song has its own stock, second colour and
+   pattern; the stock drains to white as the 15 seconds run out. */
 
 @font-face {
   font-family: Archivo;
@@ -13,24 +14,58 @@
   --ink: #1b1464;
   --paper: #fff;
   --stock: #ffd21f;
+  --shade: #ffc400; /* the pattern: a slightly deeper stock */
+  --second: #ff5c93; /* the second ink */
   --gap: 1.25rem;
+  /* Sun rays */
+  --pattern: repeating-conic-gradient(from 0deg at 50% 100%, var(--shade) 0 7.5deg, transparent 0 15deg);
+  --pattern-size: 100% 100%;
 }
 
-[data-round="1"] { --stock: #ff8fb8; }
-[data-round="2"] { --stock: #ffd21f; }
-[data-round="3"] { --stock: #4fdc9c; }
-[data-round="4"] { --stock: #ffa25c; }
-[data-round="5"] { --stock: #6fcbff; }
+[data-round="1"] { /* halftone dots */
+  --stock: #ff8fb8; --shade: #ff77a8; --second: #ffe23d;
+  --pattern: radial-gradient(circle, var(--shade) 34%, transparent 36%);
+  --pattern-size: 2.5rem 2.5rem;
+}
+[data-round="2"] { /* chequered floor */
+  --stock: #c9a6ff; --shade: #bb91fb; --second: #5ff0c0;
+  --pattern: conic-gradient(var(--shade) 25%, transparent 0 50%, var(--shade) 0 75%, transparent 0);
+  --pattern-size: 7rem 7rem;
+}
+[data-round="3"] { /* diagonal stripes */
+  --stock: #4fdc9c; --shade: #39cf8b; --second: #fff15c;
+  --pattern: repeating-linear-gradient(-45deg, var(--shade) 0 1.75rem, transparent 0 3.5rem);
+}
+[data-round="4"] { /* pennants */
+  --stock: #ffa25c; --shade: #ff9040; --second: #8be9ff;
+  --pattern: linear-gradient(135deg, var(--shade) 25%, transparent 0), linear-gradient(225deg, var(--shade) 25%, transparent 0);
+  --pattern-size: 4.5rem 4.5rem;
+}
+[data-round="5"] { /* a record's grooves */
+  --stock: #6fcbff; --shade: #55befa; --second: #ffd21f;
+  --pattern: repeating-radial-gradient(circle at 50% 100%, var(--shade) 0 1.25rem, transparent 0 2.5rem);
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
+  overflow-x: hidden;
   background: var(--stock);
   color: var(--ink);
   font: 500 1.0625rem/1.45 Archivo, "Arial Narrow", Arial, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--pattern) 0 0 / var(--pattern-size, auto);
 }
 
 /* White paper uncovered from the top; app.js sets --spent from 0 to 1. */
@@ -44,9 +79,10 @@ body {
 }
 
 main {
+  flex: 1;
   width: min(100%, 36rem);
   margin: 0 auto;
-  padding: var(--gap) var(--gap) 3rem;
+  padding: var(--gap) var(--gap) 2.5rem;
 }
 
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
@@ -57,8 +93,10 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap);
 /* --- Billing: names stretched to the full width of the poster --- */
 
 .billing { font-weight: 900; line-height: 0.92; }
+.billing { text-shadow: 0.045em 0.045em 0 var(--second); }
 .billing [data-fit] { display: block; width: max-content; white-space: nowrap; }
 #lobby-players li + li { border-top: 4px solid; margin-top: 0.5rem; padding-top: 0.6rem; }
+#lobby-players .vacant { color: transparent; text-shadow: none; -webkit-text-stroke: 2px var(--ink); }
 
 /* --- Controls --- */
 
@@ -114,6 +152,49 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 
 .lead { max-width: 32rem; font-size: 1.125rem; }
 
+/* A starburst sticker, as on any market-stall price */
+.burst {
+  display: grid;
+  place-content: center;
+  aspect-ratio: 1;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 900;
+  font-stretch: 70%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  clip-path: polygon(
+    50% 0%, 59% 13%, 72% 5%, 75% 20%, 90% 18%, 87% 33%, 100% 38%, 90% 50%,
+    100% 62%, 87% 67%, 90% 82%, 75% 80%, 72% 95%, 59% 87%, 50% 100%, 41% 87%,
+    28% 95%, 25% 80%, 10% 82%, 13% 67%, 0% 62%, 10% 50%, 0% 38%, 13% 33%,
+    10% 18%, 25% 20%, 28% 5%, 41% 13%
+  );
+}
+
+/* --- Sound system: --level (0 to 1) is how loud the music is right now --- */
+
+#speakers {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  height: clamp(9rem, 27vh, 17rem);
+  overflow: hidden;
+}
+#speakers svg { flex: none; height: 100%; aspect-ratio: 120 / 200; }
+.box { fill: var(--ink); }
+.trim { fill: none; stroke: var(--stock); stroke-width: 2; }
+.horn, .rim, .ring { fill: var(--second); }
+.ring { fill: none; stroke: var(--stock); stroke-width: 2; }
+.cap { fill: var(--stock); }
+.cone { transform: scale(calc(1 + 0.16 * var(--level, 0))); transform-origin: 60px 146px; }
+.cone.small { transform: scale(calc(1 + 0.1 * var(--level, 0))); transform-origin: 60px 78px; }
+
+@media (min-width: 60rem) {
+  main:has(#home:not([hidden])) { width: min(100%, 68rem); }
+  #home { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1.5rem 4rem; align-items: start; }
+  #home .billing { grid-row: 1 / 3; }
+}
+
 /* --- Lobby --- */
 
 #lobby h2 { display: flex; align-items: center; gap: 0.75rem; }
@@ -129,14 +210,8 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 /* --- Round: everything that matters fits above a phone keyboard --- */
 
 #round { gap: 0.75rem; }
-#round header { display: flex; align-items: end; justify-content: space-between; }
-#seconds {
-  font-size: 5.5rem;
-  font-weight: 900;
-  font-stretch: 62%;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.8;
-}
+#round header { display: flex; align-items: center; justify-content: space-between; }
+#seconds { width: 7.5rem; margin: -0.5rem -0.5rem -0.5rem 0; font-size: 3.75rem; }
 
 #guess-form { position: relative; }
 #suggestions {
@@ -170,13 +245,24 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 
 /* --- Reveal --- */
 
+.cover { position: relative; }
+.cover .burst { position: absolute; right: -0.6rem; top: -1rem; width: 5.75rem; font-size: 1.5rem; rotate: 10deg; }
+.cover .burst:empty { display: none; }
+.cover img[hidden] + .burst { position: static; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions > * { flex: 1 1 auto; }
+#skip { position: relative; overflow: hidden; background: var(--paper); font-variant-numeric: tabular-nums; }
+#skip:disabled { opacity: 1; }
+#skip-status { min-height: 1.45em; font-weight: 700; }
+#skip-status:empty { margin-top: calc(-1 * var(--gap)); min-height: 0; }
+
 .song { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: end; }
 .song img { display: block; width: 100%; height: auto; border: 3px solid var(--ink); }
-.song img[hidden] + div { grid-column: 1 / -1; }
 #song-title { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 900; font-stretch: 75%; line-height: 1; overflow-wrap: anywhere; }
 #song-artist { margin-top: 0.5rem; font-weight: 600; }
 .legal { font-size: 0.875rem; }
 
 @media (prefers-reduced-motion: reduce) {
   button:active, .button:active { transform: none; }
+  .cone, .cone.small { transform: none; }
 }

@@ -50,7 +50,7 @@
     <section id="round" hidden>
       <header>
         <h2 id="round-title"></h2>
-        <p id="seconds" role="timer"></p>
+        <p id="seconds" class="burst" role="timer"></p>
       </header>
       <form id="guess-form" autocomplete="off">
         <label for="guess">Título de la canción</label>
@@ -66,13 +66,20 @@
 
     <section id="reveal" hidden>
       <div class="song">
-        <img id="artwork" alt="" width="600" height="600">
+        <div class="cover">
+          <img id="artwork" alt="" width="600" height="600">
+          <p id="my-gain" class="burst"></p>
+        </div>
         <div>
           <h2 id="song-title"></h2>
           <p id="song-artist"></p>
         </div>
       </div>
-      <p><a id="apple-link" class="button" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a></p>
+      <div class="actions">
+        <a id="apple-link" class="button" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a>
+        <button id="skip" type="button" class="quiet"></button>
+      </div>
+      <p id="skip-status" aria-live="polite"></p>
       <p class="legal">Preview provided courtesy of iTunes. Apple Music e iTunes son marcas de Apple Inc.</p>
       <ul id="reveal-players" class="scores" aria-label="Marcador"></ul>
     </section>
@@ -83,5 +90,18 @@
       <button id="again" type="button">Jugar otra vez</button>
     </section>
   </main>
+
+  <!-- The sound system. app.js moves the cones with the music and adds the cabinets. -->
+  <svg width="0" height="0" aria-hidden="true">
+    <symbol id="cabinet" viewBox="0 0 120 200">
+      <path class="box" d="M0 0h120v200H0z"/>
+      <path class="trim" d="M6 6h108v188H6z"/>
+      <path class="horn" d="M22 18h76l-12 28H34z"/>
+      <path class="box" d="M48 24h24l-4 16H52z"/>
+      <g class="cone small"><circle class="rim" cx="60" cy="78" r="23"/><circle class="box" cx="60" cy="78" r="17"/><circle class="cap" cx="60" cy="78" r="7"/></g>
+      <g class="cone"><circle class="rim" cx="60" cy="146" r="40"/><circle class="box" cx="60" cy="146" r="32"/><circle class="ring" cx="60" cy="146" r="22"/><circle class="cap" cx="60" cy="146" r="12"/></g>
+    </symbol>
+  </svg>
+  <div id="speakers" aria-hidden="true"></div>
 </body>
 </html>

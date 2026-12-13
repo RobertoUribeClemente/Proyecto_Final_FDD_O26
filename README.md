@@ -21,6 +21,67 @@ cp .env.example .env    # variables locales (.env nunca se sube al repo)
 docker compose config   # valida docker-compose.yml
 ```
 
+## Servidor del juego
+
+```bash
+cp .env.example .env    # si aún no existe
+docker compose up -d --build
+curl http://localhost:8000/health    # {"ok":true}
+```
+
+`AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
+u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
+`DECK_NAME` es el mazo que se juega; necesita al menos 5 canciones.
+
+Si la base está vacía, el servidor carga al arrancar el [seed](data/seed/mazo-congelado.json)
+y lo deja congelado con el nombre `most-played-mx`. Por eso, después de arrancar,
+`build --deck most-played-mx` falla. Para jugar con canciones reales, crea un mazo con otro
+nombre, pon `DECK_NAME=mi-mazo` y `AUDIO_PROVIDER=apple` en `.env` y reinicia el servidor:
+
+```bash
+docker compose --profile pipeline run --rm pipeline build --deck mi-mazo
+docker compose up -d game-server
+```
+
+Una base que ya tiene canciones no vuelve a leer el seed. Para cargar uno nuevo hay que
+vaciarla con `docker compose down -v`, que también borra las partidas guardadas.
+
+| Ruta | Uso |
+| --- | --- |
+| `POST /rooms` | Crea una sala: `{"code": "ABCD"}` |
+| `WS /ws/{code}` | La partida; mensajes JSON con un campo `type` |
+| `GET /audio/{round_token}` | Clip de la ronda en curso; 404 cuando termina |
+| `GET /health` | `{"ok": true}` |
+
+Mensajes del navegador: `join {name}`, `start` (solo quien creó la sala), `guess {text}`
+y `skip` (pasar a la siguiente canción durante la revelación).
+
+Mensajes del servidor:
+
+| `type` | Campos |
+| --- | --- |
+| `lobby` | `players` (el primero puede iniciar), `titles` |
+| `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
+| `guess_result` | `correct`, `points`, `too_soon` |
+| `player_scored` | `player`, `points` |
+| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
+| `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
+| `game_end` | `scores` |
+| `error` | `message` |
+
+`starts_at` y `server_now` usan el reloj del servidor: el audio empieza
+`starts_at - server_now` segundos después de recibir el mensaje. Para reconectarse
+hay 30 segundos: se abre otro WebSocket y se manda `join` con el mismo nombre.
+
+Entre dos respuestas del mismo jugador debe pasar medio segundo. Si llega antes, no se
+evalúa y `guess_result` trae `too_soon: true`.
+
+Después de cada canción, la revelación dura `duration` segundos (15). A partir de
+`skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la
+siguiente canción empieza antes.
+
+Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
+
 ## Pipeline de mazos
 
 ```mermaid

@@ -1,5 +1,7 @@
 // Browser side of the game. The protocol is documented in README.md.
 
+import { qrcode } from "./qrcode.js";
+
 const ROUNDS = 5;
 const RECONNECT_MS = 30_000; // the server keeps the seat this long
 const RETRY_MS = 1_000;
@@ -312,7 +314,7 @@ const handlers = {
     $("winner").replaceChildren(...lines.map((text) => billingLine("span", text)));
     renderScores("end-players");
     history.replaceState(null, "", location.pathname);
-    $("code").value = "";
+    setInvite("");
     show("end");
   },
 
@@ -323,10 +325,39 @@ const handlers = {
 
 // --- Lobby --------------------------------------------------------------------------
 
+/** With a room code, the home screen only asks for a name. */
+function setInvite(code) {
+  $("code").value = code;
+  $("invite-code").textContent = code;
+  $("invite").hidden = !code;
+  $("other-room").hidden = !code;
+  $("home").classList.toggle("invited", Boolean(code));
+}
+
+const roomUrl = () => `${location.origin}${location.pathname}?sala=${room}`;
+
+function drawQr(text) {
+  const qr = qrcode(0, "M"); // 0: the smallest size that fits the text
+  qr.addData(text);
+  qr.make();
+  const size = qr.getModuleCount();
+  let path = "";
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      if (qr.isDark(row, column)) path += `M${column} ${row}h1v1h-1z`;
+    }
+  }
+  $("qr-modules").setAttribute("d", path);
+  $("qr").setAttribute("viewBox", `-4 -4 ${size + 8} ${size + 8}`); // scanners need the margin
+}
+
 function renderLobby() {
   const host = players[0];
   const enough = players.length >= 2;
   $("room-code").textContent = room;
+  $("address").textContent = location.host;
+  drawQr(roomUrl());
+  $("scan").hidden = host !== me; // guests are already in: show them who is playing
   const seats = players.map((name) => billingLine("li", name));
   if (!enough) {
     seats.push(billingLine("li", "¿Contra quién?"));
@@ -342,7 +373,7 @@ function renderLobby() {
 }
 
 async function shareRoom() {
-  const url = `${location.origin}${location.pathname}?sala=${room}`;
+  const url = roomUrl();
   try {
     if (navigator.share) {
       await navigator.share({ title: "Heardle", url });
@@ -489,6 +520,11 @@ $("join-form").addEventListener("submit", (event) => {
   enter($("code").value);
 });
 
+$("other-room").addEventListener("click", () => {
+  setInvite("");
+  notice("");
+  history.replaceState(null, "", location.pathname);
+});
 $("share").addEventListener("click", shareRoom);
 $("start").addEventListener("click", () => {
   unlockAudio();
@@ -534,5 +570,6 @@ addEventListener("resize", fitBillings);
 document.fonts.ready.then(fitBillings);
 
 $("name").value = sessionStorage.getItem("name") ?? "";
-$("code").value = (new URLSearchParams(location.search).get("sala") ?? "").slice(0, 4).toUpperCase();
+const invitedTo = new URLSearchParams(location.search).get("sala") ?? "";
+setInvite(/^[a-z]{4}$/i.test(invitedTo) ? invitedTo.toUpperCase() : "");
 show("home");

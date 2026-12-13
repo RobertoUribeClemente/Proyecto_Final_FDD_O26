@@ -58,7 +58,7 @@ Mensajes del servidor:
 | --- | --- |
 | `lobby` | `players` (el primero puede iniciar), `titles` |
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
-| `guess_result` | `correct`, `points` |
+| `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
 | `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
 | `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
@@ -68,6 +68,9 @@ Mensajes del servidor:
 `starts_at` y `server_now` usan el reloj del servidor: el audio empieza
 `starts_at - server_now` segundos después de recibir el mensaje. Para reconectarse
 hay 30 segundos: se abre otro WebSocket y se manda `join` con el mismo nombre.
+
+Entre dos respuestas del mismo jugador debe pasar medio segundo. Si llega antes, no se
+evalúa y `guess_result` trae `too_soon: true`.
 
 Después de cada canción, la revelación dura `duration` segundos (15). A partir de
 `skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la

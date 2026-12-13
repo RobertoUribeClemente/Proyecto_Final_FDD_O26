@@ -19,7 +19,7 @@ from test_repo import _isolated_test_db, clean_db  # noqa: F401  (fixtures)
 
 TITLES = ["Amanecer", "Bolero Triste", "Carretera", "Diluvio", "Estrella Fugaz", "Fuego Lento"]
 DECK = [make_song(title, track_id=9_000_000 + i) for i, title in enumerate(TITLES)]
-FAST = Timing(start_delay=0.0, reveal_seconds=0.05, tick_seconds=0.01)
+FAST = Timing(start_delay=0.0, reveal_seconds=0.05, tick_seconds=0.01, guess_cooldown=0.0)
 CLIP = b"fake-mp3"
 
 
@@ -478,7 +478,10 @@ def test_new_room_deletes_old_empty_lobbies(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_guesses_after_the_correct_one_are_not_recorded() -> None:
     provider, recorder = FakeProvider(), Recorder()
-    timing = Timing(start_delay=0.0, reveal_seconds=0.01, tick_seconds=0.01, reconnect_seconds=0.1)
+    timing = Timing(
+        start_delay=0.0, reveal_seconds=0.01, tick_seconds=0.01, reconnect_seconds=0.1,
+        guess_cooldown=0.0,
+    )
 
     def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
         for text in ("mal", provider.songs[0].answer_title, provider.songs[0].answer_title, "mal"):
@@ -490,6 +493,32 @@ def test_guesses_after_the_correct_one_are_not_recorded() -> None:
     play(client_for(provider, timing=timing, save_game=recorder.save_game), body)
     (game,) = recorder.games
     assert [(g.round, g.correct) for g in game.guesses if g.round == 1] == [(1, False), (1, True)]
+
+
+@pytest.mark.parametrize(("cooldown", "pause", "accepted"), [(5.0, 0.0, False), (0.05, 0.1, True)])
+def test_guesses_need_a_pause_between_them(cooldown: float, pause: float, accepted: bool) -> None:
+    provider, recorder = FakeProvider(), Recorder()
+    timing = Timing(
+        start_delay=0.0, tick_seconds=0.01, reconnect_seconds=0.1, guess_cooldown=cooldown
+    )
+
+    def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
+        title = provider.songs[0].answer_title
+        ana.send_json({"type": "guess", "text": "mal"})
+        assert until(ana, "guess_result")["too_soon"] is False
+        time.sleep(pause)
+        ana.send_json({"type": "guess", "text": title})
+        result = until(ana, "guess_result")
+        assert (result["correct"], result["too_soon"]) == (accepted, not accepted)
+        if not accepted:  # the pause is per player
+            beto.send_json({"type": "guess", "text": title})
+            assert until(beto, "guess_result")["correct"] is True
+        beto.close()
+        until(ana, "game_end")
+
+    play(client_for(provider, timing=timing, save_game=recorder.save_game), body)
+    by_ana = [g for g in recorder.games[0].guesses if g.player == "ana"]
+    assert len(by_ana) == (2 if accepted else 1)
 
 
 # --- Skipping the reveal ----------------------------------------------------------

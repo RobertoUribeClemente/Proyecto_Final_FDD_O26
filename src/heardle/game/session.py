@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -44,6 +45,7 @@ class Timing:
     tick_seconds: float = 0.1
     round_seconds: float = 15.0
     reconnect_seconds: float = 30.0
+    guess_cooldown: float = 0.5  # so a script cannot try every title in one round
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,7 @@ class Session:
         self._current: RoundStart | None = None  # set only while the round can be heard
         self._clip: bytes | None = None
         self._guesses: list[GuessRecord] = []
+        self._last_guess: dict[str, float] = {}
         self._skip_from: float | None = None  # set only during the reveal
         self._skipped: set[str] = set()
 
@@ -125,9 +128,11 @@ class Session:
     def guess(self, name: str, text: str) -> None:
         now = clock()
         current = self._current
-        if current is None:  # the audio is not ready, or the round is over
+        too_soon = now - self._last_guess.get(name, -math.inf) < self._timing.guess_cooldown
+        if too_soon or current is None:
             result = GuessResult(correct=False, points=0)
         else:
+            self._last_guess[name] = now
             result = self.room.guess(name, text, now)
             elapsed = now - current.starts_at
             repeated = result.correct and not result.points  # had already got it right
@@ -139,7 +144,12 @@ class Session:
                     )
                 )
         self._players[name](
-            {"type": "guess_result", "correct": result.correct, "points": result.points}
+            {
+                "type": "guess_result",
+                "correct": result.correct,
+                "points": result.points,
+                "too_soon": too_soon,
+            }
         )
         if result.points:
             self._broadcast({"type": "player_scored", "player": name, "points": result.points})

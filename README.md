@@ -29,6 +29,9 @@ docker compose up -d --build
 curl http://localhost:8000/health    # {"ok":true}
 ```
 
+Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código o el enlace.
+Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
+
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
 u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
 `DECK_NAME` es el mazo que se juega; necesita al menos 5 canciones.

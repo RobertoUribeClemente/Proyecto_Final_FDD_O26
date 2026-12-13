@@ -85,6 +85,29 @@ siguiente canción empieza antes.
 
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
 
+## Servidor público con HTTPS
+
+El perfil `cloud` agrega [Caddy](https://caddyserver.com/), que recibe las visitas por HTTPS
+y las pasa a `game-server`. Caddy obtiene y renueva el certificado solo.
+
+En un servidor Linux con Docker, una IP pública fija y los puertos 80 y 443 abiertos:
+
+1. Clona el repositorio y crea `.env` con `cp .env.example .env`.
+2. En `.env`, pon en `SITE_ADDRESS` el dominio del servidor. Sin dominio propio sirve
+   [sslip.io](https://sslip.io): para la IP `1.2.3.4` es `1-2-3-4.sslip.io`.
+3. Levanta todo y abre `https://` seguido de ese dominio:
+
+```bash
+docker compose --profile cloud up -d --build
+docker compose --profile cloud logs caddy    # si la página no abre
+```
+
+No abras el puerto 8000 en el firewall: ahí el juego responde sin HTTPS. Los certificados
+se guardan en el volumen `caddy_data`, que `docker compose down -v` también borra.
+
+Para probar el perfil en tu computadora, deja `SITE_ADDRESS=localhost` y abre
+<https://localhost>. El navegador avisará que el certificado es local.
+
 ## Pipeline de mazos
 
 ```mermaid

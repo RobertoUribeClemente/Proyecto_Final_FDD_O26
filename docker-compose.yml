@@ -16,6 +16,22 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # HTTPS for the public server: docker compose --profile cloud up -d --build
+  caddy:
+    image: caddy:2
+    profiles: ["cloud"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data  # certificates: keep them, reissuing is rate limited
+    depends_on:
+      - game-server
+    restart: unless-stopped
+
   postgres:
     image: postgres:16
     environment:
@@ -64,3 +80,4 @@ services:
 
 volumes:
   pgdata:
+  caddy_data:

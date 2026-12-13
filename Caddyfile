@@ -1,0 +1,5 @@
+# Caddy gets and renews the HTTPS certificate on its own. It does not cache, so
+# /audio keeps its no-store behaviour. WebSockets need no extra settings.
+{$SITE_ADDRESS} {
+	reverse_proxy game-server:8000
+}

@@ -68,11 +68,13 @@ body::before {
   background: var(--pattern) 0 0 / var(--pattern-size, auto);
 }
 
-/* White paper uncovered from the top; app.js sets --spent from 0 to 1. */
+/* White paper uncovered from the top; app.js sets --spent from 0 to 1. It ends
+   where the speakers begin, so the last second is in plain sight. */
 #drain {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: -1;
+  height: var(--drain-height, 100%);
   background: var(--paper);
   transform: scaleY(var(--spent, 0));
   transform-origin: top;

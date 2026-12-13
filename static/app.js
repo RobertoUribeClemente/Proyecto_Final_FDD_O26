@@ -361,6 +361,8 @@ function updateClock() {
   const left = Math.max(0, round.duration - Math.max(0, elapsed));
   $("seconds").textContent = Math.ceil(left / 1000);
   document.body.style.setProperty("--spent", 1 - left / round.duration);
+  const speakersTop = $("speakers").getBoundingClientRect().top;
+  document.body.style.setProperty("--drain-height", `${Math.min(innerHeight, speakersTop)}px`);
 }
 
 function endRound() {

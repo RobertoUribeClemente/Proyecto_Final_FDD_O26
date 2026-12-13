@@ -134,7 +134,8 @@ class Room:
         """
         if self._phase is not Phase.PLAYING or self._token is None or self._song is None:
             return None
-        if not secrets.compare_digest(token, self._token):
+        # As bytes: compare_digest raises TypeError on non-ASCII strings.
+        if not secrets.compare_digest(token.encode(), self._token.encode()):
             return None
         return self._song
 

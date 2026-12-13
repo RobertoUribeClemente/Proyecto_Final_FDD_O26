@@ -276,6 +276,7 @@ def test_unknown_audio_token_is_404() -> None:
 
     def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
         assert client.get("/audio/nope").status_code == 404
+        assert client.get("/audio/ñ").status_code == 404
 
     play(client, body)
 

@@ -274,3 +274,19 @@ def test_disconnect_in_lobby_frees_the_seat() -> None:
     room.disconnect("dani", now=1.0)
     room.join("eli", now=2.0)
     assert set(room.scores) == {"ana", "beto", "caro", "eli"}
+
+
+def test_schedule_round_moves_the_start_once_audio_is_ready():
+    room, first = started()  # at 100.0
+    scheduled = room.schedule_round(108.0)
+    assert (scheduled.round, scheduled.round_token) == (first.round, first.round_token)
+    assert scheduled.starts_at == 108.0
+    assert room.guess("ana", title(room), 107.9).correct is False  # not started yet
+    assert room.tick(115.0) is None  # 15 s after start(), but only 7 s of round
+    assert room.guess("ana", title(room), 108.0).points == 1100
+    assert isinstance(room.tick(123.0), RoundEnd)
+
+
+def test_schedule_round_needs_a_round_in_progress():
+    with pytest.raises(RuntimeError):
+        room_with(["ana", "beto"]).schedule_round(1.0)

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffd21f">
+  <title>Heardle: ¿qué rola es?</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23ffd21f' d='M0 0h8v8H0z'/><path fill='%231b1464' d='M3 1h3v2H4v3a1 1 0 1 1-1-1z'/></svg>">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="drain" aria-hidden="true"></div>
+
+  <main>
+    <p id="notice" role="alert" hidden></p>
+    <button id="unmute" type="button" hidden>Activar sonido</button>
+
+    <section id="home">
+      <h1 class="billing" aria-label="¿Qué rola es?">
+        <span data-fit>¿Qué rola</span>
+        <span data-fit>es?</span>
+      </h1>
+      <p class="lead">Suenan 15 segundos de una canción. Escribe el título antes que los demás: entre más rápido, más puntos. Para 2 a 4 jugadores.</p>
+      <form id="join-form" autocomplete="off">
+        <label for="name">Tu nombre</label>
+        <input id="name" maxlength="20" required enterkeyhint="done">
+        <div class="choices">
+          <button id="create" type="button">Crear sala</button>
+          <div class="with-code">
+            <label for="code">Código de sala</label>
+            <div class="row">
+              <input id="code" maxlength="4" minlength="4" pattern="[A-Za-z]{4}" title="4 letras" required autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+              <button>Unirme</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="lobby" hidden>
+      <h2>Sala <span id="room-code"></span></h2>
+      <button id="share" type="button" class="quiet">Compartir enlace</button>
+      <ul id="lobby-players" class="billing" aria-label="Jugadores"></ul>
+      <p id="lobby-status" aria-live="polite"></p>
+      <button id="start" type="button">Empezar</button>
+    </section>
+
+    <section id="round" hidden>
+      <header>
+        <h2 id="round-title"></h2>
+        <p id="seconds" class="burst" role="timer"></p>
+      </header>
+      <form id="guess-form" autocomplete="off">
+        <label for="guess">Título de la canción</label>
+        <div class="row">
+          <input id="guess" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" maxlength="200" spellcheck="false" autocapitalize="off" enterkeyhint="send">
+          <button>Enviar</button>
+        </div>
+        <ul id="suggestions" role="listbox" aria-label="Títulos del mazo" hidden></ul>
+      </form>
+      <p id="feedback" aria-live="polite"></p>
+      <ul id="round-players" class="scores" aria-label="Marcador"></ul>
+    </section>
+
+    <section id="reveal" hidden>
+      <div class="song">
+        <div class="cover">
+          <img id="artwork" alt="" width="600" height="600">
+          <p id="my-gain" class="burst"></p>
+        </div>
+        <div>
+          <h2 id="song-title"></h2>
+          <p id="song-artist"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <a id="apple-link" class="button" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a>
+        <button id="skip" type="button" class="quiet"></button>
+      </div>
+      <p id="skip-status" aria-live="polite"></p>
+      <p class="legal">Preview provided courtesy of iTunes. Apple Music e iTunes son marcas de Apple Inc.</p>
+      <ul id="reveal-players" class="scores" aria-label="Marcador"></ul>
+    </section>
+
+    <section id="end" hidden>
+      <h2 id="winner" class="billing"></h2>
+      <ol id="end-players" class="scores" aria-label="Marcador final"></ol>
+      <button id="again" type="button">Jugar otra vez</button>
+    </section>
+  </main>
+
+  <!-- The sound system. app.js moves the cones with the music and adds the cabinets. -->
+  <svg width="0" height="0" aria-hidden="true">
+    <symbol id="cabinet" viewBox="0 0 120 200">
+      <path class="box" d="M0 0h120v200H0z"/>
+      <path class="trim" d="M6 6h108v188H6z"/>
+      <path class="horn" d="M22 18h76l-12 28H34z"/>
+      <path class="box" d="M48 24h24l-4 16H52z"/>
+      <g class="cone small"><circle class="rim" cx="60" cy="78" r="23"/><circle class="box" cx="60" cy="78" r="17"/><circle class="cap" cx="60" cy="78" r="7"/></g>
+      <g class="cone"><circle class="rim" cx="60" cy="146" r="40"/><circle class="box" cx="60" cy="146" r="32"/><circle class="ring" cx="60" cy="146" r="22"/><circle class="cap" cx="60" cy="146" r="12"/></g>
+    </symbol>
+  </svg>
+  <div id="speakers" aria-hidden="true"></div>
+</body>
+</html>

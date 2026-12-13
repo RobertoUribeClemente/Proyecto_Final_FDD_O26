@@ -3,6 +3,7 @@
 const ROUNDS = 5;
 const RECONNECT_MS = 30_000; // the server keeps the seat this long
 const RETRY_MS = 1_000;
+const GUESS_PAUSE_MS = 600; // the server ignores guesses less than 500 ms apart
 const MAX_SUGGESTIONS = 5;
 
 const $ = (id) => document.getElementById(id);
@@ -244,8 +245,10 @@ const handlers = {
     playClip(message.audio_url, startsAt);
   },
 
-  guess_result({ correct, points }) {
-    if (!correct) {
+  guess_result({ correct, points, too_soon: tooSoon }) {
+    if (tooSoon) {
+      $("feedback").textContent = `«${lastGuess}» llegó muy pronto. Envíalo otra vez.`;
+    } else if (!correct) {
       $("feedback").textContent = `No es «${lastGuess}». Sigue intentando.`;
     } else {
       $("feedback").textContent = points ? `¡Acertaste! +${points} puntos` : "Ya habías acertado.";
@@ -367,6 +370,7 @@ function updateClock() {
 
 function endRound() {
   round = null;
+  clearTimeout(pendingGuess);
   stopClip();
   updateUnmute();
   document.body.style.setProperty("--spent", 0);
@@ -386,6 +390,8 @@ function updateSkip() {
 }
 
 let lastGuess = "";
+let nextGuessAt = 0;
+let pendingGuess = 0; // timer
 
 function guess(text) {
   text = text.trim();
@@ -395,8 +401,13 @@ function guess(text) {
     $("feedback").textContent = "Espera a que empiece la canción.";
     return;
   }
-  lastGuess = text;
-  send({ type: "guess", text });
+  // Too soon after the last one: hold it until the server will take it.
+  clearTimeout(pendingGuess);
+  pendingGuess = setTimeout(() => {
+    nextGuessAt = performance.now() + GUESS_PAUSE_MS;
+    lastGuess = text;
+    send({ type: "guess", text });
+  }, Math.max(0, nextGuessAt - performance.now()));
   $("guess").value = "";
   $("guess").focus();
 }

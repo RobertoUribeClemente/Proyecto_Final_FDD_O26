@@ -41,6 +41,8 @@ TIMING = Timing(
 
 
 class FakeProvider:
+    source = "mock"
+
     async def clip(self, song: object, seconds: float = 15.0) -> bytes:
         return b"fake-mp3"
 

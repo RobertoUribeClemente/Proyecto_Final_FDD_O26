@@ -250,7 +250,12 @@ class Session:
         self._broadcast({"type": "error", "message": text})
 
     def _lobby(self) -> Message:
-        return {"type": "lobby", "players": list(self.room.scores), "titles": self._titles}
+        return {
+            "type": "lobby",
+            "players": list(self.room.scores),
+            "titles": self._titles,
+            "audio": self._provider.source,
+        }
 
     def _round_start(self, start: RoundStart) -> Message:
         # Both times come from the server's clock, so a browser whose clock is wrong

@@ -112,7 +112,7 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap);
 
 label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
 
-input, button, .button {
+input, button {
   min-height: 3.25rem;
   border: 3px solid var(--ink);
   border-radius: 0;
@@ -129,18 +129,17 @@ input {
   font-weight: 600;
 }
 
-button, .button {
+button {
   display: inline-grid;
   place-content: center;
   padding: 0 1.25rem;
   background: var(--ink);
   color: var(--paper);
   font-weight: 800;
-  text-decoration: none;
   cursor: pointer;
 }
 
-button:active, .button:active { transform: translateY(2px); }
+button:active { transform: translateY(2px); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.quiet { justify-self: start; background: transparent; color: var(--ink); }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
@@ -158,7 +157,11 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
   color: var(--paper);
   font-weight: 700;
 }
-#unmute { width: 100%; margin-bottom: var(--gap); }
+
+/* The sound starts off: the notice says whose clips they are before any plays. */
+#sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: var(--gap); }
+#sound-notice { flex: 1 1 16rem; font-size: 0.9375rem; }
+#unmute { flex: 1 0 auto; }
 
 .lead { max-width: 32rem; font-size: 1.125rem; }
 
@@ -285,7 +288,10 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 .cover .burst:empty { display: none; }
 .cover img[hidden] + .burst { position: static; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.actions > * { flex: 1 1 auto; }
+.actions { align-items: center; }
+.actions > button { flex: 1 1 auto; }
+#apple-link { padding: 6px; } /* Apple asks for clear space around its badge */
+#apple-link img { display: block; }
 #skip { position: relative; overflow: hidden; background: var(--paper); font-variant-numeric: tabular-nums; }
 #skip:disabled { opacity: 1; }
 #skip-status { min-height: 1.45em; font-weight: 700; }
@@ -298,7 +304,7 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 .legal { font-size: 0.875rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  button:active, .button:active { transform: none; }
+  button:active { transform: none; }
   .cone, .cone.small { transform: none; }
   body:not([data-round])::before { animation: none; }
 }

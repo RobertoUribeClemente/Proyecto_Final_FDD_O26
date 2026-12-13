@@ -33,6 +33,7 @@ Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código, e
 el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa la dirección
 con la que abriste la página, así que con `localhost` no sirve para otro aparato.
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
+El sonido empieza apagado: cada jugador pulsa «Activar sonido» en la sala de espera.
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
 u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
@@ -65,7 +66,7 @@ Mensajes del servidor:
 
 | `type` | Campos |
 | --- | --- |
-| `lobby` | `players` (el primero puede iniciar), `titles` |
+| `lobby` | `players` (el primero puede iniciar), `titles`, `audio` (`apple`, `mock` u `off`) |
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
 | `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
@@ -235,17 +236,32 @@ El código del proyecto se publica bajo la [licencia MIT](LICENSE). `static/qrco
 también MIT. Los derechos sobre las canciones y sus fragmentos corresponden a sus
 respectivos titulares.
 
-Al revelar la canción, la interfaz prevista mostrará el botón «Listen on Apple
-Music», enlazado a `track_view_url`, y la leyenda «provided courtesy of iTunes».
-El diseño prevé recortar el preview con `ffmpeg` en memoria, servirlo con
-`Cache-Control: no-store` y descartarlo al terminar la ronda. El interruptor
-`AUDIO_PROVIDER` permite seleccionar `apple` para previews, `mock` para tonos
-sintéticos de prueba u `off` para desactivar el audio.
+`static/apple-music-badge.svg` es el badge oficial de Apple Music, propiedad de Apple; la
+licencia MIT no lo cubre y no se debe modificar.
 
-El diseño identifica restricciones de Apple sobre la finalidad promocional y la
-reproducción en streaming de sus previews, así como sobre la descarga, el
-almacenamiento y la caché. Queda por aclarar si el uso en un juego académico y
-el recorte en memoria por parte del servidor encajan en esas condiciones.
+### Previews de Apple
+
+El audio son previews de Apple. En cada ronda, el servidor descarga el preview a memoria, lo
+recorta con `ffmpeg`, lo sirve con `Cache-Control: no-store` y lo descarta al terminar. Nunca
+se guarda en disco, Redis, Postgres ni S3.
+
+**Este uso no cumple todos los [términos de Apple](https://performance-partners.apple.com/search-api).**
+Permiten los previews «only to promote store content and not for entertainment purposes», y
+esto es un juego. También piden que el audio sea «streamed only, and not downloaded, saved,
+cached»; la copia temporal en memoria y el recorte son una interpretación nuestra, no algo que
+Apple haya autorizado. Que el proyecto sea escolar y sin fines de lucro no cambia esos términos.
+
+Para limitar ese uso:
+
+- El sonido empieza apagado. La sala de espera explica de dónde viene el audio, y el navegador
+  no lo descarga hasta que cada jugador pulsa «Activar sonido».
+- La leyenda «provided courtesy of iTunes» se ve en la sala, durante la ronda y en la
+  revelación, que además muestra el badge oficial enlazado a la canción en Apple Music.
+- `AUDIO_PROVIDER` es `mock` por defecto. `apple` se usa solo para la demo y sus ensayos, y
+  `off` retira el audio si Apple lo pide.
+
+El plan B, si no se pueden usar los previews, es música clásica con licencia abierta. Está en la
+[sección 15 del diseño](2026-12-08-heardle-apple-aws-design.md#15-plan-b-para-la-fuente-de-música).
 
 ## Documentación del proyecto
 

@@ -33,3 +33,13 @@ Evidencia en la [captura de la prueba de RawStore en S3](img/aws-rawstore.png).
 Natalia envió a Roberto una invitación para acceder al proyecto en AWS. Roberto confirmó que la aceptó en su revisión del [PR #17](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/17).
 
 Evidencia en la [captura de los miembros del equipo en AWS](img/aws-team.png).
+
+## 2026-12-13 — Roberto — Revisión de los términos de Apple y de otras fuentes
+
+Roberto pidió revisar el diseño contra los [términos de la API de Apple](https://performance-partners.apple.com/search-api); Claude hizo la lectura. Los previews son «only to promote store content and not for entertainment purposes», así que un juego va en contra de ese texto. El diseño lo había descrito solo como una zona gris.
+
+También se revisaron los términos de Spotify, Deezer, SoundCloud, YouTube, Apple MusicKit y Jamendo. No se encontró una API con éxitos actuales que permita claramente este uso.
+
+Decisión de Roberto: seguir con Apple, porque el proyecto ya está construido alrededor de su API, con el sonido apagado por defecto y un aviso para los jugadores. El plan B es música clásica con licencia abierta de Wikimedia Commons. Falta consultarlo con el profesor.
+
+Evidencia en la [sección 15 del diseño](2026-12-08-heardle-apple-aws-design.md#15-plan-b-para-la-fuente-de-música), con enlaces a los términos revisados.

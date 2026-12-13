@@ -23,6 +23,8 @@ class AudioUnavailable(Exception):
 
 
 class AudioProvider(Protocol):
+    source: str  # "apple", "mock" or "off": the page shows Apple's credit only for "apple"
+
     async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes: ...
 
 
@@ -64,6 +66,8 @@ async def _run_ffmpeg(
 class AppleProvider:
     """Downloads the song's Apple preview and trims it to an untagged MP3."""
 
+    source = "apple"
+
     def __init__(self, http: httpx.AsyncClient) -> None:
         self._http = http
 
@@ -96,6 +100,8 @@ class AppleProvider:
 class MockProvider:
     """A 440 Hz tone for tests and the harness; never calls Apple."""
 
+    source = "mock"
+
     async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
         return await _run_ffmpeg(
             ["-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}", "-f", "mp3", "pipe:1"]
@@ -104,6 +110,8 @@ class MockProvider:
 
 class OffProvider:
     """Kill switch: audio is withdrawn immediately."""
+
+    source = "off"
 
     async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
         raise AudioUnavailable("audio is turned off (AUDIO_PROVIDER=off)")

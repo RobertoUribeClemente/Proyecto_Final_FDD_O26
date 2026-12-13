@@ -26,6 +26,8 @@ CLIP = b"fake-mp3"
 class FakeProvider:
     """Records the songs asked for and fails the first `failures` times."""
 
+    source = "mock"
+
     def __init__(self, failures: int = 0) -> None:
         self.failures = failures
         self.songs: list[Song] = []
@@ -143,6 +145,16 @@ def test_lobby_titles_has_more_than_game_songs() -> None:
             lobby = join(ws, "ana")
     assert lobby["players"] == ["ana"]
     assert len(lobby["titles"]) > 5
+
+
+@pytest.mark.parametrize("source", ["apple", "mock", "off"])
+def test_lobby_says_where_the_audio_comes_from(source: str) -> None:
+    """The page credits iTunes only when the clips really are Apple's."""
+    provider = FakeProvider()
+    provider.source = source
+    with client_for(provider) as client:
+        with client.websocket_connect(f"/ws/{new_room(client)}") as ws:
+            assert join(ws, "ana")["audio"] == source
 
 
 def test_lobby_updates_when_players_come_and_go() -> None:

@@ -28,6 +28,7 @@ let reveal = null; // { skipAt, endsAt, last } in performance.now() milliseconds
 
 function show(id) {
   for (const screen of screens) $(screen).hidden = screen !== id;
+  updateSound();
   fitBillings();
 }
 
@@ -89,30 +90,63 @@ function renderScores(list) {
 
 // --- Sound ------------------------------------------------------------------------
 
+/** What the players read about the sound, by the server's AUDIO_PROVIDER. */
+const SOURCES = {
+  apple: {
+    credit: "Preview provided courtesy of iTunes.",
+    notice:
+      "Este juego usa fragmentos de canciones, provided courtesy of iTunes. Es un proyecto escolar sin fines de lucro y sin afiliación con Apple. El audio no se guarda.",
+  },
+  mock: {
+    credit: "Audio de prueba.",
+    notice: "Audio de prueba: en lugar de canciones suena un tono.",
+  },
+  off: {
+    credit: "",
+    notice: "El audio está retirado en este servidor, así que no se puede jugar.",
+  },
+};
+
+let soundOn = false; // off until the player asks for it; nothing is downloaded before
+let audioSource = "mock";
 let audio = null;
 let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
 
-/** Browsers only allow sound after a tap, so every button that leads to a game calls this. */
-function unlockAudio() {
+/** Browsers only allow sound after a tap, so only the sound button calls this. */
+function turnSoundOn() {
+  soundOn = true;
   if (!audio) {
     // Without this, an iPhone in silent mode plays nothing.
     if (navigator.audioSession) navigator.audioSession.type = "playback";
     audio = new AudioContext();
     meter = new AnalyserNode(audio, { fftSize: 512 });
     meter.connect(audio.destination);
-    audio.onstatechange = updateUnmute;
+    audio.onstatechange = updateSound;
   }
   audio.resume();
+  if (round) playClip(round.audioUrl, round.startsAt); // joins mid-clip
 }
 
-function updateUnmute() {
-  $("unmute").hidden = !round || audio?.state === "running";
+/** The lobby explains the sound; a round only insists if this player cannot hear it. */
+function updateSound() {
+  const inLobby = !$("lobby").hidden;
+  const heard = soundOn && audio?.state === "running";
+  $("sound").hidden = !inLobby && !(round && !heard);
+  $("sound-notice").hidden = !inLobby;
+  $("sound-notice").textContent = SOURCES[audioSource].notice;
+  $("unmute").hidden = audioSource === "off";
+  $("unmute").disabled = heard;
+  $("unmute").textContent = heard ? "Sonido activado" : "Activar sonido";
+  for (const credit of document.querySelectorAll(".credit")) {
+    credit.textContent = SOURCES[audioSource].credit;
+  }
 }
 
 async function playClip(url, startsAt) {
   stopClip();
+  if (!soundOn) return;
   const request = (clipRequest = new AbortController());
   try {
     const response = await fetch(url, { signal: request.signal });
@@ -220,7 +254,7 @@ const handlers = {
     joined = true;
     lostAt = 0;
     notice("");
-    ({ players, titles } = message);
+    ({ players, titles, audio: audioSource } = message);
     if (playing) return; // reconnected mid-game: the next message sets the screen
     history.replaceState(null, "", `?sala=${room}`);
     renderLobby();
@@ -231,7 +265,7 @@ const handlers = {
     reveal = null;
     gains = {};
     const startsAt = performance.now() + (message.starts_at - message.server_now) * 1000;
-    round = { startsAt, duration: message.duration * 1000 };
+    round = { startsAt, duration: message.duration * 1000, audioUrl: message.audio_url };
     document.body.dataset.round = message.round;
     notice("");
     $("round-title").textContent = `Canción ${message.round} de ${ROUNDS}`;
@@ -241,10 +275,9 @@ const handlers = {
     closeSuggestions();
     renderScores("round-players");
     updateClock();
-    updateUnmute();
     show("round");
     $("guess").focus();
-    playClip(message.audio_url, startsAt);
+    playClip(round.audioUrl, startsAt);
   },
 
   guess_result({ correct, points, too_soon: tooSoon }) {
@@ -403,7 +436,7 @@ function endRound() {
   round = null;
   clearTimeout(pendingGuess);
   stopClip();
-  updateUnmute();
+  updateSound();
   document.body.style.setProperty("--spent", 0);
 }
 
@@ -495,7 +528,6 @@ function enter(code) {
 $("create").addEventListener("click", async () => {
   if (!$("name").value.trim()) $("name").value = "";
   if (!$("name").reportValidity()) return;
-  unlockAudio();
   $("create").disabled = true;
   try {
     const response = await fetch("/rooms", { method: "POST" });
@@ -516,7 +548,6 @@ $("join-form").addEventListener("submit", (event) => {
     $("name").reportValidity();
     return;
   }
-  unlockAudio();
   enter($("code").value);
 });
 
@@ -526,11 +557,8 @@ $("other-room").addEventListener("click", () => {
   history.replaceState(null, "", location.pathname);
 });
 $("share").addEventListener("click", shareRoom);
-$("start").addEventListener("click", () => {
-  unlockAudio();
-  send({ type: "start" });
-});
-$("unmute").addEventListener("click", unlockAudio);
+$("start").addEventListener("click", () => send({ type: "start" }));
+$("unmute").addEventListener("click", turnSoundOn);
 $("skip").addEventListener("click", () => {
   if (!reveal) return;
   reveal.sent = true;

@@ -26,3 +26,17 @@ def test_every_element_the_script_uses_exists() -> None:
     script = (STATIC / "app.js").read_text(encoding="utf-8")
     ids = set(re.findall(r'\$\("([\w-]+)"\)', script))
     assert ids and ids <= set(re.findall(r'id="([\w-]+)"', html))
+
+
+def test_the_song_is_linked_with_apples_badge() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    link = re.search(r'<a id="apple-link".*?</a>', html, flags=re.DOTALL)
+    assert link and 'src="apple-music-badge.svg"' in link[0]
+
+
+def test_sound_is_off_until_the_player_turns_it_on() -> None:
+    """Only the sound button may start the audio: no other button, no page load."""
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "let soundOn = false;" in script
+    assert script.count("soundOn = true") == 1
+    assert script.count("turnSoundOn") == 2  # its definition and the button's listener

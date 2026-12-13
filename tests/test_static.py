@@ -14,6 +14,13 @@ def test_every_file_the_page_loads_is_in_static() -> None:
     assert [path for path in loaded if not (STATIC / path).is_file()] == []
 
 
+def test_every_module_the_script_imports_is_in_static() -> None:
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    imported = re.findall(r'^import .* from "([^"]+)";$', script, flags=re.MULTILINE)
+    assert "./qrcode.js" in imported
+    assert [path for path in imported if not (STATIC / path).is_file()] == []
+
+
 def test_every_element_the_script_uses_exists() -> None:
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     script = (STATIC / "app.js").read_text(encoding="utf-8")

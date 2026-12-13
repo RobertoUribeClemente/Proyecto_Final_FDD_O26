@@ -24,6 +24,7 @@
       </h1>
       <p class="lead">Suenan 15 segundos de una canción. Escribe el título antes que los demás: entre más rápido, más puntos. Para 2 a 4 jugadores.</p>
       <form id="join-form" autocomplete="off">
+        <h2 id="invite" hidden>Vas a entrar a la sala <span id="invite-code" class="code"></span></h2>
         <label for="name">Tu nombre</label>
         <input id="name" maxlength="20" required enterkeyhint="done">
         <div class="choices">
@@ -35,12 +36,17 @@
               <button>Unirme</button>
             </div>
           </div>
+          <button id="other-room" type="button" class="quiet" hidden>Crear otra sala o usar otro código</button>
         </div>
       </form>
     </section>
 
     <section id="lobby" hidden>
-      <h2>Sala <span id="room-code"></span></h2>
+      <h2>Sala <span id="room-code" class="code"></span></h2>
+      <div id="scan">
+        <svg id="qr" role="img" aria-label="Código QR para entrar a la sala"><path id="qr-modules"/></svg>
+        <p>Escanea para entrar, o abre <strong id="address"></strong> y escribe el código de la sala.</p>
+      </div>
       <button id="share" type="button" class="quiet">Compartir enlace</button>
       <ul id="lobby-players" class="billing" aria-label="Jugadores"></ul>
       <p id="lobby-status" aria-live="polite"></p>

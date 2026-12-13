@@ -208,13 +208,38 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 /* --- Lobby --- */
 
 #lobby h2 { display: flex; align-items: center; gap: 0.75rem; }
-#room-code {
+.code {
   padding: 0.05em 0.3em;
   background: var(--ink);
   color: var(--paper);
   font-size: 3rem;
   font-weight: 900;
   line-height: 1.15;
+}
+
+.invited :is(#create, #code, label[for="code"]) { display: none; }
+.invited .row button { flex: 1; min-height: 4rem; font-size: 1.375rem; }
+#invite { margin-bottom: var(--gap); }
+
+/* Plain black on white: it has to scan from a projector across the room. */
+#scan { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+#scan p { flex: 1 1 12rem; overflow-wrap: anywhere; }
+#qr { flex: none; width: min(100%, 17rem); background: #fff; shape-rendering: crispEdges; }
+
+@media (min-width: 60rem) {
+  main:has(#scan:not([hidden])):has(#lobby:not([hidden])) { width: min(100%, 68rem); }
+  /* The start button goes above the names, or four players push it off the screen. */
+  #lobby:has(#scan:not([hidden])) {
+    grid-template: "scan room" "scan start" "scan status" "scan share" "scan players" 1fr / 26rem minmax(0, 1fr);
+    column-gap: 4rem;
+    & h2 { grid-area: room; }
+    #scan { grid-area: scan; align-content: start; }
+    #share { grid-area: share; }
+    #start { grid-area: start; }
+    #lobby-status { grid-area: status; }
+    #lobby-players { grid-area: players; }
+  }
+  #qr { width: 100%; }
 }
 
 /* --- Round: everything that matters fits above a phone keyboard --- */

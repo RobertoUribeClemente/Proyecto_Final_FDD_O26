@@ -105,7 +105,7 @@ Como el `previewUrl` podría cambiar con el tiempo, el pipeline lo vuelve a reso
 
 Mecánica tipo Kahoot, con ronda compartida (decidido por el equipo):
 
-- **Sala:** un jugador crea la sala y comparte un código; entran de 2 a 4 jugadores; el creador inicia.
+- **Sala:** un jugador crea la sala y comparte un código o su QR, que abre la página con la sala ya puesta; entran de 2 a 4 jugadores; el creador inicia.
 - **Partida:** **5 canciones** (5 rondas), unos 2 minutos en total.
 - **Ronda:** el servidor elige una canción del mazo y todos escuchan el mismo audio al mismo tiempo durante **15 segundos**, continuo (no por etapas). Cada jugador escribe su respuesta cuando quiera y puede intentar varias veces hasta acertar o hasta que se acabe el tiempo.
 - **Fin de ronda:** cuando todos aciertan o se cumplen los 15 segundos.

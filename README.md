@@ -29,7 +29,9 @@ docker compose up -d --build
 curl http://localhost:8000/health    # {"ok":true}
 ```
 
-Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código o el enlace.
+Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código, el enlace o
+el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa la dirección
+con la que abriste la página, así que con `localhost` no sirve para otro aparato.
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
@@ -228,8 +230,10 @@ simulado. Las URLs son marcadores ficticios.
 
 ## Música y derechos
 
-El código del proyecto se publica bajo la [licencia MIT](LICENSE). Los derechos
-sobre las canciones y sus fragmentos corresponden a sus respectivos titulares.
+El código del proyecto se publica bajo la [licencia MIT](LICENSE). `static/qrcode.js` es
+[qrcode-generator](https://www.npmjs.com/package/qrcode-generator), de Kazuhiko Arase,
+también MIT. Los derechos sobre las canciones y sus fragmentos corresponden a sus
+respectivos titulares.
 
 Al revelar la canción, la interfaz prevista mostrará el botón «Listen on Apple
 Music», enlazado a `track_view_url`, y la leyenda «provided courtesy of iTunes».

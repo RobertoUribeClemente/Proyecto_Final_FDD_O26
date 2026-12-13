@@ -1,6 +1,7 @@
 # Despliegue en AWS: propuesta
 
-**Estado:** propuesta, pendiente de la aprobación de Natalia. No se ha creado nada en AWS.
+**Estado:** aceptada por Natalia el 13 de diciembre de 2026, [con condiciones](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/24#issuecomment-7678003377).
+Todavía no se ha creado nada en AWS.
 **Corresponde a:** Tarea 13 del [plan de implementación](2026-12-09-heardle-implementacion.md).
 
 Cuesta unos **2 USD hasta la presentación** y unos **20 USD si se deja un mes**. Se paga con
@@ -55,7 +56,8 @@ probar ahí las imágenes. `m7i-flex.large` tiene 8 GB, pero costaría unos 74 U
 6. Cuando el mazo definitivo esté en `main`: vaciar la base, conservar los certificados y
    cambiar a `AUDIO_PROVIDER=apple`.
 7. Registrar en el README y en `BITACORA.md` lo que se hizo, la fecha y el costo.
-8. Borrar el servidor, el disco y la IP cuando el proyecto esté calificado.
+8. Después de la presentación, borrar el servidor, el disco, la IP y las demás piezas creadas,
+   salvo que hagan falta para la calificación.
 
 ## Riesgos
 
@@ -66,10 +68,13 @@ probar ahí las imágenes. `m7i-flex.large` tiene 8 GB, pero costaría unos 74 U
 - **Cualquiera con el enlace puede entrar a jugar.** El juego no tiene cuentas de usuario.
 - **Plan B para la demo:** correr el juego en una laptop y tener el video de respaldo.
 
-## Qué decide Natalia
+## Qué decidió Natalia
 
-1. ¿De acuerdo con usar el crédito para esto, con el costo de arriba?
-2. ¿De acuerdo con que Roberto cree las piezas de la tabla en el proyecto compartido?
-3. ¿Hasta cuándo se deja en línea? Propuesta: hasta tener calificación.
+En su [comentario del PR #24](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/24#issuecomment-7678003377) aceptó el despliegue con estas condiciones:
+
+1. Mantener el plan gratuito y la alerta de gasto a los 10 USD.
+2. Empezar con `AUDIO_PROVIDER=mock` y conservar Apple como proveedor previsto.
+3. Eliminar los recursos después de la presentación, salvo que sean necesarios para la
+   calificación.
 
 Aprobar el PR de este documento autoriza los pasos 1 a 7. Antes del paso 8 se vuelve a avisar.

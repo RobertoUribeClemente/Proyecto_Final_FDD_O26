@@ -352,6 +352,7 @@ dependencies = [
     { name = "rapidfuzz" },
     { name = "redis" },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
@@ -377,6 +378,7 @@ requires-dist = [
     { name = "rapidfuzz", specifier = ">=3.14.7" },
     { name = "redis", specifier = ">=8.2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
+    { name = "websockets", specifier = ">=17.4" },
 ]
 provides-extras = ["aws-login"]
 

@@ -85,6 +85,31 @@ siguiente canción empieza antes.
 
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
 
+## Harness: partidas con bots
+
+El harness juega partidas completas contra el servidor, como lo haría un navegador, y
+termina con código 0 si todo pasa o 1 si algo falla. Necesita `AUDIO_PROVIDER=mock` en
+`.env`; con otro valor no corre, para no descargar audio de Apple.
+
+```bash
+docker compose up -d --build
+docker compose --profile harness run --rm --build harness
+```
+
+| Escenario | Qué comprueba |
+| --- | --- |
+| `auditoria_mazo` | El mazo tiene canciones válidas y sin repetir |
+| `sin_spoilers` | Nada identifica la canción antes de `round_end` y su audio deja de servirse al terminar la ronda |
+| `partida_completa_4_bots` | 4 bots juegan 5 rondas sin canciones repetidas y el marcador cuadra |
+| `carrera_respuestas` | Con 4 aciertos simultáneos, solo uno recibe el bono |
+| `desconexion_y_regreso` | Un bot se va 10 s y vuelve con sus puntos |
+| `abandono` | En una sala de 2, si uno no vuelve en 30 s la partida termina |
+
+El servidor no revela la canción a los bots: prueban los títulos del autocompletado.
+Al final se imprime la tasa de éxito y la latencia de las respuestas por escenario, que
+también quedan en `harness/out/report.csv`. Para repetir los escenarios, agrega
+`--repeat 5` al final del comando. GitHub Actions corre el harness en cada PR.
+
 ## Servidor público con HTTPS
 
 El perfil `cloud` agrega [Caddy](https://caddyserver.com/), que recibe las visitas por HTTPS

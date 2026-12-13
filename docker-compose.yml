@@ -64,13 +64,13 @@ services:
       postgres:
         condition: service_healthy
 
-  # docker compose --profile harness run harness
+  # docker compose --profile harness run --rm harness
+  # AUDIO_PROVIDER comes from .env, like the server's: the harness refuses to run unless it is mock
   harness:
     build: .
     <<: *app-env
     profiles: ["harness"]
     environment:
-      AUDIO_PROVIDER: mock
       GAME_SERVER_URL: http://game-server:8000
     entrypoint: ["python", "-m", "harness"]
     volumes:

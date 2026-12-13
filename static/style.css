@@ -17,9 +17,6 @@
   --shade: #ffc400; /* the pattern: a slightly deeper stock */
   --second: #ff5c93; /* the second ink */
   --gap: 1.25rem;
-  /* Sun rays */
-  --pattern: repeating-conic-gradient(from 0deg at 50% 100%, var(--shade) 0 7.5deg, transparent 0 15deg);
-  --pattern-size: 100% 100%;
 }
 
 [data-round="1"] { /* halftone dots */
@@ -65,7 +62,18 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: var(--pattern) 0 0 / var(--pattern-size, auto);
+  background-image: var(--pattern);
+  background-size: var(--pattern-size, auto);
+}
+
+/* Before the game: sun rays turning clockwise. They repeat every 15 degrees, so
+   turning just that much and starting over looks endless. */
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes turn { to { --turn: 15deg; } }
+
+body:not([data-round])::before {
+  background: repeating-conic-gradient(from var(--turn) at 50% 100%, var(--shade) 0 7.5deg, transparent 0 15deg);
+  animation: turn 3s linear infinite;
 }
 
 /* White paper uncovered from the top; app.js sets --spent from 0 to 1. It ends
@@ -267,4 +275,5 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
 @media (prefers-reduced-motion: reduce) {
   button:active, .button:active { transform: none; }
   .cone, .cone.small { transform: none; }
+  body:not([data-round])::before { animation: none; }
 }

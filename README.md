@@ -222,4 +222,5 @@ el recorte en memoria por parte del servidor encajan en esas condiciones.
 
 - Diseño: [2026-12-08-heardle-apple-aws-design.md](2026-12-08-heardle-apple-aws-design.md)
 - Plan de implementación: [2026-12-09-heardle-implementacion.md](2026-12-09-heardle-implementacion.md)
+- Despliegue en AWS (propuesta y costos): [2026-12-13-despliegue-aws.md](2026-12-13-despliegue-aws.md)
 - Contrato de datos (pipeline ↔ juego): `src/heardle/models.py` (`Song`, `ChartItem`), `src/heardle/text.py` (`normalize`) y `src/heardle/db/schema.sql`

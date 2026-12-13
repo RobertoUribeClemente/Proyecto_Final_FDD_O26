@@ -18,12 +18,18 @@ Evidencia: [img/Evidencia-Audiomack.jpg](img/Evidencia-Audiomack.jpg)
 
 Natalia creó la cuenta de AWS con el plan Free y recibió 100 USD en créditos iniciales. Configuró AWS CLI con autenticación temporal mediante un perfil y creó un bucket privado de S3 en `us-east-2`, con el acceso público bloqueado y cifrado SSE-S3.
 
+Evidencia en las capturas del [plan y créditos de AWS](img/aws-plan.png), la [región del bucket](img/aws-s3-region.png), el [cifrado SSE-S3](img/aws-s3-encryption.png) y el [bloqueo de acceso público](img/aws-s3-permissions.png).
+
 ## 2026-12-12 — Natalia — Prueba de RawStore en S3
 
 Natalia cargó un JSON sintético con RawStore, verificó que el contenido almacenado en S3 coincidía con el original y comprobó que se rechazó un segundo intento de escritura sobre la misma clave.
 
 El [PR #16](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/16) documenta los cambios de dependencias para la autenticación. La configuración de AWS y la prueba en S3 se realizaron fuera del repositorio.
 
+Evidencia en la [captura de la prueba de RawStore en S3](img/aws-rawstore.png).
+
 ## 2026-12-12 — Natalia — Invitación de acceso a AWS
 
 Natalia envió a Roberto una invitación para acceder al proyecto en AWS. Roberto confirmó que la aceptó en su revisión del [PR #17](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/17).
+
+Evidencia en la [captura de los miembros del equipo en AWS](img/aws-team.png).

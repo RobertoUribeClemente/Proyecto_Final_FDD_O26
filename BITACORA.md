@@ -4,9 +4,9 @@
 
 Registrar solo trabajo relevante que no esté evidenciado por commits, PRs, issues o revisiones. Cada entrada debe indicar fecha, persona responsable, trabajo concreto y una liga a evidencia en el repositorio o a evidencia ya comprometida.
 
-## 2026-11-19 — Roberto Uribe — Audiomack descartado como fuente de datos
+## 2026-11-19 — Natalia y Roberto Uribe — Audiomack descartado como fuente de datos
 
-Roberto contactó al soporte de Audiomack para solicitar acceso a su API. Su respuesta fue:
+Natalia y Roberto contactaron al soporte de Audiomack para solicitar acceso a su API. Roberto redactó el correo. Audiomack respondió:
 
 > "At this time, we don't have a public API and aren't granting access to our internal API."
 
@@ -26,4 +26,4 @@ El [PR #16](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/
 
 ## 2026-12-12 — Natalia — Invitación de acceso a AWS
 
-Natalia envió a Roberto una invitación para acceder al proyecto en AWS. La aceptación sigue sin confirmarse.
+Natalia envió a Roberto una invitación para acceder al proyecto en AWS. Roberto confirmó que la aceptó en su revisión del [PR #17](https://github.com/RobertoUribeClemente/Proyecto_Final_FDD_O26/pull/17).

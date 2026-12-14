@@ -44,6 +44,42 @@ def test_clean_title_suffixes_and_meaningful_parens(raw: str, expected: str) -> 
 
 
 @pytest.mark.parametrize(
+    "raw",
+    [
+        "Como La Flor (Remasterizado)",
+        "Como La Flor [Remasterizado 2021]",
+        "Como La Flor - 2021 Remasterizado",
+        "Como La Flor (Versión remasterizada)",
+        "Como La Flor (En Vivo)",
+        "Como La Flor [En Vivo en Monterrey]",
+        "Como La Flor - En Vivo desde Monterrey (México)",
+        "Como La Flor (feat. Invitada / En Vivo) - Remasterizado",
+    ],
+)
+def test_spanish_version_metadata_keeps_base_and_full_title(raw: str) -> None:
+    assert clean_title(raw) == "Como La Flor"
+    assert aliases(raw) == ["como la flor", normalize(raw)]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "En Vivo",
+        "Canción (En Vivo por Ti)",
+        "Canción (El Sonido Remasterizado de Ayer)",
+    ],
+)
+def test_spanish_version_words_can_be_part_of_title(raw: str) -> None:
+    assert clean_title(raw) == raw
+
+
+def test_spanish_version_metadata_keeps_meaningful_group() -> None:
+    assert clean_title("Canción (El Regreso / En Vivo)") == "Canción (El Regreso)"
+    assert aliases("[En Vivo]") == []
+    assert aliases("(Remasterizado 2021)") == []
+
+
+@pytest.mark.parametrize(
     ("raw", "expected"),
     [
         ("Movement I - Movement II - 2011 Remaster", "Movement I - Movement II"),
@@ -71,6 +107,28 @@ def test_clean_title_regression_cases(raw: str, expected: str) -> None:
 
 def test_aliases_include_normalized_and_original() -> None:
     assert aliases("Tití Me Preguntó") == ["titi me pregunto"]
+
+
+@pytest.mark.parametrize("title", ["Don't Stop", "DON’T STOP", "Dont Stop"])
+def test_aliases_include_base_title_from_soundtrack_credit(title: str) -> None:
+    raw = f'{title} (From "Example Film" Soundtrack)'
+
+    assert aliases(raw) == ["dont stop from example film soundtrack", "dont stop"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Chala Head Chala (Opening D.B.Z. Versión Clásica)", "chala head chala"),
+        ("Bailando (feat. Guest) [Spanish Version]", "bailando"),
+    ],
+)
+def test_aliases_include_base_title_from_opening_or_bracketed_version(raw: str, expected: str) -> None:
+    assert expected in aliases(raw)
+
+
+def test_aliases_preserve_meaningful_opening_subtitle() -> None:
+    assert aliases("Song (Opening Night)") == ["song opening night"]
 
 
 @pytest.mark.parametrize(

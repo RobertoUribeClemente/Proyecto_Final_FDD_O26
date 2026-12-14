@@ -3,28 +3,41 @@
 from rapidfuzz import fuzz
 
 from heardle.models import Song
-from heardle.text import normalize
+from heardle.text import normalize, strip_answer_annotation
 
 SHORT_TITLE_MAX_LEN = 4
 
 
-def _matches(normalized_guess: str, candidate: str, threshold: int) -> bool:
-    """Exact match for short candidates; fuzzy match for longer ones."""
-    normalized_candidate = normalize(candidate)
-    if len(normalized_candidate) <= SHORT_TITLE_MAX_LEN:
-        return normalized_guess == normalized_candidate
-    return fuzz.ratio(normalized_guess, normalized_candidate) >= threshold
+def _omits_words(guess: str, candidate: str) -> bool:
+    # Consume candidate words in order to detect dropped words, including repeats.
+    guess_words = guess.split()
+    candidate_words = candidate.split()
+    remaining_words = iter(candidate_words)
+    return len(guess_words) < len(candidate_words) and all(word in remaining_words for word in guess_words)
 
 
 def is_correct(guess: str, song: Song, threshold: int = 85) -> bool:
     """True if the normalized guess matches the title or any alias.
 
     Titles and aliases of up to SHORT_TITLE_MAX_LEN normalized characters must
-    match exactly ("one" vs "once" scores 85.7). Longer ones use rapidfuzz's
-    `fuzz.ratio` (0-100) so small typos still count.
+    match exactly after ignoring spacing ("one" vs "once" scores 85.7).
+    Longer ones allow small typos while requiring every word in an otherwise exact guess.
     """
     normalized_guess = normalize(guess)
     if not normalized_guess:
         return False
-    candidates = (song.answer_title, *song.aliases)
-    return any(_matches(normalized_guess, candidate, threshold) for candidate in candidates)
+    # Frozen decks may predate aliases for titles with these annotations.
+    base_title = normalize(strip_answer_annotation(song.answer_title))
+    candidates = {base_title, normalize(song.answer_title), *(normalize(alias) for alias in song.aliases)}
+    compact_guess = normalized_guess.replace(" ", "")
+    if any(compact_guess == candidate.replace(" ", "") for candidate in candidates):
+        return True
+    # Legacy aliases can split apostrophes into words and hide an omission from the base title.
+    if _omits_words(normalized_guess, base_title):
+        return False
+    return any(
+        len(candidate) > SHORT_TITLE_MAX_LEN
+        and fuzz.ratio(normalized_guess, candidate) >= threshold
+        and not _omits_words(normalized_guess, candidate)
+        for candidate in candidates
+    )

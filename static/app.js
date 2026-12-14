@@ -477,14 +477,15 @@ function guess(text) {
 }
 
 const plain = (text) =>
-  text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  text.normalize("NFKD").replace(/[\p{M}'‘’]/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const compact = (text) => plain(text).replaceAll(" ", "");
 
 let selected = -1;
 
 function suggest() {
-  const query = plain($("guess").value);
-  const matches = query ? titles.filter((title) => plain(title).includes(query)) : [];
-  matches.sort((a, b) => plain(b).startsWith(query) - plain(a).startsWith(query));
+  const query = compact($("guess").value);
+  const matches = query ? titles.filter((title) => compact(title).includes(query)) : [];
+  matches.sort((a, b) => compact(b).startsWith(query) - compact(a).startsWith(query));
   $("suggestions").replaceChildren(
     ...matches.slice(0, MAX_SUGGESTIONS).map((title, index) => {
       const option = document.createElement("li");

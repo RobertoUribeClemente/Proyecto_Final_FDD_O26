@@ -24,6 +24,7 @@ from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDiscon
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, field_validator
 
+from heardle import DEFAULT_DECK
 from heardle.audio.provider import AudioProvider, make_provider
 from heardle.db import repo
 from heardle.db.games import save_game as insert_game
@@ -52,7 +53,6 @@ logger = logging.getLogger(__name__)
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 STATIC_DIR = PROJECT_DIR / "static"
 SEED_PATH = PROJECT_DIR / "data" / "seed" / "mazo-congelado.json"
-DEFAULT_DECK = "most-played-mx"
 ROUNDS = 5
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I or O: they look like 1 and 0
 EMPTY_ROOM_SECONDS = 600.0

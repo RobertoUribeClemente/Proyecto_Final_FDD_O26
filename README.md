@@ -37,20 +37,17 @@ El sonido empieza apagado: cada jugador pulsa «Activar sonido» en la sala de e
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
 u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
-`DECK_NAME` es el mazo que se juega; necesita al menos 5 canciones.
+`DECK_NAME` selecciona el mazo que usan el servidor y el harness. El valor predeterminado
+es `international-hits`. Para jugar, el mazo seleccionado necesita al menos 5 canciones.
 
-Si la base está vacía, el servidor carga al arrancar el [seed](data/seed/mazo-congelado.json)
-y lo deja congelado con el nombre `most-played-mx`. Por eso, después de arrancar,
-`build --deck most-played-mx` falla. Para jugar con canciones reales, crea un mazo con otro
-nombre, pon `DECK_NAME=mi-mazo` y `AUDIO_PROVIDER=apple` en `.env` y reinicia el servidor:
+Al arrancar sobre una base vacía, el servidor importa las 100 canciones del
+[seed congelado](data/seed/mazo-congelado.json) y deja `international-hits` listo
+para jugar. El audio simulado funciona con el seed incluido.
 
-```bash
-docker compose --profile pipeline run --rm pipeline build --deck mi-mazo
-docker compose up -d game-server
-```
-
-Una base que ya tiene canciones no vuelve a leer el seed. Para cargar uno nuevo hay que
-vaciarla con `docker compose down -v`, que también borra las partidas guardadas.
+Una base con canciones o mazos conserva su contenido al arrancar. Si ya contiene
+el mazo anterior, configura `DECK_NAME` con el nombre de ese mazo para seguir
+usándolo. Para probar el nuevo seed conservando esa base y sus partidas, usa una
+base vacía independiente con el esquema aplicado y configura `DECK_NAME=international-hits`.
 
 | Ruta | Uso |
 | --- | --- |
@@ -157,8 +154,9 @@ flowchart TD
    y de los lookups por fecha y corrida, incluso si se omite una canción.
    Las corridas curadas guardan `curated-input.json` junto a los lookups, con el
    nombre del mazo, el storefront y la lista original de IDs.
-3. **Limpieza.** Se eliminan anotaciones como `feat.` o `Remastered` del título
-   que se usará como respuesta y se generan variantes normalizadas para los alias.
+3. **Limpieza.** Se eliminan créditos y etiquetas de edición como `feat.`,
+   `Remastered`, `Remasterizado` y `En Vivo` del título que se usará como
+   respuesta y se generan alias normalizados.
 4. **Validación.** `Song` comprueba los campos obligatorios y exige una URL HTTPS
    de Apple para el preview. El pipeline registra y omite los lookups vacíos,
    los registros inválidos y las canciones cuyo ID difiere del solicitado.
@@ -181,7 +179,7 @@ Con `DATABASE_URL` exportada en tu terminal, usa estos comandos en el entorno de
 uv run python -m heardle.pipeline --help
 uv run python -m heardle.pipeline build --deck most-played-mx --country mx --limit 50
 uv run python -m heardle.pipeline freeze --deck most-played-mx
-uv run python -m heardle.pipeline export-seed --deck most-played-mx --out data/seed/mazo-congelado.json
+uv run python -m heardle.pipeline export-seed --deck most-played-mx --out data/chart-mx-seed.json
 ```
 
 Con Docker Compose, configura `DATABASE_URL` en `.env` con el host `postgres`.
@@ -190,7 +188,7 @@ El contenedor inicializa el esquema al crear el volumen de Postgres por primera 
 ```bash
 docker compose --profile pipeline run --rm pipeline build --deck most-played-mx
 docker compose --profile pipeline run --rm pipeline freeze --deck most-played-mx
-docker compose --profile pipeline run --rm pipeline export-seed --deck most-played-mx --out data/seed/mazo-congelado.json
+docker compose --profile pipeline run --rm pipeline export-seed --deck most-played-mx --out data/chart-mx-seed.json
 ```
 
 Para construir un mazo curado, prepara un archivo UTF-8 con un arreglo JSON no
@@ -220,21 +218,33 @@ canciones reconocibles de distintos géneros, décadas, idiomas y niveles de
 dificultad para el juego.
 
 `international-hits` reúne **100 canciones, 100 IDs de pista únicos y 84
-créditos de artista distintos** según el campo `artist_name`. La corrida
-conservó localmente en `data/raw/` un manifiesto de entrada
-(`curated-input.json`) y las 100 respuestas originales de `/lookup`.
-El archivo ordenado de IDs `data/track-ids-mx.json` se conserva por ahora en
-local y permite repetir la selección.
+créditos de artista distintos** según el campo `artist_name`. El repositorio
+incluye el [archivo ordenado de IDs](data/track-ids-mx.json) y el
+[seed final](data/seed/mazo-congelado.json). El manifiesto de entrada
+(`curated-input.json`) y las 100 respuestas originales de `/lookup` se
+conservaron en la carpeta local `data/raw/`.
+
+El siguiente comando vuelve a consultar el catálogo de México usando la lista
+versionada. Ejecútalo sobre una base de trabajo independiente, ya que
+`international-hits` queda congelado al importar el seed.
 
 ```bash
 uv run python -m heardle.pipeline build --deck international-hits --country mx --track-ids data/track-ids-mx.json
 ```
 
-El mazo pasó `auditoria_mazo`, se congeló y se exportó a
-`data/international-hits-seed.json`. El seed sigue pendiente de publicación.
-En una instancia temporal y aislada de PostgreSQL, el cargador importó las
-100 canciones en el orden exportado, recreó el mazo congelado y volvió a pasar
-la auditoría. Un segundo intento de carga dejó intactos los datos existentes.
+El mazo pasó `auditoria_mazo`. En una instancia temporal de PostgreSQL se
+comprobó la carga de las 100 canciones en el orden exportado y que un segundo
+intento conservaba los datos existentes. La revisión del seed final validó los
+100 registros con `Song`, cotejó su orden con la lista de IDs y revisó las
+ediciones y los créditos del catálogo. La revisión de metadatos no detectó
+composiciones duplicadas dentro de la selección.
+
+El juego admite diferencias de acentos, apóstrofes, puntuación y espaciado,
+además de variantes como `Stayin Alive`, `Cha-La Head-Cha-La` y
+`Tema de Pokémon (¡Atrápalos ya!)`. La auditoría aceptó 450 variantes de
+título y obtuvo cero coincidencias con otras pistas del mazo en 44 550
+comparaciones. Si se vuelve a generar el seed, conserva los alias editoriales
+del seed versionado al revisar la exportación.
 
 La selección y la dificultad responden a criterios editoriales y la muestra
 carece de representatividad estadística. Los metadatos y la disponibilidad de
@@ -281,9 +291,8 @@ de `Song` y puede validarse con `Song.model_validate()`.
 El archivo contiene solo metadatos. `export-seed` crea los directorios necesarios
 y reemplaza el archivo de destino si la exportación se completa.
 
-El [seed provisional](data/seed/mazo-congelado.json) incluye 10 canciones sintéticas
-en el mazo `most-played-mx`. Usa `AUDIO_PROVIDER=mock` para probar con audio
-simulado. Las URLs son marcadores ficticios.
+El seed incluye las 100 pistas de `international-hits` y sus URLs de catálogo.
+Usa `AUDIO_PROVIDER=mock` para ejecutar partidas con audio simulado.
 
 ## Música y derechos
 

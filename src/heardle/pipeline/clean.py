@@ -4,15 +4,20 @@ from __future__ import annotations
 
 import re
 
-from heardle.text import normalize
+from heardle.text import normalize, strip_answer_annotation
 
 _MATCHING_CLOSE = {"(": ")", "[": "]"}
 
 _FEAT_RE = re.compile(r"^(?:feat|ft)(?:\.|\b)", re.IGNORECASE)
 _WITH_RE = re.compile(r"^with\b", re.IGNORECASE)
 _REMASTER_RE = re.compile(r"\bremaster(?:ed)?\b", re.IGNORECASE)
+_SPANISH_REMASTER_RE = re.compile(
+    r"(?:\d{4}\s+)?(?:versi[oó]n\s+)?remasterizad[oa](?:\s+\d{4})?",
+    re.IGNORECASE,
+)
 _LIVE_RE = re.compile(
-    r"^live(?:\s+(?:at|from|in|on|version|recording)\b.*)?$",
+    r"live(?:\s+(?:at|from|in|on|version|recording)\b.*)?"
+    r"|en\s+vivo(?:\s+(?:en|desde)\s+.+)?",
     re.IGNORECASE,
 )
 _SINGLE_RE = re.compile(r"^single$", re.IGNORECASE)
@@ -82,7 +87,11 @@ def _is_credit_annotation(inner: str, *, allow_with: bool) -> bool:
 
 def _is_version_annotation(inner: str) -> bool:
     stripped = inner.strip()
-    return bool(_REMASTER_RE.search(stripped) or _LIVE_RE.match(stripped))
+    return bool(
+        _REMASTER_RE.search(stripped)
+        or _SPANISH_REMASTER_RE.fullmatch(stripped)
+        or _LIVE_RE.fullmatch(stripped)
+    )
 
 
 def _is_dash_metadata(segment: str) -> bool:
@@ -235,7 +244,7 @@ def aliases(track_name: str) -> list[str]:
         if _GENERIC_QUALIFIER_RE.fullmatch(_normalize_alias(segments[-1])):
             segments = []
         for segment in [part, *segments]:
-            for candidate in (segment, _without_version_suffix(segment)):
+            for candidate in (segment, _without_version_suffix(segment), strip_answer_annotation(segment)):
                 norm = _normalize_alias(candidate)
                 lead = normalize(_strip_trailing_balanced_groups(candidate)) or norm
                 if norm and not (

@@ -29,6 +29,7 @@ from heardle.audio.provider import AudioProvider, make_provider
 from heardle.db import repo
 from heardle.db.games import save_game as insert_game
 from heardle.db.seed import load_seed_if_empty
+from heardle.game.history import SongHistory
 from heardle.game.room import (
     GameAlreadyStarted,
     NotEnoughPlayers,
@@ -165,6 +166,7 @@ class Lobby:
         self._save_scores = save_scores
         self._timing = timing
         self._sessions: dict[str, Session] = {}
+        self._history = SongHistory()
         self._games: set[asyncio.Task[None]] = set()
         self._saves: set[asyncio.Task[None]] = set()
 
@@ -192,7 +194,9 @@ class Lobby:
         return code
 
     def start(self, session: Session) -> None:
-        first_round = session.room.start(clock())
+        first_round = session.room.start(clock(), self._history.rank())
+        # Now and not at the end, so that two games at once do not use the same songs.
+        self._history.add(session.room.upcoming)
         task = asyncio.create_task(self._play(session, first_round))
         self._games.add(task)
         task.add_done_callback(self._games.discard)

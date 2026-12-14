@@ -83,6 +83,10 @@ Después de cada canción, la revelación dura `duration` segundos (15). A parti
 `skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la
 siguiente canción empieza antes.
 
+Una partida nunca repite canciones. Entre partidas, el servidor usa primero las que no han
+sonado; cuando ya pasaron todas, deja para el final las más recientes. Con 100 canciones hay 20
+partidas sin repetir. Ese registro se borra al reiniciar el servidor.
+
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
 
 ## Harness: partidas con bots

@@ -654,3 +654,23 @@ def test_unreadable_seed_does_not_stop_the_server(
     with TestClient(app) as client:
         assert client.get("/health").status_code == 200
         assert client.post("/rooms").status_code == 503
+
+
+def test_consecutive_games_do_not_repeat_songs() -> None:
+    deck = [make_song(f"Cancion {i}", track_id=9_100_000 + i) for i in range(30)]
+    provider = FakeProvider()
+    timing = Timing(
+        round_seconds=0.02, start_delay=0.0, reveal_seconds=0.01, tick_seconds=0.005,
+        guess_cooldown=0.0,
+    )
+    with client_for(provider, deck=deck, timing=timing) as client:
+        for _ in range(6):
+            code = new_room(client)
+            with client.websocket_connect(f"/ws/{code}") as ana:
+                join(ana, "ana")
+                with client.websocket_connect(f"/ws/{code}") as beto:
+                    join(beto, "beto")
+                    ana.send_json({"type": "start"})
+                    until(ana, "game_end")
+    assert len(provider.songs) == 30
+    assert len({song.track_id for song in provider.songs}) == 30

@@ -3,8 +3,8 @@
 Heardle es el proyecto final de la materia Fuentes de Datos. El juego web
 multijugador está diseñado para que de 2 a 4 personas compitan por adivinar lo
 antes posible el título de una canción a partir de un fragmento de audio. El
-objetivo del proyecto es construir, a partir de datos de Apple, los mazos de
-canciones populares que se usarán en las partidas.
+objetivo del proyecto es construir, a partir de metadatos de Apple, los mazos
+de canciones que se usarán en las partidas.
 
 Integrantes:
 - Natalia Agredo López - 213619
@@ -141,6 +141,7 @@ Para probar el perfil en tu computadora, deja `SITE_ADDRESS=localhost` y abre
 ```mermaid
 flowchart TD
     apple["Apple: chart RSS y /lookup"] --> build["Extracción (build)"]
+    curated["Lista curada de IDs"] --> build
     build --> raw["JSON crudos en disco local o S3"]
     build --> clean["Limpieza de títulos y generación de alias"]
     clean --> validate["Validación con Song"]
@@ -149,17 +150,22 @@ flowchart TD
     freeze --> seed["Exportación a JSON (export-seed)"]
 ```
 
-1. **Extracción.** `build` obtiene el ranking de canciones más escuchadas y
-   consulta `/lookup` una vez por cada ID distinto del ranking.
+1. **Extracción.** `build` obtiene el ranking de canciones más escuchadas o lee
+   un archivo de IDs con `--track-ids`. Consulta `/lookup` una vez por cada ID
+   distinto, en el orden de su primera aparición.
 2. **Almacenamiento crudo.** Se guardan las respuestas JSON completas del chart
-   y de los lookups por fecha y corrida. Estas respuestas contienen metadatos.
+   y de los lookups por fecha y corrida, incluso si se omite una canción.
+   Las corridas curadas guardan `curated-input.json` junto a los lookups, con el
+   nombre del mazo, el storefront y la lista original de IDs.
 3. **Limpieza.** Se eliminan anotaciones como `feat.` o `Remastered` del título
    que se usará como respuesta y se generan variantes normalizadas para los alias.
 4. **Validación.** `Song` comprueba los campos obligatorios y exige una URL HTTPS
    de Apple para el preview. El pipeline registra y omite los lookups vacíos,
    los registros inválidos y las canciones cuyo ID difiere del solicitado.
 5. **Persistencia.** En una transacción, PostgreSQL inserta o actualiza las
-   canciones por `track_id` y guarda el mazo en el orden del ranking.
+   canciones por `track_id` y guarda el mazo en el orden de entrada. En un mazo
+   curado se conserva la primera canción válida de cada par de artista y título
+   limpio normalizados. Su origen en Postgres es `apple-curated`.
 6. **Congelación y exportación.** `freeze` fija las canciones del mazo y su orden.
    `export-seed` exporta sus metadatos ordenados a un archivo JSON.
 
@@ -186,6 +192,56 @@ docker compose --profile pipeline run --rm pipeline build --deck most-played-mx
 docker compose --profile pipeline run --rm pipeline freeze --deck most-played-mx
 docker compose --profile pipeline run --rm pipeline export-seed --deck most-played-mx --out data/seed/mazo-congelado.json
 ```
+
+Para construir un mazo curado, prepara un archivo UTF-8 con un arreglo JSON no
+vacío de IDs de Apple, por ejemplo `[123456789, 987654321]`. Cada ID debe ser un
+entero positivo dentro del rango `BIGINT` de PostgreSQL. `--country` también
+configura el storefront de los lookups en este modo. `--limit` es exclusivo del
+chart. El comando muestra el identificador de la corrida para localizar
+`curated-input.json` y sus lookups.
+
+```bash
+uv run python -m heardle.pipeline build --deck mazo-curado --country mx --track-ids data/track-ids.json
+docker compose --profile pipeline run --rm pipeline build --deck mazo-curado --country mx --track-ids data/track-ids.json
+```
+
+Con Compose, coloca el archivo en `data/` para que el contenedor pueda leerlo.
+Revisa manualmente las versiones que quedaron en el mazo, incluidas las
+remasterizaciones y ediciones de radio. Después usa `freeze` y `export-seed` con
+`--deck mazo-curado`.
+
+### Metodología del mazo final
+
+El primer experimento usó 10 canciones del chart de México y mostró poca
+diversidad de artistas. El segundo usó 50 canciones del chart de Estados Unidos
+y mostró un fuerte sesgo estacional hacia la música navideña. Estos resultados
+motivaron el abandono del ranking del momento. Para el mazo final se eligieron
+canciones reconocibles de distintos géneros, décadas, idiomas y niveles de
+dificultad para el juego.
+
+`international-hits` reúne **100 canciones, 100 IDs de pista únicos y 84
+créditos de artista distintos** según el campo `artist_name`. La corrida
+conservó localmente en `data/raw/` un manifiesto de entrada
+(`curated-input.json`) y las 100 respuestas originales de `/lookup`.
+El archivo ordenado de IDs `data/track-ids-mx.json` se conserva por ahora en
+local y permite repetir la selección.
+
+```bash
+uv run python -m heardle.pipeline build --deck international-hits --country mx --track-ids data/track-ids-mx.json
+```
+
+El mazo pasó `auditoria_mazo`, se congeló y se exportó a
+`data/international-hits-seed.json`. El seed sigue pendiente de publicación.
+En una instancia temporal y aislada de PostgreSQL, el cargador importó las
+100 canciones en el orden exportado, recreó el mazo congelado y volvió a pasar
+la auditoría. Un segundo intento de carga dejó intactos los datos existentes.
+
+La selección y la dificultad responden a criterios editoriales y la muestra
+carece de representatividad estadística. Los metadatos y la disponibilidad de
+los previews dependen del catálogo de Apple en México. La verificación aislada
+se limitó a los metadatos y la carga del mazo en PostgreSQL. Quedan pendientes
+la integración en producción y la autorización para el uso previsto de los
+previews de Apple en el juego.
 
 ### Autenticación local de S3 con `aws login`
 

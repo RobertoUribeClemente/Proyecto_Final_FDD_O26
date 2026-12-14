@@ -119,6 +119,11 @@ class AppleClient:
             self._client.close()
 
     @property
+    def country(self) -> str:
+        """Return the default storefront used for chart and lookup requests."""
+        return self._country
+
+    @property
     def timeout(self) -> httpx.Timeout:
         """Return the configured timeout on the underlying httpx client."""
         return self._client.timeout

@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
+from heardle.game.answers import is_correct
 from heardle.models import Song
 from heardle.pipeline import __main__ as cli
 from heardle.pipeline.clips import ClipError, Piece, build_clips
@@ -20,7 +21,9 @@ UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/"
 PIECE: dict[str, Any] = {
     "file": "File:Elise.ogg",
     "title": "Para Elisa",
-    "aliases": ["Für Elise", "Bagatela en la menor"],
+    "original": "Für Elise",
+    "english": "For Elise",
+    "aliases": ["Bagatela en la menor"],
     "composer": "Ludwig van Beethoven",
     "performer": "Pianista de Prueba",
     "year": 1810,
@@ -103,7 +106,7 @@ def test_builds_the_clip_and_the_deck(commons: Commons, tmp_path: Path) -> None:
     assert song.source == "wikimedia"
     assert song.track_id == -961275  # never an Apple ID
     assert (song.track_name, song.answer_title) == ("Para Elisa", "Para Elisa")
-    assert song.aliases == ("para elisa", "fur elise", "bagatela en la menor")
+    assert song.aliases == ("para elisa", "fur elise", "for elise", "bagatela en la menor")
     assert song.artist_name == "Ludwig van Beethoven"
     assert (song.credit, song.license) == ("Pianista de Prueba", "Public domain")
     assert song.release_date == date(1810, 1, 1)
@@ -141,6 +144,21 @@ def test_what_comes_before_the_clip_does_not_change_its_volume(
     ).stderr.decode()
     loudness = float(report.rsplit("I:", 1)[1].split()[0])
     assert loudness == pytest.approx(-16, abs=2)
+
+
+@pytest.mark.parametrize("field", ["original", "english"])
+def test_every_piece_needs_its_name_in_the_three_languages(field: str) -> None:
+    with pytest.raises(ValueError, match=field):
+        Piece(**{key: value for key, value in PIECE.items() if key != field})
+
+
+def test_numbers_can_be_written_in_several_ways(commons: Commons, tmp_path: Path) -> None:
+    names = {"title": "Sinfonía n.º 40", "original": "Sinfonie Nr. 40", "english": "Symphony No. 40"}
+    [song] = build(commons, tmp_path, PIECE | names | {"aliases": []})
+    for guess in ("sinfonía 40", "sinfonia n 40", "sinfonía no. 40", "sinfonía número 40",
+                  "symphony 40", "symphony number 40", "Symphony No. 40", "Sinfonie 40"):
+        assert is_correct(guess, song), guess
+    assert not is_correct("symphony no. 5", song)
 
 
 def test_raw_responses_are_kept_but_not_the_audio(commons: Commons, tmp_path: Path) -> None:

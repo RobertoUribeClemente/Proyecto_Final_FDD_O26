@@ -51,7 +51,7 @@ data/wikimedia/pieces.json ──> build-clips ──> data/clips/<id>.mp3
 ```
 
 ### 1. Lista de piezas
-`data/wikimedia/pieces.json` tiene 30 piezas. Se pensaron 12, pero con 30 hay 6 partidas sin repetir. Cada una lleva el archivo de Commons, el título en español, el compositor, otros nombres aceptados, el intérprete, el año de la obra y el segundo donde empieza la parte famosa.
+`data/wikimedia/pieces.json` tiene 30 piezas. Se pensaron 12, pero con 30 hay 6 partidas sin repetir. Cada una lleva el archivo de Commons, el título en español, en su idioma original y en inglés (las tres respuestas valen), el compositor, otros nombres aceptados, el intérprete, el año de la obra y el segundo donde empieza la parte famosa.
 
 ### 2. Preparación de fragmentos
 `python -m heardle.pipeline build-clips` se corre una vez, en una computadora del equipo:

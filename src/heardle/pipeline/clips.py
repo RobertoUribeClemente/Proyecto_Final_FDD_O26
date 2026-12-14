@@ -27,6 +27,7 @@ BITRATE = 128_000
 # Commons' license labels that are accepted, and the name each one gets in the deck.
 # "PDM-owner": the owner of the recording dedicated it with the Public Domain Mark.
 _FREE_LICENSES = {"public domain": "Public domain", "pdm-owner": "Public domain", "cc0": "CC0"}
+_NUMBER_SIGN = re.compile(r"\b(?:n o|no|nr) (?=\d)")  # "n.º", "No." and "Nr." once normalized
 _CLIP_NAME = re.compile(r"-\d+\.mp3")
 
 
@@ -40,7 +41,9 @@ class Piece(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     file: NonEmptyStr  # "File:..." on Commons
-    title: GuessText
+    title: GuessText  # in Spanish: the one shown in the game
+    original: GuessText  # in the language of the piece
+    english: GuessText
     aliases: tuple[GuessText, ...] = ()
     composer: NonEmptyStr
     performer: NonEmptyStr
@@ -123,8 +126,16 @@ def _without_tracking(url: str) -> str:
     return url.partition("?")[0]
 
 
+def _spellings(name: str) -> list[str]:
+    """Also "sinfonia 40", "sinfonia n 40"... for a normalized "sinfonia n o 40"."""
+    if not _NUMBER_SIGN.search(name):
+        return [name]
+    return [name] + [_NUMBER_SIGN.sub(sign, name) for sign in ("", "n ", "no ", "numero ", "number ")]
+
+
 def _song(piece: Piece, recording: _File, artwork: _File) -> Song:
-    aliases = dict.fromkeys(normalize(text) for text in (piece.title, *piece.aliases))
+    names = (piece.title, piece.original, piece.english, *piece.aliases)
+    aliases = dict.fromkeys(text for name in names for text in _spellings(normalize(name)))
     try:
         return Song(
             track_id=-recording.page_id,  # negative: never an Apple ID

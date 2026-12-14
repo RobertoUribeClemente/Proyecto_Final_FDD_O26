@@ -41,6 +41,13 @@ def test_each_answer_belongs_to_one_piece() -> None:
                 assert is_correct(text, song) == (song is other), (text, song.answer_title)
 
 
+@pytest.mark.parametrize("piece", PIECES, ids=lambda piece: piece.title)
+def test_answers_in_the_original_language_spanish_and_english(piece: Piece) -> None:
+    song = next(song for song in SONGS if song.track_name == piece.title)
+    for answer in (piece.title, piece.original, piece.english, *piece.aliases):
+        assert is_correct(answer, song), answer
+
+
 def test_there_are_no_missing_or_extra_clips() -> None:
     assert {p.name for p in (DATA / "clips").iterdir()} == {f"{s.track_id}.mp3" for s in SONGS}
 

@@ -326,7 +326,8 @@ Si no corresponden, el servidor no crea salas (503) y explica la causa en
 ### Cambiar las piezas
 
 [`data/wikimedia/pieces.json`](data/wikimedia/pieces.json) es la lista elegida a mano. Cada pieza
-lleva `file` y `artwork` (archivos de Commons), `title`, `aliases`, `composer`, `performer`,
+lleva `file` y `artwork` (archivos de Commons), `title` (español), `original`, `english`,
+`aliases` (otros nombres aceptados), `composer`, `performer`,
 `year` (de la obra) y `start` (segundo donde empieza el fragmento). Después de editarla:
 
 ```bash

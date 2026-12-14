@@ -1,11 +1,14 @@
 """Check a player's guess against the song being played."""
 
+import re
+
 from rapidfuzz import fuzz
 
 from heardle.models import Song
 from heardle.text import normalize, strip_answer_annotation
 
 SHORT_TITLE_MAX_LEN = 4
+_NUMBER = re.compile(r"\d+")
 
 
 def _omits_words(guess: str, candidate: str) -> bool:
@@ -14,6 +17,12 @@ def _omits_words(guess: str, candidate: str) -> bool:
     candidate_words = candidate.split()
     remaining_words = iter(candidate_words)
     return len(guess_words) < len(candidate_words) and all(word in remaining_words for word in guess_words)
+
+
+def _numbers_differ(guess: str, candidate: str) -> bool:
+    """Symphony 5 is not symphony 40, however similar the rest of the text is."""
+    ours, theirs = _NUMBER.findall(guess), _NUMBER.findall(candidate)
+    return bool(ours and theirs) and ours != theirs
 
 
 def is_correct(guess: str, song: Song, threshold: int = 85) -> bool:
@@ -39,5 +48,6 @@ def is_correct(guess: str, song: Song, threshold: int = 85) -> bool:
         len(candidate) > SHORT_TITLE_MAX_LEN
         and fuzz.ratio(normalized_guess, candidate) >= threshold
         and not _omits_words(normalized_guess, candidate)
+        and not _numbers_differ(normalized_guess, candidate)
         for candidate in candidates
     )

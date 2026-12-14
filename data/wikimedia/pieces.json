@@ -2,10 +2,16 @@
   {
     "file": "File:Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg",
     "title": "Quinta sinfonía",
+    "original": "5. Sinfonie",
+    "english": "Symphony No. 5",
     "aliases": [
+      "Sinfonía n.º 5",
+      "Sinfonie Nr. 5",
+      "Fifth Symphony",
+      "Beethoven's Fifth",
+      "Schicksalssinfonie",
       "La quinta de Beethoven",
-      "Sinfonía del destino",
-      "Fifth Symphony"
+      "Sinfonía del destino"
     ],
     "composer": "Ludwig van Beethoven",
     "performer": "Orquesta de Skidmore College",
@@ -16,9 +22,10 @@
   {
     "file": "File:FurElise.ogg",
     "title": "Para Elisa",
+    "original": "Für Elise",
+    "english": "For Elise",
     "aliases": [
-      "Für Elise",
-      "Fur Elise"
+      "Fuer Elise"
     ],
     "composer": "Ludwig van Beethoven",
     "performer": "Gaodifan",
@@ -29,11 +36,14 @@
   {
     "file": "File:Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg",
     "title": "Claro de luna",
+    "original": "Mondscheinsonate",
+    "english": "Moonlight Sonata",
     "aliases": [
       "Sonata Claro de luna",
-      "Moonlight Sonata",
       "Moonlight",
-      "Sonata n.º 14"
+      "Sonata n.º 14",
+      "Piano Sonata No. 14",
+      "Klaviersonate Nr. 14"
     ],
     "composer": "Ludwig van Beethoven",
     "performer": "Paul Pitman",
@@ -44,10 +54,11 @@
   {
     "file": "File:Mozart K525 Serenade in G Major 1 - Allegro.ogg",
     "title": "Pequeña serenata nocturna",
+    "original": "Eine kleine Nachtmusik",
+    "english": "A Little Night Music",
     "aliases": [
       "Serenata nocturna",
-      "Eine kleine Nachtmusik",
-      "A Little Night Music"
+      "Una pequeña serenata nocturna"
     ],
     "composer": "Wolfgang Amadeus Mozart",
     "performer": "Intérprete sin identificar (European Archive, vía Musopen)",
@@ -58,10 +69,11 @@
   {
     "file": "File:Mozart, The Marriage of Figaro (overture).ogg",
     "title": "Las bodas de Fígaro",
+    "original": "Le nozze di Figaro",
+    "english": "The Marriage of Figaro",
     "aliases": [
       "Obertura de Las bodas de Fígaro",
-      "The Marriage of Figaro",
-      "Le nozze di Figaro",
+      "The Marriage of Figaro Overture",
       "Fígaro"
     ],
     "composer": "Wolfgang Amadeus Mozart",
@@ -73,10 +85,11 @@
   {
     "file": "File:The Modena Chamber Orchestra - Vivaldi's Spring, RV 269 - I. Allegro.ogg",
     "title": "La primavera",
+    "original": "La primavera",
+    "english": "Spring",
     "aliases": [
       "Primavera",
-      "Primavera de Vivaldi",
-      "Spring"
+      "Primavera de Vivaldi"
     ],
     "composer": "Antonio Vivaldi",
     "performer": "The Modena Chamber Orchestra",
@@ -87,11 +100,14 @@
   {
     "file": "File:Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris.ogg",
     "title": "Suite para violonchelo n.º 1",
+    "original": "Suite für Violoncello solo Nr. 1",
+    "english": "Cello Suite No. 1",
     "aliases": [
       "Suite para chelo n.º 1",
+      "Suite para cello n.º 1",
       "Suite para cello",
-      "Preludio de la suite para violonchelo",
-      "Cello Suite No. 1"
+      "Cellosuite Nr. 1",
+      "Preludio de la suite para violonchelo"
     ],
     "composer": "Johann Sebastian Bach",
     "performer": "Fopseh",
@@ -102,11 +118,11 @@
   {
     "file": "File:Strauss, An der schönen blauen Donau.ogg",
     "title": "El Danubio azul",
+    "original": "An der schönen blauen Donau",
+    "english": "The Blue Danube",
     "aliases": [
-      "Danubio azul",
       "En el bello Danubio azul",
-      "The Blue Danube",
-      "An der schönen blauen Donau"
+      "Donauwalzer"
     ],
     "composer": "Johann Strauss II",
     "performer": "Intérprete sin identificar (European Archive, vía Musopen)",
@@ -117,9 +133,12 @@
   {
     "file": "File:Carmen - Prelude to Act 1.ogg",
     "title": "Carmen",
+    "original": "Carmen",
+    "english": "Carmen",
     "aliases": [
       "Preludio de Carmen",
       "Obertura de Carmen",
+      "Prélude de Carmen",
       "Carmen Prelude",
       "Carmen Overture",
       "Toreador"
@@ -133,9 +152,11 @@
   {
     "file": "File:Offenbach - Orpheus in the Underworld - Overture, Can Can section.ogg",
     "title": "Can-can",
+    "original": "Galop infernal",
+    "english": "Infernal Galop",
     "aliases": [
       "Cancan",
-      "Galop infernal",
+      "Orphée aux Enfers",
       "Orfeo en los infiernos",
       "Orpheus in the Underworld"
     ],
@@ -148,10 +169,12 @@
   {
     "file": "File:Musopen - In the Hall Of The Mountain King.ogg",
     "title": "En la gruta del rey de la montaña",
+    "original": "I Dovregubbens hall",
+    "english": "In the Hall of the Mountain King",
     "aliases": [
       "La gruta del rey de la montaña",
-      "El rey de la montaña",
-      "In the Hall of the Mountain King"
+      "En el salón del rey de la montaña",
+      "El rey de la montaña"
     ],
     "composer": "Edvard Grieg",
     "performer": "Orquesta Sinfónica Nacional Checa (Musopen)",
@@ -162,9 +185,10 @@
   {
     "file": "File:Musopen - Morning.ogg",
     "title": "La mañana",
+    "original": "Morgenstemning",
+    "english": "Morning Mood",
     "aliases": [
       "Amanecer",
-      "Morning Mood",
       "Morning"
     ],
     "composer": "Edvard Grieg",
@@ -176,11 +200,13 @@
   {
     "file": "File:Chopin - Nocturne No. 2 in E-flat major, Op. 9 No. 2 (Frank Levy).flac",
     "title": "Nocturno op. 9 n.º 2",
+    "original": "Nocturne op. 9 n.º 2",
+    "english": "Nocturne Op. 9 No. 2",
     "aliases": [
       "Nocturno",
       "Nocturno n.º 2",
       "Nocturne",
-      "Nocturne Op. 9 No. 2"
+      "Nocturne No. 2"
     ],
     "composer": "Frédéric Chopin",
     "performer": "Frank Lévy",
@@ -191,9 +217,10 @@
   {
     "file": "File:Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac",
     "title": "Sinfonía n.º 40",
+    "original": "Sinfonie Nr. 40",
+    "english": "Symphony No. 40",
     "aliases": [
-      "Sinfonía 40 de Mozart",
-      "Symphony No. 40"
+      "Sinfonía 40 de Mozart"
     ],
     "composer": "Wolfgang Amadeus Mozart",
     "performer": "Musopen Symphony Orchestra",
@@ -204,9 +231,14 @@
   {
     "file": "File:Beethoven, Sonata No. 8 in C Minor Pathetique, Op. 13 - II. Adagio cantabile.ogg",
     "title": "Sonata Patética",
+    "original": "Grande sonate pathétique",
+    "english": "Pathétique Sonata",
     "aliases": [
       "Patética",
       "Pathétique",
+      "Sonate pathétique",
+      "Sonata n.º 8",
+      "Piano Sonata No. 8",
       "Adagio cantabile"
     ],
     "composer": "Ludwig van Beethoven",
@@ -218,9 +250,11 @@
   {
     "file": "File:The Modena Chamber Orchestra - Vivaldi's Winter, RV 297 - I. Allegro non molto.ogg",
     "title": "El invierno",
+    "original": "L'inverno",
+    "english": "Winter",
     "aliases": [
-      "Invierno de Vivaldi",
-      "Winter"
+      "Invierno",
+      "Invierno de Vivaldi"
     ],
     "composer": "Antonio Vivaldi",
     "performer": "The Modena Chamber Orchestra",
@@ -231,10 +265,13 @@
   {
     "file": "File:Saint-Antoine-l'Abbaye - Abbatiale Saint-Antoine - Orgue - Extrait de la Toccata et fugue en ré mineur BWV 565 de Jean-Sébastien Bach.ogg",
     "title": "Tocata y fuga en re menor",
+    "original": "Toccata und Fuge d-Moll",
+    "english": "Toccata and Fugue in D minor",
     "aliases": [
       "Tocata y fuga",
-      "Toccata and Fugue",
-      "Toccata and Fugue in D minor"
+      "Toccata und Fuge",
+      "Toccata und Fuge in d-Moll",
+      "Toccata and Fugue"
     ],
     "composer": "Johann Sebastian Bach",
     "performer": "Organista anónimo (grabación de Romainbehar)",
@@ -245,9 +282,12 @@
   {
     "file": "File:Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg",
     "title": "Preludio en do mayor",
+    "original": "Präludium C-Dur",
+    "english": "Prelude in C major",
     "aliases": [
+      "Präludium in C-Dur",
       "El clave bien temperado",
-      "Prelude in C major",
+      "Das wohltemperierte Klavier",
       "The Well-Tempered Clavier"
     ],
     "composer": "Johann Sebastian Bach",
@@ -259,10 +299,13 @@
   {
     "file": "File:Aaron Dunn - Minuet - Notebook for Anna Magdalena.ogg",
     "title": "Minueto en sol mayor",
+    "original": "Menuett G-Dur",
+    "english": "Minuet in G major",
     "aliases": [
       "Minueto en sol",
-      "Minueto de Bach",
-      "Minuet in G major"
+      "Minuet in G",
+      "Menuett in G-Dur",
+      "Minueto de Bach"
     ],
     "composer": "Christian Petzold (antes atribuido a Bach)",
     "performer": "Aaron Dunn",
@@ -273,9 +316,12 @@
   {
     "file": "File:Handel Messiah Hallelujah by Oratorio Chorus.ogg",
     "title": "Aleluya",
+    "original": "Hallelujah",
+    "english": "Hallelujah",
     "aliases": [
+      "Hallelujah Chorus",
+      "Messiah",
       "El Mesías",
-      "Hallelujah",
       "Aleluya de El Mesías"
     ],
     "composer": "Georg Friedrich Händel",
@@ -287,10 +333,13 @@
   {
     "file": "File:Chopin - Waltz No. 6 in D-flat major, Op. 64, No. 1 'Minute' (Olga Gurevich).flac",
     "title": "Vals del minuto",
+    "original": "Valse minute",
+    "english": "Minute Waltz",
     "aliases": [
+      "Valse du petit chien",
       "Vals del perrito",
       "Vals op. 64 n.º 1",
-      "Minute Waltz"
+      "Waltz Op. 64 No. 1"
     ],
     "composer": "Frédéric Chopin",
     "performer": "Olga Gurevich",
@@ -301,10 +350,9 @@
   {
     "file": "File:Fantaisie Impromptu Op. 66.mp3",
     "title": "Fantasía-impromptu",
-    "aliases": [
-      "Fantaisie-Impromptu",
-      "Fantasía impromptu"
-    ],
+    "original": "Fantaisie-Impromptu",
+    "english": "Fantasy Impromptu",
+    "aliases": [],
     "composer": "Frédéric Chopin",
     "performer": "Intérprete sin identificar (Musopen)",
     "year": 1834,
@@ -314,9 +362,12 @@
   {
     "file": "File:Chopin - 12 Études, Op. 10 - No. 12 in C minor 'Revolutionary' (Edward Neeman).flac",
     "title": "Estudio revolucionario",
+    "original": "Étude révolutionnaire",
+    "english": "Revolutionary Étude",
     "aliases": [
       "Revolucionario",
-      "Revolutionary Étude"
+      "Estudio op. 10 n.º 12",
+      "Étude Op. 10 No. 12"
     ],
     "composer": "Frédéric Chopin",
     "performer": "Edward Neeman",
@@ -325,42 +376,17 @@
     "artwork": "File:Chopin, by Wodzinska.JPG"
   },
   {
-    "file": "File:William Tell Overture - Edison.ogg",
-    "title": "Guillermo Tell",
-    "aliases": [
-      "Obertura de Guillermo Tell",
-      "William Tell",
-      "William Tell Overture",
-      "El llanero solitario"
-    ],
-    "composer": "Gioachino Rossini",
-    "performer": "Orquesta sin identificar (Edison Records)",
-    "year": 1829,
-    "start": 133.7,
-    "artwork": "File:Composer Rossini G 1865 by Carjat.jpg"
-  },
-  {
-    "file": "File:Richard Wagner - Ride of the Valkyries.ogg",
-    "title": "La cabalgata de las valquirias",
-    "aliases": [
-      "Cabalgata de las valquirias",
-      "Las valquirias",
-      "La valquiria",
-      "Ride of the Valkyries"
-    ],
-    "composer": "Richard Wagner",
-    "performer": "American Symphony Orchestra (Edison, 1921)",
-    "year": 1856,
-    "start": 23.0,
-    "artwork": "File:RichardWagner.jpg"
-  },
-  {
     "file": "File:Antonin Dvorak - symphony no. 9 in e minor 'from the new world', op. 95 - iv. allegro con fuoco.ogg",
     "title": "Sinfonía del Nuevo Mundo",
+    "original": "Z nového světa",
+    "english": "New World Symphony",
     "aliases": [
+      "Novosvětská",
       "Nuevo Mundo",
-      "New World Symphony",
-      "From the New World"
+      "Desde el Nuevo Mundo",
+      "From the New World",
+      "Sinfonía n.º 9",
+      "Symphony No. 9"
     ],
     "composer": "Antonín Dvořák",
     "performer": "Orquesta sin identificar (Musopen)",
@@ -369,36 +395,10 @@
     "artwork": "File:Dvorak.jpg"
   },
   {
-    "file": "File:Brahms - Schumann-Heink - Wiegenlied (Berceuse) (1915).ogg",
-    "title": "Canción de cuna",
-    "aliases": [
-      "Canción de cuna de Brahms",
-      "Nana de Brahms",
-      "Wiegenlied",
-      "Brahms' Lullaby"
-    ],
-    "composer": "Johannes Brahms",
-    "performer": "Ernestine Schumann-Heink (1915)",
-    "year": 1868,
-    "start": 4.4,
-    "artwork": "File:JohannesBrahms.jpg"
-  },
-  {
-    "file": "File:Jaan Patterson - 02 - The Flight of the Bumblebee Nikolai Andrejewitsch Rimski-Korsakow.ogg",
-    "title": "El vuelo del moscardón",
-    "aliases": [
-      "El vuelo del abejorro",
-      "Flight of the Bumblebee"
-    ],
-    "composer": "Nikolái Rimski-Kórsakov",
-    "performer": "Jaan Patterson",
-    "year": 1900,
-    "start": 0.0,
-    "artwork": "File:Nikolai A. Rimsky-Korsakov.jpg"
-  },
-  {
     "file": "File:Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg",
     "title": "Gymnopédie n.º 1",
+    "original": "Première Gymnopédie",
+    "english": "Gymnopédie No. 1",
     "aliases": [
       "Gymnopédie",
       "Gimnopedia"
@@ -412,8 +412,11 @@
   {
     "file": "File:Scott Joplin - 04 - The Entertainer 1902 piano roll.mp3",
     "title": "The Entertainer",
+    "original": "The Entertainer",
+    "english": "The Entertainer",
     "aliases": [
       "El animador",
+      "El artista",
       "El golpe"
     ],
     "composer": "Scott Joplin",
@@ -421,5 +424,67 @@
     "year": 1902,
     "start": 11.0,
     "artwork": "File:Scott Joplin.jpg"
+  },
+  {
+    "file": "File:Tchaikovsky, Concerto No.1 in B-flat minor Op.23, I. Allegro.ogg",
+    "title": "Concierto para piano n.º 1",
+    "original": "Концерт для фортепиано с оркестром № 1",
+    "english": "Piano Concerto No. 1",
+    "aliases": [
+      "Concierto para piano n.º 1 de Chaikovski",
+      "Tchaikovsky Piano Concerto No. 1"
+    ],
+    "composer": "Piotr Ilich Chaikovski",
+    "performer": "Orquesta sin identificar (Musopen)",
+    "year": 1875,
+    "start": 1.2,
+    "artwork": "File:Porträt des Komponisten Pjotr I. Tschaikowski (1840-1893).jpg"
+  },
+  {
+    "file": "File:Edvard Grieg - piano concerto in a minor, op. 16 - i. allegro molto moderato.ogg",
+    "title": "Concierto para piano en la menor",
+    "original": "Klaverkonsert i a-moll",
+    "english": "Piano Concerto in A minor",
+    "aliases": [
+      "Concierto para piano de Grieg",
+      "Grieg Piano Concerto"
+    ],
+    "composer": "Edvard Grieg",
+    "performer": "Orquesta sin identificar (Musopen)",
+    "year": 1868,
+    "start": 0.4,
+    "artwork": "File:Edvard Grieg (1888) by Elliot and Fry - 02.jpg"
+  },
+  {
+    "file": "File:Chopin - Polonaise No. 6 in A-flat major, Op. 53 'Héroïque' (Luke Faulkner).flac",
+    "title": "Polonesa heroica",
+    "original": "Polonaise héroïque",
+    "english": "Heroic Polonaise",
+    "aliases": [
+      "Polonesa op. 53",
+      "Polonaise Op. 53"
+    ],
+    "composer": "Frédéric Chopin",
+    "performer": "Luke Faulkner",
+    "year": 1842,
+    "start": 28.8,
+    "artwork": "File:Chopin, by Wodzinska.JPG"
+  },
+  {
+    "file": "File:Modest Mussorgsky - night on bald mountain.ogg",
+    "title": "Una noche en el monte pelado",
+    "original": "Ночь на лысой горе",
+    "english": "Night on Bald Mountain",
+    "aliases": [
+      "Noche en el monte pelado",
+      "Una noche en el monte calvo",
+      "Una noche en la árida montaña",
+      "Night on the Bare Mountain"
+    ],
+    "composer": "Modest Músorgski",
+    "performer": "Orquesta sin identificar (Musopen)",
+    "year": 1867,
+    "start": 0.0,
+    "artwork": "File:Mussorgsky Repin.jpg"
   }
 ]

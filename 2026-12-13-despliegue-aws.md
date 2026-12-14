@@ -54,7 +54,7 @@ probar ahí las imágenes. `m7i-flex.large` tiene 8 GB, pero costaría unos 74 U
    y que `AUDIO_PROVIDER=off` retire el audio.
 5. Probar el audio de Apple con un mazo chico.
 6. Cuando el mazo definitivo esté en `main`: vaciar la base, conservar los certificados y
-   cambiar a `AUDIO_PROVIDER=apple`.
+   cambiar a `AUDIO_PROVIDER=apple` solo para los ensayos y la demo; después, regresar a `mock`.
 7. Registrar en el README y en `BITACORA.md` lo que se hizo, la fecha y el costo.
 8. Después de la presentación, borrar el servidor, el disco, la IP y las demás piezas creadas,
    salvo que hagan falta para la calificación.

@@ -34,7 +34,7 @@ El profesor pidió que el peso del proyecto esté en el **backend** y recomendó
 - **Tiempo:** 8 días (8 al 16 de diciembre). Equipo de 2.
 - **Curso** ([lineamientos](https://rayalucaria.org/fdd_o26/proyectos/proyecto-final/index.html)): repo público con licencia, README con instrucciones cortas y Docker/Compose; el compose debe ser válido y la demo debe responder; los juegos multijugador deben estar en línea; cada integrante abre su PR en `tarea-12-proyecto-final` con `proyecto.yaml` (mismos `proyecto` y `repo`); trabajo fuera de commits va en `BITACORA.md`.
 - **API de Apple (iTunes Search/Lookup + RSS):** sin llave ni registro; aproximadamente 20 llamadas por minuto, con bloqueo por IP (respuesta 403) si se rebasa. `/search` omite canciones explícitas desde 2025; `/lookup` sí las devuelve.
-- **Términos de Apple para el contenido promocional:** solo para promover el catálogo; el audio se reproduce en streaming, sin descargarlo, guardarlo ni cachearlo; debe ir junto a un badge de la tienda con la atribución "provided courtesy of iTunes"; hay que retirarlo de inmediato si Apple lo pide. El uso en un juego es una **zona gris reconocida**; se documenta en la bitácora y se comenta con el profesor. Detalle en el reporte "Inconvenientes previews de Apple".
+- **Términos de Apple para el contenido promocional:** solo para promover el catálogo; el audio se reproduce en streaming, sin descargarlo, guardarlo ni cachearlo; debe ir junto a un badge de la tienda con la atribución "provided courtesy of iTunes"; hay que retirarlo de inmediato si Apple lo pide. Además, el contenido es «not for entertainment purposes», así que **un juego va en contra del texto**; no es solo una zona gris, como decía la primera versión de este documento (corregido el 13 de diciembre). Se documenta en la bitácora y se comenta con el profesor. El plan B está en la sección 15. Detalle en el reporte "Inconvenientes previews de Apple".
 - **Presupuesto cero:** cuenta nueva de AWS en el **plan gratuito** (100 USD de crédito; sin cargos mientras no se pase a un plan de pago; puede pedir tarjeta solo para verificar, con una retención de 1 USD). **Respaldo:** si no se puede usar tarjeta, **Azure for Students** con el correo del ITAM (100 USD, sin tarjeta), con el mismo Docker Compose en una VM Linux. Se le preguntará al profesor si tiene AWS Academy Learner Lab.
 - **Stack existente:** `pyproject.toml` con Python 3.13 y uv.
 
@@ -42,7 +42,7 @@ El profesor pidió que el peso del proyecto esté en el **backend** y recomendó
 
 **Fuente de música**
 1. *Internet Archive:* canciones completas sin llave, pero las canciones conocidas son subidas no autorizadas de usuarios, pueden desaparecer, sus metadatos son desordenados y los nombres de archivo revelan la canción.
-2. *Previews oficiales de Apple (elegido):* audio oficial, catálogo estable, metadatos limpios, charts de México. Zona gris en los términos (uso como entretenimiento).
+2. *Previews oficiales de Apple (elegido):* audio oficial, catálogo estable, metadatos limpios, charts de México. Sus términos excluyen el uso como entretenimiento: se eligió por ser la opción menos mala para usar canciones conocidas, no por estar permitida.
 3. *Deezer sin aprobación:* sus términos lo prohíben de forma explícita. Descartado.
 
 **Hosting en AWS**
@@ -55,7 +55,7 @@ Posible extra si sobra tiempo: mover solo el pipeline a Lambda + EventBridge.
 **Entrega del audio (antitrampas vs. regla de "solo streaming")**
 - *Reproducir el `previewUrl` directo en el navegador:* cumple la regla al pie de la letra, pero cualquiera ve la canción en la pestaña de red.
 - *Recortar y guardar clips en disco/S3:* viola la regla de no guardar audio.
-- *Proxy en streaming, en memoria (elegido):* el servidor pide el preview a Apple y lo recorta al vuelo sin escribir nada; el navegador solo ve un enlace opaco. Es una interpretación propia y defendible de los términos, no una autorización de Apple.
+- *Proxy en streaming, en memoria (elegido):* el servidor pide el preview a Apple y lo recorta al vuelo sin escribir nada; el navegador solo ve un enlace opaco. Es una interpretación propia, no una autorización de Apple: los términos piden no descargar el audio, y el servidor lo descarga a memoria.
 
 ## 5. Arquitectura
 
@@ -112,7 +112,7 @@ Mecánica tipo Kahoot, con ronda compartida (decidido por el equipo):
 - **Puntos por velocidad:** acertar al inicio vale más (por ejemplo, unos 1000 puntos que bajan hasta unos 100 en el segundo 15), con un bono pequeño para el primero en acertar. Quien no acierta recibe 0.
 - **Sincronía:** el servidor anuncia por WebSocket el momento de inicio; los clientes precargan el audio y empiezan juntos.
 - **Validación de respuestas:** normalización (minúsculas, sin acentos ni signos) y comparación difusa contra `answer_title` y `aliases`. Autocompletado solo contra el mazo local, con espera entre teclas.
-- **Revelación (unos 5 segundos):** se muestra la canción, el artista, la portada, quién acertó y en cuánto tiempo, el botón "Listen on Apple Music" (enlazado a `trackViewUrl`), la leyenda "provided courtesy of iTunes" y la línea de marcas de Apple.
+- **Revelación (unos 5 segundos):** se muestra la canción, el artista, la portada, quién acertó y en cuánto tiempo, el badge oficial "Escúchalo en Apple Music" (enlazado a `trackViewUrl`), la leyenda "provided courtesy of iTunes" y la línea de marcas de Apple.
 - **Fin de partida:** marcador final.
 - **Desconexiones (decisión de Claude):** un jugador que se desconecta tiene 30 segundos para volver con el mismo lugar y puntos; si no vuelve, sale de la partida. Si quedan menos de 2 jugadores, la partida termina y se muestra el marcador. El harness verifica este comportamiento.
 
@@ -122,7 +122,8 @@ Mecánica tipo Kahoot, con ronda compartida (decidido por el equipo):
 - Al iniciar la ronda, el servidor descarga el preview desde Apple **una sola vez**, lo recorta a 15 segundos con `ffmpeg -t 15 -map_metadata -1`, lo mantiene en la memoria del proceso solo durante esa ronda y lo descarta al terminarla. Responde con `Cache-Control: no-store`. No se escribe audio en disco, Redis, Postgres ni S3. *(Decisión de Claude: una descarga por ronda, compartida por todos los jugadores de la sala; mantenerla en memoria unos segundos se considera parte del streaming, no un caché.)*
 - **Si Apple falla** al descargar el preview: el servidor salta a otra canción del mazo sin interrumpir la partida; si fallan 3 seguidas, avisa en pantalla y la demo pasa al plan B (video). *(Decisión de Claude.)*
 - El título, la portada y el enlace se envían por WebSocket solo al terminar la ronda.
-- **Interruptor:** variable `AUDIO_PROVIDER=apple|mock|off`. `mock` genera tonos sintéticos (para el harness y pruebas locales); `off` desactiva el audio de inmediato si Apple pide retirarlo.
+- **Sonido apagado por defecto:** la sala de espera explica de dónde viene el audio y cada jugador pulsa «Activar sonido»; antes de eso, su navegador no lo descarga. La atribución también se ve durante la ronda. Esto informa a los jugadores, pero no sustituye el permiso de Apple.
+- **Interruptor:** variable `AUDIO_PROVIDER=apple|mock|off`. `mock` genera tonos sintéticos (para el harness y pruebas locales); `off` desactiva el audio si Apple pide retirarlo. El valor por defecto es `mock`; `apple` se usa solo para la demo y sus ensayos.
 
 ## 10. Harness
 
@@ -136,7 +137,7 @@ Contenedor aparte (perfil de Compose) que:
 ## 11. Entregables del repo
 
 - `LICENSE` (MIT) y README con: cómo correrlo (`docker compose up`), arquitectura, y una sección "Música y derechos" que explique que la licencia cubre solo el código y que el audio son previews de Apple usados en streaming con atribución.
-- `BITACORA.md`: entradas fechadas sobre Audiomack (ya está), la elección de Apple y su zona gris, el despliegue en AWS y el mazo congelado.
+- `BITACORA.md`: entradas fechadas sobre Audiomack (ya está), la elección de Apple y los términos que no se cumplen, el despliegue en AWS y el mazo congelado.
 - El repo no lleva archivos de audio ni usa "Apple" o "iTunes" en su nombre.
 - **Plan B de la demo:** un video grabado de una partida completa.
 
@@ -162,3 +163,32 @@ Los lineamientos evalúan la evidencia de cada integrante, así que cada quien e
 - Fórmula exacta de puntos.
 - Diseño visual del frontend.
 - Si se filtran las canciones explícitas para la clase.
+
+## 15. Plan B para la fuente de música
+
+**Estado:** documentado, sin construir. El proyecto sigue con Apple, porque el pipeline, el mazo y el contrato de datos se hicieron alrededor de su API. El plan B se activa si el profesor no está de acuerdo con ese uso o si Apple pide retirar el contenido.
+
+**Alternativas revisadas el 13 de diciembre de 2026.** Ninguna API revisada con éxitos actuales permite claramente este juego:
+
+| Fuente | Qué dicen sus términos |
+|---|---|
+| [Spotify](https://developer.spotify.com/policy) | "Do not create a game, including trivia quizzes" |
+| [Deezer](https://developers.deezer.com/termsofuse) | Acceso solo con aprobación; audio solo mediante su widget |
+| [SoundCloud](https://developers.soundcloud.com/docs/api/terms-of-use) | Un juego requiere todas las licencias; recortar requiere permiso de quien subió el audio |
+| [YouTube](https://developers.google.com/youtube/terms/developer-policies) | No se puede separar el audio del video ni [tapar el reproductor](https://developers.google.com/youtube/terms/required-minimum-functionality), que mostraría la respuesta |
+| [Apple MusicKit](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/) | Solo para dar acceso a suscripciones de Apple Music; no se puede descargar ni modificar |
+| [Jamendo](https://devportal.jamendo.com/api_terms_of_use) | Gratis para uso no comercial, pero es música poco conocida |
+
+**Elección: música clásica muy conocida de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).** Conserva la idea de reconocer canciones famosas y tiene una API pública sin llave. Se buscaron 10 piezas, entre ellas *Für Elise*, la Quinta de Beethoven y *Las cuatro estaciones*, y las 10 tenían audio marcado como dominio público o Creative Commons. Falta revisar cada archivo a mano.
+
+**Qué se conserva:** salas, rondas, puntos, WebSockets, frontend, harness, base de datos y despliegue.
+
+**Qué habría que cambiar:**
+- El mazo: de 10 a 15 piezas con archivo, autor, licencia y segundo de inicio, porque la parte famosa no siempre está al principio.
+- El contrato `Song`: hoy `preview_url` solo acepta servidores de Apple. Habría que permitir el de Wikimedia sin abrir la puerta a cualquier otro, y agregar licencia, autor y segundo de inicio.
+- Un proveedor de audio nuevo en `audio/provider.py`, con su aviso y su atribución en la página.
+
+**Cuidados:**
+- Que la obra sea de dominio público no significa que la grabación lo sea; se revisa la licencia de cada grabación.
+- Se prefiere dominio público o CC0. CC BY y CC BY-SA exigen dar crédito, y BY-SA pide además compartir las adaptaciones con la misma licencia.
+- La API limita las consultas muy seguidas, así que el mazo se arma antes y no durante la partida.

@@ -165,6 +165,7 @@ async def test_off_raises() -> None:
 
 
 def test_factory() -> None:
+    assert [make_provider(name).source for name in ("apple", "mock", "off")] == ["apple", "mock", "off"]
     assert isinstance(make_provider("mock"), MockProvider)
     assert isinstance(make_provider("off"), OffProvider)
     assert isinstance(make_provider("apple"), AppleProvider)

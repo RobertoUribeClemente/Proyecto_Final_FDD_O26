@@ -15,7 +15,10 @@
 
   <main>
     <p id="notice" role="alert" hidden></p>
-    <button id="unmute" type="button" hidden>Activar sonido</button>
+    <aside id="sound" aria-label="Sonido" hidden>
+      <p id="sound-notice"></p>
+      <button id="unmute" type="button">Activar sonido</button>
+    </aside>
 
     <section id="home">
       <h1 class="billing" aria-label="¿Qué rola es?">
@@ -55,7 +58,10 @@
 
     <section id="round" hidden>
       <header>
-        <h2 id="round-title"></h2>
+        <div>
+          <h2 id="round-title"></h2>
+          <p class="legal credit"></p>
+        </div>
         <p id="seconds" class="burst" role="timer"></p>
       </header>
       <form id="guess-form" autocomplete="off">
@@ -82,11 +88,11 @@
         </div>
       </div>
       <div class="actions">
-        <a id="apple-link" class="button" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a>
+        <a id="apple-link" target="_blank" rel="noopener noreferrer"><img src="apple-music-badge.svg" alt="Escúchalo en Apple Music" width="182" height="52"></a>
         <button id="skip" type="button" class="quiet"></button>
       </div>
       <p id="skip-status" aria-live="polite"></p>
-      <p class="legal">Preview provided courtesy of iTunes. Apple Music e iTunes son marcas de Apple Inc.</p>
+      <p class="legal"><span class="credit"></span> Apple, Apple Music e iTunes son marcas de Apple Inc., registradas en EE. UU. y otros países.</p>
       <ul id="reveal-players" class="scores" aria-label="Marcador"></ul>
     </section>
 

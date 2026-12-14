@@ -34,6 +34,24 @@ def test_the_song_is_linked_with_apples_badge() -> None:
     assert link and 'src="apple-music-badge.svg"' in link[0]
 
 
+def test_apples_badge_and_marks_can_be_hidden_for_other_sources() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    marks = re.search(r'<span id="apple-marks">.*?</span>', html, flags=re.DOTALL)
+    assert marks and "marcas de Apple Inc." in marks[0]
+    for element in ("apple-link", "apple-marks", "recording"):
+        assert f'$("{element}").hidden = ' in script
+
+
+def test_every_audio_source_has_its_notice() -> None:
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    sources = re.search(r"const SOURCES = \{(.*?)\n\};", script, flags=re.DOTALL)
+    assert sources
+    assert re.findall(r"^  (\w+): \{", sources[1], flags=re.MULTILINE) == [
+        "apple", "wikimedia", "mock", "off"
+    ]
+
+
 def test_sound_is_off_until_the_player_turns_it_on() -> None:
     """Only the sound button may start the audio: no other button, no page load."""
     script = (STATIC / "app.js").read_text(encoding="utf-8")

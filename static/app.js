@@ -97,6 +97,11 @@ const SOURCES = {
     notice:
       "Este juego usa fragmentos de canciones, provided courtesy of iTunes. Es un proyecto escolar sin fines de lucro y sin afiliación con Apple. El audio no se guarda.",
   },
+  wikimedia: {
+    credit: "Grabación de Wikimedia Commons.",
+    notice:
+      "Este juego usa fragmentos de grabaciones de dominio público o CC0 de Wikimedia Commons. Es un proyecto escolar sin fines de lucro.",
+  },
   mock: {
     credit: "Audio de prueba.",
     notice: "Audio de prueba: en lugar de canciones suena un tono.",
@@ -106,6 +111,8 @@ const SOURCES = {
     notice: "El audio está retirado en este servidor, así que no se puede jugar.",
   },
 };
+
+const LICENSES = { "Public domain": "dominio público" };
 
 let soundOn = false; // off until the player asks for it; nothing is downloaded before
 let audioSource = "mock";
@@ -305,7 +312,14 @@ const handlers = {
     $("song-artist").textContent = message.artist;
     $("artwork").hidden = false;
     $("artwork").src = message.artwork_url;
-    $("apple-link").href = message.track_view_url;
+    // Only Wikimedia's songs have a license; they carry neither Apple's badge nor its marks.
+    const fromCommons = Boolean(message.license);
+    $("apple-link").hidden = fromCommons;
+    $("apple-marks").hidden = fromCommons;
+    $("recording").hidden = !fromCommons;
+    $(fromCommons ? "commons-link" : "apple-link").href = message.track_view_url;
+    $("performer").textContent = message.credit;
+    $("license").textContent = LICENSES[message.license] ?? message.license;
     $("my-gain").textContent = gains[me] ? `+${gains[me]}` : "";
     const now = performance.now();
     reveal = {

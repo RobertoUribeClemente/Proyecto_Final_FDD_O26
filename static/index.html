@@ -87,12 +87,16 @@
           <p id="song-artist"></p>
         </div>
       </div>
+      <p id="recording" class="legal" hidden>
+        Interpretación: <span id="performer"></span>. Licencia: <span id="license"></span>.
+        <a id="commons-link" target="_blank" rel="noopener noreferrer">Ver en Wikimedia Commons</a>
+      </p>
       <div class="actions">
         <a id="apple-link" target="_blank" rel="noopener noreferrer"><img src="apple-music-badge.svg" alt="Escúchalo en Apple Music" width="182" height="52"></a>
         <button id="skip" type="button" class="quiet"></button>
       </div>
       <p id="skip-status" aria-live="polite"></p>
-      <p class="legal"><span class="credit"></span> Apple, Apple Music e iTunes son marcas de Apple Inc., registradas en EE. UU. y otros países.</p>
+      <p class="legal"><span class="credit"></span> <span id="apple-marks">Apple, Apple Music e iTunes son marcas de Apple Inc., registradas en EE. UU. y otros países.</span></p>
       <ul id="reveal-players" class="scores" aria-label="Marcador"></ul>
     </section>
 

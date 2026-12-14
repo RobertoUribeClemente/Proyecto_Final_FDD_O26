@@ -13,6 +13,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 
 from heardle.apple.client import DEFAULT_CHART_LIMIT, DEFAULT_COUNTRY, AppleClient, AppleError
 from heardle.db import repo
+from heardle.db.seed import load_seed
 from heardle.models import Song
 from heardle.pipeline.build import build_deck, validate_curated_track_ids
 from heardle.pipeline.raw_store import RawStore, RawStoreError
@@ -48,6 +49,10 @@ def _parser() -> argparse.ArgumentParser:
     freeze = commands.add_parser("freeze", help="Freeze a deck's membership and order")
     export = commands.add_parser("export-seed", help="Export ordered song metadata as JSON")
     export.add_argument("--out", type=Path, required=True, help="Path to the output JSON file")
+    load = commands.add_parser("load-seed", help="Add an exported deck to the database and freeze it")
+    load.add_argument(
+        "--file", type=Path, required=True, help="Path to a JSON file written by export-seed"
+    )
     for command in (build, freeze, export):
         command.add_argument("--deck", required=True, help="Deck name")
     return parser
@@ -87,6 +92,9 @@ def _run(args: argparse.Namespace, dsn: str) -> str:
         if args.command == "freeze":
             repo.freeze_deck(conn, args.deck)
             return f"Froze deck {args.deck!r}."
+        if args.command == "load-seed":
+            name, count = load_seed(conn, args.file)
+            return f"Loaded and froze deck {name!r} with {count} song(s)."
         songs = repo.get_deck(conn, args.deck)
 
     if not songs:

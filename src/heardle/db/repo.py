@@ -71,6 +71,10 @@ class FrozenDeckError(RepoError, RuntimeError):
     """Raised when attempting to modify a frozen deck."""
 
 
+class FrozenSongError(RepoError, RuntimeError):
+    """Raised when a load would change songs that belong to a frozen deck."""
+
+
 class DeckNotFoundError(RepoError, LookupError):
     """Raised when an operation requires an existing deck that does not exist."""
 

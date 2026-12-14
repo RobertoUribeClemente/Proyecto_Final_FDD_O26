@@ -13,9 +13,10 @@ from pydantic import ValidationError
 
 from heardle import DEFAULT_DECK
 from heardle.db import repo
-from heardle.db.seed import load_seed_if_empty
+from heardle.db.seed import load_seed, load_seed_if_empty
 from heardle.game.answers import is_correct
 from heardle.models import Song
+from heardle.pipeline.__main__ import main
 from heardle.server import SEED_PATH
 from heardle.text import normalize
 from test_repo import _isolated_test_db, _make_song, clean_db
@@ -228,3 +229,135 @@ def test_load_actual_export_seed(
         assert load_seed_if_empty(conn, path) is True
         assert repo.get_deck(conn, DECK) == songs
         assert repo.is_frozen(conn, DECK)
+
+
+# --- load_seed: add a deck to a database that already has others --------------------
+
+
+def _add_deck(conn: psycopg.Connection, name: str, songs: list[Song], *, frozen: bool) -> None:
+    for song in songs:
+        repo.upsert_song(conn, song)
+    repo.create_or_replace_deck(conn, name, "test", [song.track_id for song in songs])
+    if frozen:
+        repo.freeze_deck(conn, name)
+
+
+def _snapshot(conn: psycopg.Connection) -> list[list[tuple]]:
+    return [
+        conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall()
+        for table in ("songs", "decks", "deck_songs", "games")
+    ]
+
+
+def test_load_seed_adds_frozen_deck_and_keeps_existing_data(
+    clean_db: str, seed_path: Path, songs: list[Song]
+) -> None:
+    existing = [_make_song(99)]
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, "existing", existing, frozen=True)
+        conn.execute("INSERT INTO games (room_code, started_at) VALUES ('ABCD', now())")
+
+        assert load_seed(conn, seed_path) == (DECK, len(songs))
+
+        assert repo.get_deck(conn, DECK) == songs
+        assert repo.is_frozen(conn, DECK)
+        assert repo.get_deck(conn, "existing") == existing
+        assert conn.execute("SELECT room_code FROM games").fetchall() == [("ABCD",)]
+
+
+def test_load_seed_rejects_frozen_deck_with_same_name(clean_db: str, seed_path: Path) -> None:
+    with psycopg.connect(clean_db) as conn:
+        # A shared song also differs: the repeated deck is the error to report.
+        _add_deck(conn, DECK, [_make_song(30, track_name="Other")], frozen=True)
+        before = _snapshot(conn)
+
+        with pytest.raises(repo.FrozenDeckError, match=DECK):
+            load_seed(conn, seed_path)
+
+        assert _snapshot(conn) == before
+
+
+def test_load_seed_replaces_unfrozen_deck_with_same_name(
+    clean_db: str, seed_path: Path, songs: list[Song]
+) -> None:
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, DECK, [_make_song(30, track_name="Draft"), _make_song(99)], frozen=False)
+
+        load_seed(conn, seed_path)
+
+        assert repo.get_deck(conn, DECK) == songs
+        assert repo.is_frozen(conn, DECK)
+
+
+def test_load_seed_shares_identical_song_without_rewriting_it(
+    clean_db: str, seed_path: Path, songs: list[Song]
+) -> None:
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, "existing", [songs[0]], frozen=True)
+        row = "SELECT * FROM songs WHERE track_id = 30"  # includes fetched_at
+        before = conn.execute(row).fetchone()
+
+        load_seed(conn, seed_path)
+
+        assert repo.get_deck(conn, DECK) == songs
+        assert conn.execute(row).fetchone() == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"aliases": ("otra respuesta",)}, {"preview_url": "https://audio.apple.com/other.m4a"}],
+)
+def test_load_seed_rejects_changes_to_songs_in_frozen_decks(
+    clean_db: str, seed_path: Path, songs: list[Song], change: dict[str, object]
+) -> None:
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, "existing", [songs[0].model_copy(update=change)], frozen=True)
+        before = _snapshot(conn)
+
+        with pytest.raises(repo.FrozenSongError, match=r"30 .*Canción de prueba.*'existing'"):
+            load_seed(conn, seed_path)
+
+        assert _snapshot(conn) == before
+
+
+def test_load_seed_rolls_back_everything_if_it_fails_midway(
+    clean_db: str, seed_path: Path
+) -> None:
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, "existing", [_make_song(99)], frozen=False)
+        conn.execute("ALTER TABLE decks ADD CONSTRAINT reject_freeze CHECK (NOT frozen)")
+        before = _snapshot(conn)
+
+        with pytest.raises(psycopg.errors.CheckViolation, match="reject_freeze"):
+            load_seed(conn, seed_path)
+
+        assert _snapshot(conn) == before
+        conn.rollback()
+
+
+def test_cli_loads_repo_seed_next_to_another_deck_only_once(
+    clean_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", clean_db)
+    with psycopg.connect(clean_db) as conn:
+        _add_deck(conn, "existing", [_make_song(99)], frozen=True)
+
+    assert main(["load-seed", "--file", str(SEED_PATH)]) == 0
+    assert "Loaded and froze deck 'international-hits' with 100 song(s)." in capsys.readouterr().out
+    with psycopg.connect(clean_db) as conn:
+        assert len(repo.get_deck(conn, DEFAULT_DECK)) == 100
+        before = _snapshot(conn)
+
+    assert main(["load-seed", "--file", str(SEED_PATH)]) == 1
+    assert "is frozen" in capsys.readouterr().err
+    with psycopg.connect(clean_db) as conn:
+        assert _snapshot(conn) == before
+
+
+def test_cli_reports_missing_seed_file(
+    clean_db: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", clean_db)
+    assert main(["load-seed", "--file", str(tmp_path / "missing.json")]) == 1
+    assert "Error (load-seed)" in capsys.readouterr().err

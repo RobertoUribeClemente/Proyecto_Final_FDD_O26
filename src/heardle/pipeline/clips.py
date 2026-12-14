@@ -104,8 +104,8 @@ def _free_file(client: WikimediaClient, store: RawStore, title: str) -> _File:
         info: dict[str, Any] = page["imageinfo"][0]
         file = _File(
             page_id=page["pageid"],
-            url=info["url"],
-            thumb_url=info.get("thumburl") or info["url"],
+            url=_without_tracking(info["url"]),
+            thumb_url=_without_tracking(info.get("thumburl") or info["url"]),
             page_url=info["descriptionurl"],
             license=info["extmetadata"].get("LicenseShortName", {}).get("value", "").strip(),
         )
@@ -116,6 +116,11 @@ def _free_file(client: WikimediaClient, store: RawStore, title: str) -> _File:
     if license_name is None:
         raise ClipError(f"{title} is {file.license or 'unlicensed'!r}, not public domain or CC0")
     return replace(file, license=license_name)
+
+
+def _without_tracking(url: str) -> str:
+    """Commons adds utm_* parameters to its links; the files do not need any."""
+    return url.partition("?")[0]
 
 
 def _song(piece: Piece, recording: _File, artwork: _File) -> Song:
@@ -142,11 +147,15 @@ def _song(piece: Piece, recording: _File, artwork: _File) -> Song:
 
 def _cut(piece: Piece, recording: bytes) -> bytes:
     """15 seconds at a similar loudness for every piece, with no title in the tags."""
+    # Cut before adjusting the volume, so that the rest of the recording does not affect it.
+    filters = (
+        f"atrim=start={piece.start}:duration={CLIP_SECONDS},asetpts=PTS-STARTPTS,"
+        "loudnorm=I=-16:TP=-1.5"
+    )
     try:
         clip = asyncio.run(
             _run_ffmpeg(
-                ["-i", "pipe:0", "-map", "0:a:0", "-ss", str(piece.start), "-t", str(CLIP_SECONDS),
-                 "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "44100", "-ac", "2",
+                ["-i", "pipe:0", "-map", "0:a:0", "-af", filters, "-ar", "44100", "-ac", "2",
                  "-b:a", str(BITRATE), "-map_metadata", "-1", "-map_metadata:s:a", "-1",
                  "-id3v2_version", "0", "-write_xing", "0", "-f", "mp3", "pipe:1"],
                 stdin=recording,

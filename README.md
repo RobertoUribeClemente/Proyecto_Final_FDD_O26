@@ -35,8 +35,8 @@ con la que abriste la página, así que con `localhost` no sirve para otro apara
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
 El sonido empieza apagado: cada jugador pulsa «Activar sonido» en la sala de espera.
 
-`AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales)
-u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
+`AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales),
+`wikimedia` (música clásica del [plan B](#plan-b-música-clásica-de-wikimedia)) u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
 `DECK_NAME` selecciona el mazo que usan el servidor y el harness. El valor predeterminado
 es `international-hits`. Para jugar, el mazo seleccionado necesita al menos 5 canciones.
 
@@ -63,11 +63,11 @@ Mensajes del servidor:
 
 | `type` | Campos |
 | --- | --- |
-| `lobby` | `players` (el primero puede iniciar), `titles`, `audio` (`apple`, `mock` u `off`) |
+| `lobby` | `players` (el primero puede iniciar), `titles`, `audio` (`apple`, `wikimedia`, `mock` u `off`) |
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
 | `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
-| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
+| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
 | `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
 | `game_end` | `scores` |
 | `error` | `message` |
@@ -287,12 +287,56 @@ de `Song` y puede validarse con `Song.model_validate()`.
 | `aliases` | Lista de textos |
 | `release_date` | Fecha ISO `YYYY-MM-DD` como texto |
 | `explicit` | Booleano |
+| `credit`, `license` | Texto; vacío en las canciones de Apple |
 
 El archivo contiene solo metadatos. `export-seed` crea los directorios necesarios
 y reemplaza el archivo de destino si la exportación se completa.
 
 El seed incluye las 100 pistas de `international-hits` y sus URLs de catálogo.
 Usa `AUDIO_PROVIDER=mock` para ejecutar partidas con audio simulado.
+
+## Plan B: música clásica de Wikimedia
+
+Si no se pueden usar los previews de Apple, el juego tiene un segundo mazo, `clasica-wikimedia`, con 30 piezas:
+grabaciones de dominio público o CC0 de [Wikimedia Commons](https://commons.wikimedia.org).
+Los fragmentos de 15 segundos están en `data/clips/`, así que la partida no depende de Wikimedia.
+
+### Cambiar de fuente
+
+Carga el mazo una sola vez. Si la base se creó con una versión anterior del proyecto, aplica
+antes el esquema: agrega las columnas nuevas y no borra nada.
+
+```bash
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/heardle/db/schema.sql
+docker compose up -d --build game-server
+docker compose --profile pipeline run --rm --build pipeline load-seed --file data/seed/clasica-wikimedia.json
+```
+
+Después, para pasar de una fuente a otra, cambia estas dos líneas de `.env` y corre
+`docker compose up -d game-server`, que corta las partidas en curso:
+
+| Fuente | `AUDIO_PROVIDER` | `DECK_NAME` |
+| --- | --- | --- |
+| Apple | `apple` | `international-hits` |
+| Wikimedia | `wikimedia` | `clasica-wikimedia` |
+
+Si no corresponden, el servidor no crea salas (503) y explica la causa en
+`docker compose logs game-server`.
+
+### Cambiar las piezas
+
+[`data/wikimedia/pieces.json`](data/wikimedia/pieces.json) es la lista elegida a mano. Cada pieza
+lleva `file` y `artwork` (archivos de Commons), `title`, `aliases`, `composer`, `performer`,
+`year` (de la obra) y `start` (segundo donde empieza el fragmento). Después de editarla:
+
+```bash
+uv run python -m heardle.pipeline build-clips
+```
+
+El comando consulta la licencia de cada archivo, rechaza las que no sean dominio público o CC0,
+descarga las grabaciones a memoria, recorta los fragmentos y reescribe `data/clips/` y
+`data/seed/clasica-wikimedia.json`. Si una pieza falla, no cambia nada. Wikimedia limita las
+descargas seguidas, así que puede tardar varios minutos. No necesita `DATABASE_URL`.
 
 ## Música y derechos
 
@@ -325,12 +369,18 @@ Para limitar ese uso:
 - `AUDIO_PROVIDER` es `mock` por defecto. `apple` se usa solo para la demo y sus ensayos, y
   `off` retira el audio si Apple lo pide.
 
-El plan B, si no se pueden usar los previews, es música clásica con licencia abierta. Está en la
-[sección 15 del diseño](2026-12-08-heardle-apple-aws-design.md#15-plan-b-para-la-fuente-de-música).
+### Grabaciones de Wikimedia
+
+En el [plan B](#plan-b-música-clásica-de-wikimedia), tanto la obra como la grabación están marcadas
+en Commons como dominio público o CC0. Esas marcas las pone quien sube el archivo; revisamos la
+página de cada uno, pero no es asesoría legal. El mazo guarda el intérprete, la licencia y el enlace
+a la página de cada grabación, y la revelación los muestra. La licencia MIT no cubre los fragmentos
+de `data/clips/`.
 
 ## Documentación del proyecto
 
 - Diseño: [2026-12-08-heardle-apple-aws-design.md](2026-12-08-heardle-apple-aws-design.md)
+- Diseño del plan B: [2026-12-14-plan-b-wikimedia.md](2026-12-14-plan-b-wikimedia.md)
 - Plan de implementación: [2026-12-09-heardle-implementacion.md](2026-12-09-heardle-implementacion.md)
 - Despliegue en AWS (propuesta y costos): [2026-12-13-despliegue-aws.md](2026-12-13-despliegue-aws.md)
 - Contrato de datos (pipeline ↔ juego): `src/heardle/models.py` (`Song`, `ChartItem`), `src/heardle/text.py` (`normalize`) y `src/heardle/db/schema.sql`

@@ -1,6 +1,6 @@
 # Plan B con Wikimedia: diseño
 
-**Estado:** propuesta del 14 de diciembre de 2026. Falta la aprobación de Natalia, porque cambia el contrato `Song` y la regla de no guardar audio.
+**Estado:** diseño del 14 de diciembre de 2026, aprobado en el PR #28. El README explica cómo usarlo.
 **Amplía:** la [sección 15 del diseño](2026-12-08-heardle-apple-aws-design.md#15-plan-b-para-la-fuente-de-música).
 
 ## Para qué
@@ -26,7 +26,7 @@ El 14 de diciembre se consultó la API de Wikimedia Commons:
 
 | Opción | A favor | En contra |
 |---|---|---|
-| **A. Guardar los fragmentos en el repo** | La demo no depende de Wikimedia; unos 3 MB en total | Cambia la regla de no guardar audio |
+| **A. Guardar los fragmentos en el repo** | La demo no depende de Wikimedia; unos 7 MB en total | Cambia la regla de no guardar audio |
 | B. Descargarlos a memoria al arrancar | Respeta la regla | Cada reinicio tarda minutos y puede fallar |
 | C. Descargar en cada ronda, como con Apple | Casi no cambia el código | Los `429` pueden detener la partida |
 
@@ -51,7 +51,7 @@ data/wikimedia/pieces.json ──> build-clips ──> data/clips/<id>.mp3
 ```
 
 ### 1. Lista de piezas
-`data/wikimedia/pieces.json` tiene 12 piezas. Cada una lleva el archivo de Commons, el título en español, el compositor, otros nombres aceptados, el intérprete, el año de la obra y el segundo donde empieza la parte famosa.
+`data/wikimedia/pieces.json` tiene 30 piezas. Se pensaron 12, pero con 30 hay 6 partidas sin repetir. Cada una lleva el archivo de Commons, el título en español, el compositor, otros nombres aceptados, el intérprete, el año de la obra y el segundo donde empieza la parte famosa.
 
 ### 2. Preparación de fragmentos
 `python -m heardle.pipeline build-clips` se corre una vez, en una computadora del equipo:
@@ -61,7 +61,7 @@ data/wikimedia/pieces.json ──> build-clips ──> data/clips/<id>.mp3
 4. Recorta 15 segundos, quita las etiquetas y guarda el MP3.
 5. Exporta el mazo en el mismo formato que `export-seed`.
 
-Si una pieza falla, el comando lo dice y no deja un mazo incompleto. Se identifica ante Wikimedia con un nombre genérico y el enlace público del repositorio, sin datos personales.
+Si una pieza falla, el comando lo dice y no deja un mazo incompleto. Se identifica ante Wikimedia con un nombre genérico, sin datos personales.
 
 ### 3. Contrato `Song`
 - Dos campos de texto nuevos, vacíos por omisión: `credit` (intérprete o fuente de la grabación) y `license`. Los mazos de Apple no cambian.
@@ -107,7 +107,7 @@ Luego, `docker compose up -d game-server`. El cambio corta las partidas en curso
 - **Pruebas automáticas, sin red:** licencias rechazadas, espera ante un `429`, servidores no permitidos, carga de un segundo mazo, mazo y proveedor que no corresponden, y créditos ausentes antes de la revelación.
 - **Archivos del repo:** una prueba exige que cada pieza tenga su MP3, que dure unos 15 segundos, que no tenga etiquetas y que no sobren archivos.
 - **En el navegador:** una partida de 5 rondas en Chromium y Firefox.
-- **A mano:** Roberto y Natalia escuchan los 12 fragmentos, y se revisa la página de licencia de cada uno.
+- **A mano:** Roberto y Natalia escuchan los 30 fragmentos, y se revisa la página de licencia de cada uno.
 - **En el servidor:** pasar de una fuente a otra y regresar.
 
 ## Riesgos

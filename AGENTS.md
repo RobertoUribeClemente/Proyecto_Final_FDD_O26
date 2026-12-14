@@ -12,6 +12,7 @@ La estructura prevista separa estas piezas:
 - `frontend`: archivos estáticos servidos por el game server.
 - `harness`: bots y pruebas de integración con audio simulado.
 - `data/seed`: mazo congelado para iniciar el sistema sin ejecutar el pipeline.
+- `data/wikimedia` y `data/clips`: lista de piezas y fragmentos del plan B ([diseño](2026-12-14-plan-b-wikimedia.md)).
 
 Responsabilidades principales:
 
@@ -32,6 +33,7 @@ Comandos disponibles:
 - `docker compose --profile cloud up -d --build` para levantar también Caddy con HTTPS (ver README).
 - `docker compose --profile harness run --rm --build harness` para jugar partidas con bots contra el servidor levantado (requiere `AUDIO_PROVIDER=mock`; ver README).
 - `uv run python -m heardle.pipeline --help` o `docker compose --profile pipeline run pipeline --help` para consultar los comandos del pipeline.
+- `uv run python -m heardle.pipeline build-clips` para volver a preparar los fragmentos y el mazo de Wikimedia (usa la red; ver README).
 
 Los siguientes comandos son objetivos de la implementación, pero **aún no están disponibles** porque sus archivos o herramientas no existen en el repositorio:
 
@@ -48,7 +50,8 @@ No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, 
 - Usar commits convencionales e informativos, por ejemplo `feat: agregar validación del seed` o `fix: expirar token de ronda`.
 - Mantener los límites de módulos anteriores: las interfaces compartidas, especialmente `songs`, se acuerdan antes de conectar pipeline y juego.
 - El contrato de datos es `Song` y `ChartItem` en `src/heardle/models.py`, junto con `normalize()` en `src/heardle/text.py` y `src/heardle/db/schema.sql`. Cambiarlo requiere avisar en el PR y la revisión de la otra persona. `Song` valida:
-  - `preview_url`: URL `https` absoluta cuyo host es `apple.com` o un subdominio; sin usuario, contraseña ni puerto distinto de 443. El servidor la descarga, así que no se relaja esta regla.
+  - `preview_url`: URL `https` absoluta cuyo host es `apple.com`, un subdominio o exactamente `upload.wikimedia.org`; sin usuario, contraseña ni puerto distinto de 443. El servidor la descarga, así que no se relaja esta regla.
+  - `credit` y `license`: vacíos en las canciones de Apple, obligatorios en las de Wikimedia.
   - `artwork_url` y `track_view_url`: solo `https`.
   - Textos obligatorios sin vacíos; `answer_title` y cada alias deben seguir teniendo texto después de `normalize()`.
   - `explicit`: `trackExplicitness` debe ser `explicit`, `cleaned` o `notExplicit` (o un bool si viene de Postgres).
@@ -58,11 +61,12 @@ No documentar ni usar sustitutos inventados: cuando se agregue una herramienta, 
 ## Seguridad, datos y contenido de Apple
 
 - Nunca versionar `.env`, credenciales de AWS ni otros secretos.
-- No persistir audio en disco, Redis, Postgres ni S3. El audio solo puede manejarse en memoria durante la ronda y debe responderse sin caché.
+- El audio de Apple nunca se guarda en disco, Redis, Postgres ni S3. La única excepción para guardar audio son los fragmentos de `data/clips/`: grabaciones de dominio público o CC0, con su fuente y licencia registradas en el mazo.
+- Durante la ronda, el audio se maneja en memoria y se responde sin caché.
 - Los JSON crudos de Apple se guardan únicamente en S3 o, sin credenciales de AWS, en el volumen local de desarrollo. No contienen audio.
 - El seed congelado en `data/seed` contiene solo metadatos; nunca audio.
-- El navegador no debe recibir título, `trackId` ni `previewUrl` antes de que termine una ronda. Usar tokens de ronda opacos para el endpoint de audio.
-- Respetar `AUDIO_PROVIDER=apple|mock|off`; `mock` es para pruebas y `off` debe retirar el audio de inmediato.
+- El navegador no debe recibir título, `trackId`, `previewUrl`, `credit` ni `license` antes de que termine una ronda. Usar tokens de ronda opacos para el endpoint de audio.
+- Respetar `AUDIO_PROVIDER=apple|wikimedia|mock|off`; `apple` y `wikimedia` solo aceptan mazos de su fuente, `mock` es para pruebas y `off` debe retirar el audio de inmediato.
 
 ## Documentación y evidencia
 

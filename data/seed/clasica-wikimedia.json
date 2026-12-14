@@ -1,0 +1,606 @@
+{
+  "deck": "clasica-wikimedia",
+  "songs": [
+    {
+      "track_id": -2993942,
+      "track_name": "Quinta sinfonía",
+      "artist_name": "Ludwig van Beethoven",
+      "answer_title": "Quinta sinfonía",
+      "aliases": [
+        "quinta sinfonia",
+        "la quinta de beethoven",
+        "sinfonia del destino",
+        "fifth symphony"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Beethoven.jpg/960px-Beethoven.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor,_op._67_-_i._allegro_con_brio.ogg",
+      "genre": "Clásica",
+      "release_date": "1808-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor%2C_op._67_-_i._allegro_con_brio.ogg",
+      "credit": "Orquesta de Skidmore College",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -961275,
+      "track_name": "Para Elisa",
+      "artist_name": "Ludwig van Beethoven",
+      "answer_title": "Para Elisa",
+      "aliases": [
+        "para elisa",
+        "fur elise"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Beethoven.jpg/960px-Beethoven.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
+      "genre": "Clásica",
+      "release_date": "1810-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/FurElise.ogg",
+      "credit": "Gaodifan",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -3434027,
+      "track_name": "Claro de luna",
+      "artist_name": "Ludwig van Beethoven",
+      "answer_title": "Claro de luna",
+      "aliases": [
+        "claro de luna",
+        "sonata claro de luna",
+        "moonlight sonata",
+        "moonlight",
+        "sonata n o 14"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Beethoven.jpg/960px-Beethoven.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27,_op._27_no._2_-_i._adagio_sostenuto.ogg",
+      "genre": "Clásica",
+      "release_date": "1801-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg",
+      "credit": "Paul Pitman",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -146516096,
+      "track_name": "Pequeña serenata nocturna",
+      "artist_name": "Wolfgang Amadeus Mozart",
+      "answer_title": "Pequeña serenata nocturna",
+      "aliases": [
+        "pequena serenata nocturna",
+        "serenata nocturna",
+        "eine kleine nachtmusik",
+        "a little night music"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/960px-Wolfgang-amadeus-mozart_1.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg",
+      "genre": "Clásica",
+      "release_date": "1787-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg",
+      "credit": "Intérprete sin identificar (European Archive, vía Musopen)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -22278729,
+      "track_name": "Las bodas de Fígaro",
+      "artist_name": "Wolfgang Amadeus Mozart",
+      "answer_title": "Las bodas de Fígaro",
+      "aliases": [
+        "las bodas de figaro",
+        "obertura de las bodas de figaro",
+        "the marriage of figaro",
+        "le nozze di figaro",
+        "figaro"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/960px-Wolfgang-amadeus-mozart_1.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Mozart,_The_Marriage_of_Figaro_(overture).ogg",
+      "genre": "Clásica",
+      "release_date": "1786-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Mozart%2C_The_Marriage_of_Figaro_%28overture%29.ogg",
+      "credit": "Intérprete sin identificar (Musopen)",
+      "license": "CC0"
+    },
+    {
+      "track_id": -127048111,
+      "track_name": "La primavera",
+      "artist_name": "Antonio Vivaldi",
+      "answer_title": "La primavera",
+      "aliases": [
+        "la primavera",
+        "primavera",
+        "primavera de vivaldi",
+        "spring"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Onbekend_-_Antonio_Vivaldi_-_Bologna_Museo_Internationale_e_biblioteca_della_musica_di_bologna_28-04-2012_9-21-050.jpg/960px-Onbekend_-_Antonio_Vivaldi_-_Bologna_Museo_Internationale_e_biblioteca_della_musica_di_bologna_28-04-2012_9-21-050.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Spring,_RV_269_-_I._Allegro.ogg",
+      "genre": "Clásica",
+      "release_date": "1725-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Spring%2C_RV_269_-_I._Allegro.ogg",
+      "credit": "The Modena Chamber Orchestra",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -156993910,
+      "track_name": "Suite para violonchelo n.º 1",
+      "artist_name": "Johann Sebastian Bach",
+      "answer_title": "Suite para violonchelo n.º 1",
+      "aliases": [
+        "suite para violonchelo n o 1",
+        "suite para chelo n o 1",
+        "suite para cello",
+        "preludio de la suite para violonchelo",
+        "cello suite no 1"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/960px-Johann_Sebastian_Bach.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_(BWV_1007)_Played_by_Chris.ogg",
+      "genre": "Clásica",
+      "release_date": "1720-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bach_Cello_Suite_1_Prelude_%28BWV_1007%29_Played_by_Chris.ogg",
+      "credit": "Fopseh",
+      "license": "CC0"
+    },
+    {
+      "track_id": -22270102,
+      "track_name": "El Danubio azul",
+      "artist_name": "Johann Strauss II",
+      "answer_title": "El Danubio azul",
+      "aliases": [
+        "el danubio azul",
+        "danubio azul",
+        "en el bello danubio azul",
+        "the blue danube",
+        "an der schonen blauen donau"
+      ],
+      "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Johann_Strauss_II_%283%29.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Strauss,_An_der_sch%C3%B6nen_blauen_Donau.ogg",
+      "genre": "Clásica",
+      "release_date": "1866-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Strauss%2C_An_der_sch%C3%B6nen_blauen_Donau.ogg",
+      "credit": "Intérprete sin identificar (European Archive, vía Musopen)",
+      "license": "CC0"
+    },
+    {
+      "track_id": -28237416,
+      "track_name": "Carmen",
+      "artist_name": "Georges Bizet",
+      "answer_title": "Carmen",
+      "aliases": [
+        "carmen",
+        "preludio de carmen",
+        "obertura de carmen",
+        "carmen prelude",
+        "carmen overture",
+        "toreador"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Georges_bizet.jpg/960px-Georges_bizet.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Carmen_-_Prelude_to_Act_1.ogg",
+      "genre": "Clásica",
+      "release_date": "1875-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Carmen_-_Prelude_to_Act_1.ogg",
+      "credit": "Intérprete sin identificar (Musopen)",
+      "license": "CC0"
+    },
+    {
+      "track_id": -28238453,
+      "track_name": "Can-can",
+      "artist_name": "Jacques Offenbach",
+      "answer_title": "Can-can",
+      "aliases": [
+        "can can",
+        "cancan",
+        "galop infernal",
+        "orfeo en los infiernos",
+        "orpheus in the underworld"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Jacques_Offenbach_by_F%C3%A9lix_Nadar_%28restored%29.jpg/960px-Jacques_Offenbach_by_F%C3%A9lix_Nadar_%28restored%29.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg",
+      "genre": "Clásica",
+      "release_date": "1858-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Offenbach_-_Orpheus_in_the_Underworld_-_Overture%2C_Can_Can_section.ogg",
+      "credit": "Intérprete sin identificar (Musopen)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -22076988,
+      "track_name": "En la gruta del rey de la montaña",
+      "artist_name": "Edvard Grieg",
+      "answer_title": "En la gruta del rey de la montaña",
+      "aliases": [
+        "en la gruta del rey de la montana",
+        "la gruta del rey de la montana",
+        "el rey de la montana",
+        "in the hall of the mountain king"
+      ],
+      "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Edvard_Grieg_%281888%29_by_Elliot_and_Fry_-_02.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg",
+      "genre": "Clásica",
+      "release_date": "1875-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg",
+      "credit": "Orquesta Sinfónica Nacional Checa (Musopen)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -22076989,
+      "track_name": "La mañana",
+      "artist_name": "Edvard Grieg",
+      "answer_title": "La mañana",
+      "aliases": [
+        "la manana",
+        "amanecer",
+        "morning mood",
+        "morning"
+      ],
+      "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Edvard_Grieg_%281888%29_by_Elliot_and_Fry_-_02.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg",
+      "genre": "Clásica",
+      "release_date": "1875-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Musopen_-_Morning.ogg",
+      "credit": "Orquesta Sinfónica Nacional Checa (Musopen)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -155173375,
+      "track_name": "Nocturno op. 9 n.º 2",
+      "artist_name": "Frédéric Chopin",
+      "answer_title": "Nocturno op. 9 n.º 2",
+      "aliases": [
+        "nocturno op 9 n o 2",
+        "nocturno",
+        "nocturno n o 2",
+        "nocturne",
+        "nocturne op 9 no 2"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chopin%2C_by_Wodzinska.JPG/960px-Chopin%2C_by_Wodzinska.JPG",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._2_in_E-flat_major,_Op._9_No._2_(Frank_Levy).flac",
+      "genre": "Clásica",
+      "release_date": "1832-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Chopin_-_Nocturne_No._2_in_E-flat_major%2C_Op._9_No._2_%28Frank_Levy%29.flac",
+      "credit": "Frank Lévy",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -155111447,
+      "track_name": "Sinfonía n.º 40",
+      "artist_name": "Wolfgang Amadeus Mozart",
+      "answer_title": "Sinfonía n.º 40",
+      "aliases": [
+        "sinfonia n o 40",
+        "sinfonia 40 de mozart",
+        "symphony no 40"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Wolfgang-amadeus-mozart_1.jpg/960px-Wolfgang-amadeus-mozart_1.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Mozart_-_Symphony_No._40_in_G_minor,_K550_-_I._Molto_allegro_(Musopen_Symphony).flac",
+      "genre": "Clásica",
+      "release_date": "1788-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Mozart_-_Symphony_No._40_in_G_minor%2C_K550_-_I._Molto_allegro_%28Musopen_Symphony%29.flac",
+      "credit": "Musopen Symphony Orchestra",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -22303637,
+      "track_name": "Sonata Patética",
+      "artist_name": "Ludwig van Beethoven",
+      "answer_title": "Sonata Patética",
+      "aliases": [
+        "sonata patetica",
+        "patetica",
+        "pathetique",
+        "adagio cantabile"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Beethoven.jpg/960px-Beethoven.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Beethoven,_Sonata_No._8_in_C_Minor_Pathetique,_Op._13_-_II._Adagio_cantabile.ogg",
+      "genre": "Clásica",
+      "release_date": "1798-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Beethoven%2C_Sonata_No._8_in_C_Minor_Pathetique%2C_Op._13_-_II._Adagio_cantabile.ogg",
+      "credit": "Paul Pitman",
+      "license": "CC0"
+    },
+    {
+      "track_id": -127049301,
+      "track_name": "El invierno",
+      "artist_name": "Antonio Vivaldi",
+      "answer_title": "El invierno",
+      "aliases": [
+        "el invierno",
+        "invierno de vivaldi",
+        "winter"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Onbekend_-_Antonio_Vivaldi_-_Bologna_Museo_Internationale_e_biblioteca_della_musica_di_bologna_28-04-2012_9-21-050.jpg/960px-Onbekend_-_Antonio_Vivaldi_-_Bologna_Museo_Internationale_e_biblioteca_della_musica_di_bologna_28-04-2012_9-21-050.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Winter,_RV_297_-_I._Allegro_non_molto.ogg",
+      "genre": "Clásica",
+      "release_date": "1725-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Winter%2C_RV_297_-_I._Allegro_non_molto.ogg",
+      "credit": "The Modena Chamber Orchestra",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -119868355,
+      "track_name": "Tocata y fuga en re menor",
+      "artist_name": "Johann Sebastian Bach",
+      "answer_title": "Tocata y fuga en re menor",
+      "aliases": [
+        "tocata y fuga en re menor",
+        "tocata y fuga",
+        "toccata and fugue",
+        "toccata and fugue in d minor"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/960px-Johann_Sebastian_Bach.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Saint-Antoine-l%27Abbaye_-_Abbatiale_Saint-Antoine_-_Orgue_-_Extrait_de_la_Toccata_et_fugue_en_r%C3%A9_mineur_BWV_565_de_Jean-S%C3%A9bastien_Bach.ogg",
+      "genre": "Clásica",
+      "release_date": "1707-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Saint-Antoine-l%27Abbaye_-_Abbatiale_Saint-Antoine_-_Orgue_-_Extrait_de_la_Toccata_et_fugue_en_r%C3%A9_mineur_BWV_565_de_Jean-S%C3%A9bastien_Bach.ogg",
+      "credit": "Organista anónimo (grabación de Romainbehar)",
+      "license": "CC0"
+    },
+    {
+      "track_id": -39449821,
+      "track_name": "Preludio en do mayor",
+      "artist_name": "Johann Sebastian Bach",
+      "answer_title": "Preludio en do mayor",
+      "aliases": [
+        "preludio en do mayor",
+        "el clave bien temperado",
+        "prelude in c major",
+        "the well tempered clavier"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/960px-Johann_Sebastian_Bach.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg",
+      "genre": "Clásica",
+      "release_date": "1722-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg",
+      "credit": "Kimiko Ishizaka",
+      "license": "CC0"
+    },
+    {
+      "track_id": -89062128,
+      "track_name": "Minueto en sol mayor",
+      "artist_name": "Christian Petzold (antes atribuido a Bach)",
+      "answer_title": "Minueto en sol mayor",
+      "aliases": [
+        "minueto en sol mayor",
+        "minueto en sol",
+        "minueto de bach",
+        "minuet in g major"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/960px-Johann_Sebastian_Bach.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Aaron_Dunn_-_Minuet_-_Notebook_for_Anna_Magdalena.ogg",
+      "genre": "Clásica",
+      "release_date": "1725-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Aaron_Dunn_-_Minuet_-_Notebook_for_Anna_Magdalena.ogg",
+      "credit": "Aaron Dunn",
+      "license": "CC0"
+    },
+    {
+      "track_id": -5772049,
+      "track_name": "Aleluya",
+      "artist_name": "Georg Friedrich Händel",
+      "answer_title": "Aleluya",
+      "aliases": [
+        "aleluya",
+        "el mesias",
+        "hallelujah",
+        "aleluya de el mesias"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/George_Frideric_Handel_by_Balthasar_Denner.jpg/960px-George_Frideric_Handel_by_Balthasar_Denner.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Handel_Messiah_Hallelujah_by_Oratorio_Chorus.ogg",
+      "genre": "Clásica",
+      "release_date": "1741-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Handel_Messiah_Hallelujah_by_Oratorio_Chorus.ogg",
+      "credit": "Oratorio Chorus (Edison, 1916)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -155174180,
+      "track_name": "Vals del minuto",
+      "artist_name": "Frédéric Chopin",
+      "answer_title": "Vals del minuto",
+      "aliases": [
+        "vals del minuto",
+        "vals del perrito",
+        "vals op 64 n o 1",
+        "minute waltz"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chopin%2C_by_Wodzinska.JPG/960px-Chopin%2C_by_Wodzinska.JPG",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Chopin_-_Waltz_No._6_in_D-flat_major,_Op._64,_No._1_%27Minute%27_(Olga_Gurevich).flac",
+      "genre": "Clásica",
+      "release_date": "1847-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Chopin_-_Waltz_No._6_in_D-flat_major%2C_Op._64%2C_No._1_%27Minute%27_%28Olga_Gurevich%29.flac",
+      "credit": "Olga Gurevich",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -67535646,
+      "track_name": "Fantasía-impromptu",
+      "artist_name": "Frédéric Chopin",
+      "answer_title": "Fantasía-impromptu",
+      "aliases": [
+        "fantasia impromptu",
+        "fantaisie impromptu"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chopin%2C_by_Wodzinska.JPG/960px-Chopin%2C_by_Wodzinska.JPG",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Fantaisie_Impromptu_Op._66.mp3",
+      "genre": "Clásica",
+      "release_date": "1834-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Fantaisie_Impromptu_Op._66.mp3",
+      "credit": "Intérprete sin identificar (Musopen)",
+      "license": "CC0"
+    },
+    {
+      "track_id": -155171971,
+      "track_name": "Estudio revolucionario",
+      "artist_name": "Frédéric Chopin",
+      "answer_title": "Estudio revolucionario",
+      "aliases": [
+        "estudio revolucionario",
+        "revolucionario",
+        "revolutionary etude"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chopin%2C_by_Wodzinska.JPG/960px-Chopin%2C_by_Wodzinska.JPG",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Chopin_-_12_%C3%89tudes,_Op._10_-_No._12_in_C_minor_%27Revolutionary%27_(Edward_Neeman).flac",
+      "genre": "Clásica",
+      "release_date": "1831-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Chopin_-_12_%C3%89tudes%2C_Op._10_-_No._12_in_C_minor_%27Revolutionary%27_%28Edward_Neeman%29.flac",
+      "credit": "Edward Neeman",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -17746588,
+      "track_name": "Guillermo Tell",
+      "artist_name": "Gioachino Rossini",
+      "answer_title": "Guillermo Tell",
+      "aliases": [
+        "guillermo tell",
+        "obertura de guillermo tell",
+        "william tell",
+        "william tell overture",
+        "el llanero solitario"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Composer_Rossini_G_1865_by_Carjat.jpg/960px-Composer_Rossini_G_1865_by_Carjat.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:William_Tell_Overture_-_Edison.ogg",
+      "genre": "Clásica",
+      "release_date": "1829-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/William_Tell_Overture_-_Edison.ogg",
+      "credit": "Orquesta sin identificar (Edison Records)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -8024055,
+      "track_name": "La cabalgata de las valquirias",
+      "artist_name": "Richard Wagner",
+      "answer_title": "La cabalgata de las valquirias",
+      "aliases": [
+        "la cabalgata de las valquirias",
+        "cabalgata de las valquirias",
+        "las valquirias",
+        "la valquiria",
+        "ride of the valkyries"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/RichardWagner.jpg/960px-RichardWagner.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Richard_Wagner_-_Ride_of_the_Valkyries.ogg",
+      "genre": "Clásica",
+      "release_date": "1856-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Richard_Wagner_-_Ride_of_the_Valkyries.ogg",
+      "credit": "American Symphony Orchestra (Edison, 1921)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -3432822,
+      "track_name": "Sinfonía del Nuevo Mundo",
+      "artist_name": "Antonín Dvořák",
+      "answer_title": "Sinfonía del Nuevo Mundo",
+      "aliases": [
+        "sinfonia del nuevo mundo",
+        "nuevo mundo",
+        "new world symphony",
+        "from the new world"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Dvorak.jpg/960px-Dvorak.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_iv._allegro_con_fuoco.ogg",
+      "genre": "Clásica",
+      "release_date": "1893-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27%2C_op._95_-_iv._allegro_con_fuoco.ogg",
+      "credit": "Orquesta sin identificar (Musopen)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -15933820,
+      "track_name": "Canción de cuna",
+      "artist_name": "Johannes Brahms",
+      "answer_title": "Canción de cuna",
+      "aliases": [
+        "cancion de cuna",
+        "cancion de cuna de brahms",
+        "nana de brahms",
+        "wiegenlied",
+        "brahms lullaby"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/JohannesBrahms.jpg/960px-JohannesBrahms.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Brahms_-_Schumann-Heink_-_Wiegenlied_(Berceuse)_(1915).ogg",
+      "genre": "Clásica",
+      "release_date": "1868-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Brahms_-_Schumann-Heink_-_Wiegenlied_%28Berceuse%29_%281915%29.ogg",
+      "credit": "Ernestine Schumann-Heink (1915)",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -90260599,
+      "track_name": "El vuelo del moscardón",
+      "artist_name": "Nikolái Rimski-Kórsakov",
+      "answer_title": "El vuelo del moscardón",
+      "aliases": [
+        "el vuelo del moscardon",
+        "el vuelo del abejorro",
+        "flight of the bumblebee"
+      ],
+      "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nikolai_A._Rimsky-Korsakov.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Jaan_Patterson_-_02_-_The_Flight_of_the_Bumblebee_Nikolai_Andrejewitsch_Rimski-Korsakow.ogg",
+      "genre": "Clásica",
+      "release_date": "1900-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Jaan_Patterson_-_02_-_The_Flight_of_the_Bumblebee_Nikolai_Andrejewitsch_Rimski-Korsakow.ogg",
+      "credit": "Jaan Patterson",
+      "license": "CC0"
+    },
+    {
+      "track_id": -3432550,
+      "track_name": "Gymnopédie n.º 1",
+      "artist_name": "Erik Satie",
+      "answer_title": "Gymnopédie n.º 1",
+      "aliases": [
+        "gymnopedie n o 1",
+        "gymnopedie",
+        "gimnopedia"
+      ],
+      "artwork_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Ericsatie.jpg/960px-Ericsatie.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg",
+      "genre": "Clásica",
+      "release_date": "1888-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg",
+      "credit": "Robin Alciatore",
+      "license": "Public domain"
+    },
+    {
+      "track_id": -72900176,
+      "track_name": "The Entertainer",
+      "artist_name": "Scott Joplin",
+      "answer_title": "The Entertainer",
+      "aliases": [
+        "the entertainer",
+        "el animador",
+        "el golpe"
+      ],
+      "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Scott_Joplin.jpg",
+      "track_view_url": "https://commons.wikimedia.org/wiki/File:Scott_Joplin_-_04_-_The_Entertainer_1902_piano_roll.mp3",
+      "genre": "Clásica",
+      "release_date": "1902-01-01",
+      "explicit": false,
+      "preview_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Scott_Joplin_-_04_-_The_Entertainer_1902_piano_roll.mp3",
+      "credit": "Rollo de pianola, 1902",
+      "license": "Public domain"
+    }
+  ]
+}

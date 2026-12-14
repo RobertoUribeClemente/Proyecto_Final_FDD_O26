@@ -17,6 +17,10 @@ harness/out/
 *.m4a
 *.aac
 *.wav
+*.ogg
+*.flac
+# ...except the public-domain clips of plan B
+!data/clips/*.mp3
 
 # Editors / OS
 .vscode/

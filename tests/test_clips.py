@@ -67,8 +67,8 @@ class Commons:
                 "pageid": 961275 if title == "File:Elise.ogg" else 7,
                 "title": title,
                 "imageinfo": [{
-                    "url": UPLOAD + name,
-                    "thumburl": UPLOAD + "thumb/" + name,
+                    "url": UPLOAD + name + "?utm_source=commons",
+                    "thumburl": UPLOAD + "thumb/" + name + "?utm_source=commons",
                     "descriptionurl": "https://commons.wikimedia.org/wiki/" + title,
                     "size": len(self.recording),
                     "extmetadata": {"LicenseShortName": {"value": self.licenses[title]}},
@@ -128,6 +128,19 @@ def test_clip_starts_at_the_famous_part_without_tags(commons: Commons, tmp_path:
         input=clip, capture_output=True, check=True,
     ).stderr
     assert b"silence_start" not in silence
+
+
+def test_what_comes_before_the_clip_does_not_change_its_volume(
+    commons: Commons, tmp_path: Path
+) -> None:
+    """The recording opens with silence; the first seconds must not come out quieter."""
+    build(commons, tmp_path)
+    report = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", "pipe:0", "-af", "ebur128", "-f", "null", "-"],
+        input=(tmp_path / "clips" / "-961275.mp3").read_bytes(), capture_output=True, check=True,
+    ).stderr.decode()
+    loudness = float(report.rsplit("I:", 1)[1].split()[0])
+    assert loudness == pytest.approx(-16, abs=2)
 
 
 def test_raw_responses_are_kept_but_not_the_audio(commons: Commons, tmp_path: Path) -> None:

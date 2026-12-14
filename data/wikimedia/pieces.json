@@ -1,0 +1,425 @@
+[
+  {
+    "file": "File:Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg",
+    "title": "Quinta sinfonía",
+    "aliases": [
+      "La quinta de Beethoven",
+      "Sinfonía del destino",
+      "Fifth Symphony"
+    ],
+    "composer": "Ludwig van Beethoven",
+    "performer": "Orquesta de Skidmore College",
+    "year": 1808,
+    "start": 0.7,
+    "artwork": "File:Beethoven.jpg"
+  },
+  {
+    "file": "File:FurElise.ogg",
+    "title": "Para Elisa",
+    "aliases": [
+      "Für Elise",
+      "Fur Elise"
+    ],
+    "composer": "Ludwig van Beethoven",
+    "performer": "Gaodifan",
+    "year": 1810,
+    "start": 1.9,
+    "artwork": "File:Beethoven.jpg"
+  },
+  {
+    "file": "File:Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg",
+    "title": "Claro de luna",
+    "aliases": [
+      "Sonata Claro de luna",
+      "Moonlight Sonata",
+      "Moonlight",
+      "Sonata n.º 14"
+    ],
+    "composer": "Ludwig van Beethoven",
+    "performer": "Paul Pitman",
+    "year": 1801,
+    "start": 4.4,
+    "artwork": "File:Beethoven.jpg"
+  },
+  {
+    "file": "File:Mozart K525 Serenade in G Major 1 - Allegro.ogg",
+    "title": "Pequeña serenata nocturna",
+    "aliases": [
+      "Serenata nocturna",
+      "Eine kleine Nachtmusik",
+      "A Little Night Music"
+    ],
+    "composer": "Wolfgang Amadeus Mozart",
+    "performer": "Intérprete sin identificar (European Archive, vía Musopen)",
+    "year": 1787,
+    "start": 0.2,
+    "artwork": "File:Wolfgang-amadeus-mozart 1.jpg"
+  },
+  {
+    "file": "File:Mozart, The Marriage of Figaro (overture).ogg",
+    "title": "Las bodas de Fígaro",
+    "aliases": [
+      "Obertura de Las bodas de Fígaro",
+      "The Marriage of Figaro",
+      "Le nozze di Figaro",
+      "Fígaro"
+    ],
+    "composer": "Wolfgang Amadeus Mozart",
+    "performer": "Intérprete sin identificar (Musopen)",
+    "year": 1786,
+    "start": 0.0,
+    "artwork": "File:Wolfgang-amadeus-mozart 1.jpg"
+  },
+  {
+    "file": "File:The Modena Chamber Orchestra - Vivaldi's Spring, RV 269 - I. Allegro.ogg",
+    "title": "La primavera",
+    "aliases": [
+      "Primavera",
+      "Primavera de Vivaldi",
+      "Spring"
+    ],
+    "composer": "Antonio Vivaldi",
+    "performer": "The Modena Chamber Orchestra",
+    "year": 1725,
+    "start": 0.2,
+    "artwork": "File:Onbekend - Antonio Vivaldi - Bologna Museo Internationale e biblioteca della musica di bologna 28-04-2012 9-21-050.jpg"
+  },
+  {
+    "file": "File:Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris.ogg",
+    "title": "Suite para violonchelo n.º 1",
+    "aliases": [
+      "Suite para chelo n.º 1",
+      "Suite para cello",
+      "Preludio de la suite para violonchelo",
+      "Cello Suite No. 1"
+    ],
+    "composer": "Johann Sebastian Bach",
+    "performer": "Fopseh",
+    "year": 1720,
+    "start": 0.2,
+    "artwork": "File:Johann Sebastian Bach.jpg"
+  },
+  {
+    "file": "File:Strauss, An der schönen blauen Donau.ogg",
+    "title": "El Danubio azul",
+    "aliases": [
+      "Danubio azul",
+      "En el bello Danubio azul",
+      "The Blue Danube",
+      "An der schönen blauen Donau"
+    ],
+    "composer": "Johann Strauss II",
+    "performer": "Intérprete sin identificar (European Archive, vía Musopen)",
+    "year": 1866,
+    "start": 0.3,
+    "artwork": "File:Johann Strauss II (3).jpg"
+  },
+  {
+    "file": "File:Carmen - Prelude to Act 1.ogg",
+    "title": "Carmen",
+    "aliases": [
+      "Preludio de Carmen",
+      "Obertura de Carmen",
+      "Carmen Prelude",
+      "Carmen Overture",
+      "Toreador"
+    ],
+    "composer": "Georges Bizet",
+    "performer": "Intérprete sin identificar (Musopen)",
+    "year": 1875,
+    "start": 0.2,
+    "artwork": "File:Georges bizet.jpg"
+  },
+  {
+    "file": "File:Offenbach - Orpheus in the Underworld - Overture, Can Can section.ogg",
+    "title": "Can-can",
+    "aliases": [
+      "Cancan",
+      "Galop infernal",
+      "Orfeo en los infiernos",
+      "Orpheus in the Underworld"
+    ],
+    "composer": "Jacques Offenbach",
+    "performer": "Intérprete sin identificar (Musopen)",
+    "year": 1858,
+    "start": 67.5,
+    "artwork": "File:Jacques Offenbach by Félix Nadar (restored).jpg"
+  },
+  {
+    "file": "File:Musopen - In the Hall Of The Mountain King.ogg",
+    "title": "En la gruta del rey de la montaña",
+    "aliases": [
+      "La gruta del rey de la montaña",
+      "El rey de la montaña",
+      "In the Hall of the Mountain King"
+    ],
+    "composer": "Edvard Grieg",
+    "performer": "Orquesta Sinfónica Nacional Checa (Musopen)",
+    "year": 1875,
+    "start": 89.3,
+    "artwork": "File:Edvard Grieg (1888) by Elliot and Fry - 02.jpg"
+  },
+  {
+    "file": "File:Musopen - Morning.ogg",
+    "title": "La mañana",
+    "aliases": [
+      "Amanecer",
+      "Morning Mood",
+      "Morning"
+    ],
+    "composer": "Edvard Grieg",
+    "performer": "Orquesta Sinfónica Nacional Checa (Musopen)",
+    "year": 1875,
+    "start": 0.0,
+    "artwork": "File:Edvard Grieg (1888) by Elliot and Fry - 02.jpg"
+  },
+  {
+    "file": "File:Chopin - Nocturne No. 2 in E-flat major, Op. 9 No. 2 (Frank Levy).flac",
+    "title": "Nocturno op. 9 n.º 2",
+    "aliases": [
+      "Nocturno",
+      "Nocturno n.º 2",
+      "Nocturne",
+      "Nocturne Op. 9 No. 2"
+    ],
+    "composer": "Frédéric Chopin",
+    "performer": "Frank Lévy",
+    "year": 1832,
+    "start": 1.0,
+    "artwork": "File:Chopin, by Wodzinska.JPG"
+  },
+  {
+    "file": "File:Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac",
+    "title": "Sinfonía n.º 40",
+    "aliases": [
+      "Sinfonía 40 de Mozart",
+      "Symphony No. 40"
+    ],
+    "composer": "Wolfgang Amadeus Mozart",
+    "performer": "Musopen Symphony Orchestra",
+    "year": 1788,
+    "start": 0.3,
+    "artwork": "File:Wolfgang-amadeus-mozart 1.jpg"
+  },
+  {
+    "file": "File:Beethoven, Sonata No. 8 in C Minor Pathetique, Op. 13 - II. Adagio cantabile.ogg",
+    "title": "Sonata Patética",
+    "aliases": [
+      "Patética",
+      "Pathétique",
+      "Adagio cantabile"
+    ],
+    "composer": "Ludwig van Beethoven",
+    "performer": "Paul Pitman",
+    "year": 1798,
+    "start": 0.2,
+    "artwork": "File:Beethoven.jpg"
+  },
+  {
+    "file": "File:The Modena Chamber Orchestra - Vivaldi's Winter, RV 297 - I. Allegro non molto.ogg",
+    "title": "El invierno",
+    "aliases": [
+      "Invierno de Vivaldi",
+      "Winter"
+    ],
+    "composer": "Antonio Vivaldi",
+    "performer": "The Modena Chamber Orchestra",
+    "year": 1725,
+    "start": 64.5,
+    "artwork": "File:Onbekend - Antonio Vivaldi - Bologna Museo Internationale e biblioteca della musica di bologna 28-04-2012 9-21-050.jpg"
+  },
+  {
+    "file": "File:Saint-Antoine-l'Abbaye - Abbatiale Saint-Antoine - Orgue - Extrait de la Toccata et fugue en ré mineur BWV 565 de Jean-Sébastien Bach.ogg",
+    "title": "Tocata y fuga en re menor",
+    "aliases": [
+      "Tocata y fuga",
+      "Toccata and Fugue",
+      "Toccata and Fugue in D minor"
+    ],
+    "composer": "Johann Sebastian Bach",
+    "performer": "Organista anónimo (grabación de Romainbehar)",
+    "year": 1707,
+    "start": 0.2,
+    "artwork": "File:Johann Sebastian Bach.jpg"
+  },
+  {
+    "file": "File:Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg",
+    "title": "Preludio en do mayor",
+    "aliases": [
+      "El clave bien temperado",
+      "Prelude in C major",
+      "The Well-Tempered Clavier"
+    ],
+    "composer": "Johann Sebastian Bach",
+    "performer": "Kimiko Ishizaka",
+    "year": 1722,
+    "start": 1.4,
+    "artwork": "File:Johann Sebastian Bach.jpg"
+  },
+  {
+    "file": "File:Aaron Dunn - Minuet - Notebook for Anna Magdalena.ogg",
+    "title": "Minueto en sol mayor",
+    "aliases": [
+      "Minueto en sol",
+      "Minueto de Bach",
+      "Minuet in G major"
+    ],
+    "composer": "Christian Petzold (antes atribuido a Bach)",
+    "performer": "Aaron Dunn",
+    "year": 1725,
+    "start": 0.4,
+    "artwork": "File:Johann Sebastian Bach.jpg"
+  },
+  {
+    "file": "File:Handel Messiah Hallelujah by Oratorio Chorus.ogg",
+    "title": "Aleluya",
+    "aliases": [
+      "El Mesías",
+      "Hallelujah",
+      "Aleluya de El Mesías"
+    ],
+    "composer": "Georg Friedrich Händel",
+    "performer": "Oratorio Chorus (Edison, 1916)",
+    "year": 1741,
+    "start": 6.4,
+    "artwork": "File:George Frideric Handel by Balthasar Denner.jpg"
+  },
+  {
+    "file": "File:Chopin - Waltz No. 6 in D-flat major, Op. 64, No. 1 'Minute' (Olga Gurevich).flac",
+    "title": "Vals del minuto",
+    "aliases": [
+      "Vals del perrito",
+      "Vals op. 64 n.º 1",
+      "Minute Waltz"
+    ],
+    "composer": "Frédéric Chopin",
+    "performer": "Olga Gurevich",
+    "year": 1847,
+    "start": 0.2,
+    "artwork": "File:Chopin, by Wodzinska.JPG"
+  },
+  {
+    "file": "File:Fantaisie Impromptu Op. 66.mp3",
+    "title": "Fantasía-impromptu",
+    "aliases": [
+      "Fantaisie-Impromptu",
+      "Fantasía impromptu"
+    ],
+    "composer": "Frédéric Chopin",
+    "performer": "Intérprete sin identificar (Musopen)",
+    "year": 1834,
+    "start": 4.5,
+    "artwork": "File:Chopin, by Wodzinska.JPG"
+  },
+  {
+    "file": "File:Chopin - 12 Études, Op. 10 - No. 12 in C minor 'Revolutionary' (Edward Neeman).flac",
+    "title": "Estudio revolucionario",
+    "aliases": [
+      "Revolucionario",
+      "Revolutionary Étude"
+    ],
+    "composer": "Frédéric Chopin",
+    "performer": "Edward Neeman",
+    "year": 1831,
+    "start": 0.4,
+    "artwork": "File:Chopin, by Wodzinska.JPG"
+  },
+  {
+    "file": "File:William Tell Overture - Edison.ogg",
+    "title": "Guillermo Tell",
+    "aliases": [
+      "Obertura de Guillermo Tell",
+      "William Tell",
+      "William Tell Overture",
+      "El llanero solitario"
+    ],
+    "composer": "Gioachino Rossini",
+    "performer": "Orquesta sin identificar (Edison Records)",
+    "year": 1829,
+    "start": 133.7,
+    "artwork": "File:Composer Rossini G 1865 by Carjat.jpg"
+  },
+  {
+    "file": "File:Richard Wagner - Ride of the Valkyries.ogg",
+    "title": "La cabalgata de las valquirias",
+    "aliases": [
+      "Cabalgata de las valquirias",
+      "Las valquirias",
+      "La valquiria",
+      "Ride of the Valkyries"
+    ],
+    "composer": "Richard Wagner",
+    "performer": "American Symphony Orchestra (Edison, 1921)",
+    "year": 1856,
+    "start": 23.0,
+    "artwork": "File:RichardWagner.jpg"
+  },
+  {
+    "file": "File:Antonin Dvorak - symphony no. 9 in e minor 'from the new world', op. 95 - iv. allegro con fuoco.ogg",
+    "title": "Sinfonía del Nuevo Mundo",
+    "aliases": [
+      "Nuevo Mundo",
+      "New World Symphony",
+      "From the New World"
+    ],
+    "composer": "Antonín Dvořák",
+    "performer": "Orquesta sin identificar (Musopen)",
+    "year": 1893,
+    "start": 15.0,
+    "artwork": "File:Dvorak.jpg"
+  },
+  {
+    "file": "File:Brahms - Schumann-Heink - Wiegenlied (Berceuse) (1915).ogg",
+    "title": "Canción de cuna",
+    "aliases": [
+      "Canción de cuna de Brahms",
+      "Nana de Brahms",
+      "Wiegenlied",
+      "Brahms' Lullaby"
+    ],
+    "composer": "Johannes Brahms",
+    "performer": "Ernestine Schumann-Heink (1915)",
+    "year": 1868,
+    "start": 4.4,
+    "artwork": "File:JohannesBrahms.jpg"
+  },
+  {
+    "file": "File:Jaan Patterson - 02 - The Flight of the Bumblebee Nikolai Andrejewitsch Rimski-Korsakow.ogg",
+    "title": "El vuelo del moscardón",
+    "aliases": [
+      "El vuelo del abejorro",
+      "Flight of the Bumblebee"
+    ],
+    "composer": "Nikolái Rimski-Kórsakov",
+    "performer": "Jaan Patterson",
+    "year": 1900,
+    "start": 0.0,
+    "artwork": "File:Nikolai A. Rimsky-Korsakov.jpg"
+  },
+  {
+    "file": "File:Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg",
+    "title": "Gymnopédie n.º 1",
+    "aliases": [
+      "Gymnopédie",
+      "Gimnopedia"
+    ],
+    "composer": "Erik Satie",
+    "performer": "Robin Alciatore",
+    "year": 1888,
+    "start": 12.5,
+    "artwork": "File:Ericsatie.jpg"
+  },
+  {
+    "file": "File:Scott Joplin - 04 - The Entertainer 1902 piano roll.mp3",
+    "title": "The Entertainer",
+    "aliases": [
+      "El animador",
+      "El golpe"
+    ],
+    "composer": "Scott Joplin",
+    "performer": "Rollo de pianola, 1902",
+    "year": 1902,
+    "start": 11.0,
+    "artwork": "File:Scott Joplin.jpg"
+  }
+]

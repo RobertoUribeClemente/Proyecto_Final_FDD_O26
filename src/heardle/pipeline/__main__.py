@@ -14,7 +14,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from heardle.apple.client import DEFAULT_CHART_LIMIT, DEFAULT_COUNTRY, AppleClient, AppleError
 from heardle.db import repo
 from heardle.models import Song
-from heardle.pipeline.build import build_deck
+from heardle.pipeline.build import build_deck, validate_curated_track_ids
 from heardle.pipeline.raw_store import RawStore, RawStoreError
 
 
@@ -31,15 +31,19 @@ def _parser() -> argparse.ArgumentParser:
         description="Manage Heardle decks in the PostgreSQL database set by DATABASE_URL.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    build = commands.add_parser("build", help="Build a deck from Apple's most-played chart")
+    build = commands.add_parser("build", help="Build a deck from Apple's chart or curated track IDs")
     build.add_argument(
         "--country", default=DEFAULT_COUNTRY, help="Apple storefront (default: %(default)s)"
     )
-    build.add_argument(
+    source = build.add_mutually_exclusive_group()
+    source.add_argument(
         "--limit",
         type=_positive_int,
         default=DEFAULT_CHART_LIMIT,
         help="Number of chart entries to request (default: %(default)s)",
+    )
+    source.add_argument(
+        "--track-ids", type=Path, metavar="FILE", help="Path to a JSON array of Apple track IDs"
     )
     freeze = commands.add_parser("freeze", help="Freeze a deck's membership and order")
     export = commands.add_parser("export-seed", help="Export ordered song metadata as JSON")
@@ -66,12 +70,20 @@ def _write_seed(out: Path, deck: str, songs: list[Song]) -> None:
 
 
 def _run(args: argparse.Namespace, dsn: str) -> str:
+    track_ids: list[int] | None = None
+    if args.command == "build" and args.track_ids is not None:
+        payload = json.loads(args.track_ids.read_text(encoding="utf-8"))
+        track_ids = validate_curated_track_ids(payload)
+
     with psycopg.connect(dsn) as conn:
         if args.command == "build":
             store = RawStore()
             with AppleClient(country=args.country, chart_limit=args.limit) as client:
-                count = build_deck(args.deck, client, store, conn)
-            return f"Built deck {args.deck!r} with {count} song(s)."
+                count = build_deck(args.deck, client, store, conn, track_ids=track_ids)
+            summary = f"Built deck {args.deck!r} with {count} song(s)."
+            if track_ids is not None:
+                summary += f" Raw run ID: {store.run_id}."
+            return summary
         if args.command == "freeze":
             repo.freeze_deck(conn, args.deck)
             return f"Froze deck {args.deck!r}."

@@ -38,7 +38,7 @@ def _lookup(template: dict[str, Any], track_id: int, **fields: Any) -> dict[str,
 
 
 def _mock_apple(
-    chart: dict[str, Any], lookups: dict[int, dict[str, Any]]
+    chart: dict[str, Any], lookups: dict[int, dict[str, Any]], *, country: str = "mx"
 ) -> tuple[AppleClient, list[str]]:
     requests: list[str] = []
 
@@ -48,11 +48,12 @@ def _mock_apple(
             return httpx.Response(200, json=chart)
         assert request.url.host == "itunes.apple.com"
         assert request.url.path == "/lookup"
+        assert request.url.params["country"] == country
         track_id = int(request.url.params["id"])
         requests.append(f"lookup-{track_id}")
         return httpx.Response(200, json=lookups[track_id])
 
-    return AppleClient(transport=httpx.MockTransport(handler), min_interval=0), requests
+    return AppleClient(country=country, transport=httpx.MockTransport(handler), min_interval=0), requests
 
 
 @pytest.fixture
@@ -91,6 +92,41 @@ def test_build_persists_validated_songs_in_chart_order(
     assert songs[0].aliases == ("titi me pregunto", "titi me pregunto live")
     assert _saved_responses(store) == {
         "chart": chart,
+        **{f"lookup-{track_id}": payload for track_id, payload in lookups.items()},
+    }
+    assert len(list(store.local_dir.glob(f"*/{store.run_id}"))) == 1
+
+
+def test_curated_build_deduplicates_and_archives_in_input_order(
+    clean_db: str, store: RawStore, yonaguni: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    track_ids = [30, 10, 30, 20, 50, 40, 60]
+    lookups = {
+        30: _lookup(yonaguni, 30, trackName="Canción - 2020 Remastered", artistName="Ártista Uno"),
+        10: _lookup(yonaguni, 10, trackName="CANCION!", artistName="artista-uno"),
+        20: _lookup(yonaguni, 20, trackName="Canción", artistName="Artista Dos"),
+        50: _lookup(yonaguni, 50, trackName="Otra (Radio Edit)", previewUrl=None),
+        40: _lookup(yonaguni, 40, trackName="Otra (Radio Edit)"),
+        60: {"resultCount": 1, "results": ["invalid"]},
+    }
+    client, requests = _mock_apple(_chart(), lookups)
+
+    with client, psycopg.connect(clean_db) as conn:
+        assert build_deck(DECK, client, store, conn, track_ids=track_ids) == 3
+        songs = repo.get_deck(conn, DECK)
+        assert [song.track_id for song in songs] == [30, 20, 40]
+        assert songs[0].track_name == "Canción - 2020 Remastered"
+        assert songs[0].answer_title == "Canción"
+        assert songs[2].track_name == "Otra (Radio Edit)"
+        assert conn.execute("SELECT track_id FROM songs ORDER BY track_id").fetchall() == [
+            (20,), (30,), (40,)
+        ]
+        assert conn.execute("SELECT source FROM decks").fetchone() == ("apple-curated",)
+
+    assert requests == [f"lookup-{track_id}" for track_id in lookups]
+    assert "Skipping track 10: same artist and title as track 30" in caplog.text
+    assert _saved_responses(store) == {
+        "curated-input": {"deck": DECK, "country": "mx", "track_ids": track_ids},
         **{f"lookup-{track_id}": payload for track_id, payload in lookups.items()},
     }
     assert len(list(store.local_dir.glob(f"*/{store.run_id}"))) == 1
@@ -200,12 +236,16 @@ def test_build_audits_malformed_chart_and_aborts(clean_db: str, store: RawStore)
     assert _saved_responses(store) == {"chart": chart}
 
 
+@pytest.mark.parametrize("curated", [False, True], ids=["chart", "curated"])
 @pytest.mark.parametrize("existing", [False, True])
 def test_build_rolls_back_songs_and_deck_on_membership_failure(
-    clean_db: str, store: RawStore, yonaguni: dict[str, Any], existing: bool
+    clean_db: str, store: RawStore, yonaguni: dict[str, Any], existing: bool, curated: bool
 ) -> None:
     chart = _chart(1, 13)
-    lookups = {track_id: _lookup(yonaguni, track_id) for track_id in (1, 13)}
+    lookups = {
+        1: _lookup(yonaguni, 1),
+        13: _lookup(yonaguni, 13, trackName="Another song"),
+    }
     client, _ = _mock_apple(chart, lookups)
     original = make_song("Original")
     unrelated = make_song("Unrelated pending song", track_id=99)
@@ -219,7 +259,7 @@ def test_build_rolls_back_songs_and_deck_on_membership_failure(
         conn.execute("ALTER TABLE deck_songs ADD CHECK (track_id <> 13)")
         repo.upsert_song(conn, unrelated)
         with pytest.raises(psycopg.errors.CheckViolation):
-            build_deck(DECK, client, store, conn)
+            build_deck(DECK, client, store, conn, track_ids=[1, 13] if curated else None)
 
         assert repo.get_deck(conn, DECK) == ([original] if existing else [])
         expected_decks = [("original",)] if existing else []
@@ -229,9 +269,12 @@ def test_build_rolls_back_songs_and_deck_on_membership_failure(
         assert stored_ids == expected_ids
         conn.rollback()
 
-    assert _saved_responses(store) == {
-        "chart": chart, "lookup-1": lookups[1], "lookup-13": lookups[13]
-    }
+    expected = {"lookup-1": lookups[1], "lookup-13": lookups[13]}
+    if curated:
+        expected["curated-input"] = {"deck": DECK, "country": "mx", "track_ids": [1, 13]}
+    else:
+        expected["chart"] = chart
+    assert _saved_responses(store) == expected
 
 
 @pytest.mark.parametrize("failed_response", ["chart", "lookup-2"])

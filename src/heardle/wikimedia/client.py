@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from typing import Any, Self
@@ -15,10 +16,14 @@ API_URL = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "heardle-clip-builder/1.0 (non-commercial student project)"
 ARTWORK_WIDTH = 600
 MIN_INTERVAL = 1.0
+DOWNLOAD_INTERVAL = 20.0  # recordings in a row are refused sooner than API calls
 MAX_ATTEMPTS = 6
 DEFAULT_WAIT = 15.0
-MAX_WAIT = 120.0
+MAX_WAIT = 1800.0
 TIMEOUT = 60.0
+
+
+logger = logging.getLogger(__name__)
 
 
 class WikimediaError(Exception):
@@ -72,7 +77,9 @@ class WikimediaClient:
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.netloc != WIKIMEDIA_HOST:
             raise WikimediaError(f"{url} is not on {WIKIMEDIA_HOST}")
-        return self._get(url).content
+        content = self._get(url).content
+        self._sleep(DOWNLOAD_INTERVAL)
+        return content
 
     def _get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
         for _ in range(MAX_ATTEMPTS):
@@ -91,6 +98,10 @@ class WikimediaClient:
 
 def _retry_after(response: httpx.Response) -> float:
     try:
-        return min(max(float(response.headers["Retry-After"]), MIN_INTERVAL), MAX_WAIT)
+        seconds = max(float(response.headers["Retry-After"]), MIN_INTERVAL)
     except (KeyError, ValueError):  # missing, or a date
         return DEFAULT_WAIT
+    if not seconds <= MAX_WAIT:
+        raise WikimediaError(f"Wikimedia asks to wait {seconds:.0f} s: try again later")
+    logger.warning("Wikimedia asks to wait %.0f s", seconds)
+    return seconds

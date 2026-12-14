@@ -49,13 +49,14 @@ class Commons:
         self.recording = recording
         self.licenses = {"File:Elise.ogg": "Public domain", "File:Beethoven.jpg": "CC0"}
         self.statuses: list[int] = []
+        self.retry_after = "9"
         self.requests: list[httpx.Request] = []
         self.waits: list[float] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if self.statuses and (status := self.statuses.pop(0)) != 200:
-            return httpx.Response(status, headers={"Retry-After": "9"})
+            return httpx.Response(status, headers={"Retry-After": self.retry_after})
         if request.url.host == "upload.wikimedia.org":
             return httpx.Response(200, content=self.recording)
         title = request.url.params["titles"]
@@ -135,7 +136,7 @@ def test_raw_responses_are_kept_but_not_the_audio(commons: Commons, tmp_path: Pa
     assert saved == ["wikimedia-7.json", "wikimedia-961275.json"]
 
 
-@pytest.mark.parametrize("license_name", ["CC BY-SA 4.0", "CC BY 3.0", "PDM-owner", "GFDL", ""])
+@pytest.mark.parametrize("license_name", ["CC BY-SA 4.0", "CC BY 3.0", "No restrictions", "GFDL", ""])
 @pytest.mark.parametrize("file", ["File:Elise.ogg", "File:Beethoven.jpg"])
 def test_other_licenses_are_rejected_before_downloading(
     commons: Commons, tmp_path: Path, license_name: str, file: str
@@ -150,6 +151,26 @@ def test_waits_as_long_as_wikimedia_asks(commons: Commons, tmp_path: Path) -> No
     commons.statuses = [429, 200, 200, 429, 429]
     build(commons, tmp_path)
     assert commons.waits.count(9.0) == 3
+
+
+def test_long_waits_are_respected(commons: Commons, tmp_path: Path) -> None:
+    """Wikimedia has asked for 10 minutes: insisting earlier only makes it worse."""
+    commons.statuses, commons.retry_after = [429], "600"
+    build(commons, tmp_path)
+    assert 600.0 in commons.waits
+
+
+def test_absurd_waits_stop_the_command(commons: Commons, tmp_path: Path) -> None:
+    commons.statuses, commons.retry_after = [429], "86400"
+    with pytest.raises(WikimediaError, match="86400"):
+        build(commons, tmp_path)
+    assert commons.waits == []
+
+
+def test_owner_public_domain_mark_is_accepted(commons: Commons, tmp_path: Path) -> None:
+    """Commons' label when the owner of the recording dedicates it with that mark."""
+    commons.licenses["File:Elise.ogg"] = "PDM-owner"
+    assert build(commons, tmp_path)[0].license == "Public domain"
 
 
 def test_gives_up_if_wikimedia_keeps_refusing(commons: Commons, tmp_path: Path) -> None:

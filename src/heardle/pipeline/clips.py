@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -24,7 +24,9 @@ from heardle.wikimedia.client import WikimediaClient
 
 GENRE = "Clásica"
 BITRATE = 128_000
-_FREE_LICENSE = re.compile(r"public domain|cc0(?: 1\.0)?", re.IGNORECASE)
+# Commons' license labels that are accepted, and the name each one gets in the deck.
+# "PDM-owner": the owner of the recording dedicated it with the Public Domain Mark.
+_FREE_LICENSES = {"public domain": "Public domain", "pdm-owner": "Public domain", "cc0": "CC0"}
 _CLIP_NAME = re.compile(r"-\d+\.mp3")
 
 
@@ -109,10 +111,11 @@ def _free_file(client: WikimediaClient, store: RawStore, title: str) -> _File:
         )
     except (KeyError, IndexError, TypeError) as exc:
         raise ClipError(f"{title} is not a file on Wikimedia Commons") from exc
+    license_name = _FREE_LICENSES.get(file.license.casefold())
     store.save(f"wikimedia-{file.page_id}", raw, datetime.now(UTC).date())
-    if not _FREE_LICENSE.fullmatch(file.license):
+    if license_name is None:
         raise ClipError(f"{title} is {file.license or 'unlicensed'!r}, not public domain or CC0")
-    return file
+    return replace(file, license=license_name)
 
 
 def _song(piece: Piece, recording: _File, artwork: _File) -> Song:

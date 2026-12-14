@@ -172,8 +172,9 @@ class Lobby:
         return self._sessions.get(code.upper())
 
     async def create(self) -> str:
-        """Open a room. Raises ValueError if the deck is too small."""
+        """Open a room. Raises ValueError if the deck is too small or cannot be heard."""
         deck = await self._load_deck()
+        self._check_source(deck)
         self._drop_abandoned()
         code = self._new_code()
         room = Room(
@@ -219,6 +220,18 @@ class Lobby:
         save = asyncio.create_task(store("game", self._save_game(finished)))
         self._saves.add(save)
         save.add_done_callback(self._saves.discard)
+
+    def _check_source(self, deck: list[Song]) -> None:
+        """A provider only has audio for songs of its own source; mock and off take any."""
+        source = self._provider.source
+        if source not in ("apple", "wikimedia"):
+            return
+        foreign = sum(song.source != source for song in deck)
+        if foreign:
+            raise ValueError(
+                f"AUDIO_PROVIDER={source} cannot play {foreign} of the deck's {len(deck)} songs: "
+                "check that DECK_NAME matches"
+            )
 
     def _new_code(self) -> str:
         while True:

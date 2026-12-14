@@ -276,6 +276,8 @@ class Session:
             "artist": end.song.artist_name,
             "artwork_url": end.song.artwork_url,
             "track_view_url": end.song.track_view_url,
+            "credit": end.song.credit,
+            "license": end.song.license,
             "results": end.results,
             "scores": self.room.scores,
             "skip_after": self._timing.skip_after,

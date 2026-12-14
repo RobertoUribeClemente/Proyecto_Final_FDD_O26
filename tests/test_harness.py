@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 import uvicorn
 
-from conftest import make_song
+from conftest import make_song, make_wikimedia_song
 from harness import __main__ as cli
 from harness.bots import Context
 from harness.report import Run, publish, summarize
@@ -170,6 +170,13 @@ def test_find_spoiler_accepts_normal_messages() -> None:
     assert find_spoiler(_log(start), DECK) is None
     # Part of a longer word is not the title.
     assert find_spoiler(_log({"type": "player_scored", "player": "amaneceres"}), DECK) is None
+
+
+def test_find_spoiler_detects_the_performer() -> None:
+    deck = [make_wikimedia_song("Amanecer")]
+    end = {"type": "round_end", "title": "Amanecer", "track_view_url": deck[0].track_view_url}
+    start = {"type": "round_start", "credit": "Orquesta de Prueba"}
+    assert find_spoiler([start, end], deck)
 
 
 def test_find_spoiler_rejects_a_song_outside_the_deck() -> None:

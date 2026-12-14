@@ -1,12 +1,14 @@
-"""Audio providers selected by AUDIO_PROVIDER=apple|mock|off.
+"""Audio providers selected by AUDIO_PROVIDER=apple|wikimedia|mock|off.
 
-Audio only lives in memory: Apple's preview is downloaded into bytes and
-piped through ffmpeg (stdin -> stdout). Nothing touches the disk.
+Apple's audio only lives in memory: the preview is downloaded into bytes and piped
+through ffmpeg (stdin -> stdout). Nothing touches the disk. Wikimedia's clips are
+public domain or CC0 and are read from data/clips, where `build-clips` left them.
 """
 
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Protocol
 
 import httpx
@@ -16,6 +18,7 @@ from heardle.models import Song
 CLIP_SECONDS = 15.0
 DOWNLOAD_TIMEOUT = 10.0
 FFMPEG_TIMEOUT = 20.0
+CLIPS_DIR = Path(__file__).resolve().parents[3] / "data" / "clips"
 
 
 class AudioUnavailable(Exception):
@@ -23,7 +26,7 @@ class AudioUnavailable(Exception):
 
 
 class AudioProvider(Protocol):
-    source: str  # "apple", "mock" or "off": the page shows Apple's credit only for "apple"
+    source: str  # "apple", "wikimedia", "mock" or "off": the page credits the audio with it
 
     async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes: ...
 
@@ -97,6 +100,23 @@ class AppleProvider:
         )
 
 
+class WikimediaProvider:
+    """Serves the clips stored in the repository, so a game never depends on Wikimedia."""
+
+    source = "wikimedia"
+
+    def __init__(self, clips_dir: Path = CLIPS_DIR) -> None:
+        self._clips_dir = clips_dir
+
+    async def clip(self, song: Song, seconds: float = CLIP_SECONDS) -> bytes:
+        """The stored clip. `build-clips` already cut it to CLIP_SECONDS."""
+        path = self._clips_dir / f"{song.track_id}.mp3"
+        try:
+            return await asyncio.to_thread(path.read_bytes)
+        except OSError as exc:
+            raise AudioUnavailable(f"could not read {path}: {exc}") from exc
+
+
 class MockProvider:
     """A 440 Hz tone for tests and the harness; never calls Apple."""
 
@@ -122,8 +142,10 @@ def make_provider(name: str, http: httpx.AsyncClient | None = None) -> AudioProv
     AsyncClient for "apple" so it can close it on shutdown."""
     if name == "apple":
         return AppleProvider(http or httpx.AsyncClient())
+    if name == "wikimedia":
+        return WikimediaProvider()
     if name == "mock":
         return MockProvider()
     if name == "off":
         return OffProvider()
-    raise ValueError(f"unknown AUDIO_PROVIDER {name!r}: expected apple, mock or off")
+    raise ValueError(f"unknown AUDIO_PROVIDER {name!r}: expected apple, wikimedia, mock or off")

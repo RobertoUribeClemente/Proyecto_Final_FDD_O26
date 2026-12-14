@@ -231,7 +231,7 @@ def find_spoiler(log: list[Message], deck: list[Song]) -> str | None:
 
 def _reveals(message: Message, song: Song) -> bool:
     texts = [song.track_name, song.answer_title, song.artist_name, song.preview_url,
-             song.artwork_url, song.track_view_url]
+             song.artwork_url, song.track_view_url, song.credit]
     secrets = [f" {words} " for text in texts if (words := normalize(text))]
     for key, value in _fields(message):
         if key == "type":

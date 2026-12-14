@@ -21,6 +21,8 @@ import pytest
 from psycopg.rows import dict_row
 from pydantic import ValidationError
 
+from conftest import make_wikimedia_song
+
 from heardle.db import repo
 from heardle.db.repo import (
     DeckNotFoundError,
@@ -604,6 +606,33 @@ def test_song_round_trip_preserves_all_fields_and_validates_on_read(
     )
     with pytest.raises(ValidationError):
         get_deck(db_conn, "round-trip")
+
+
+def test_wikimedia_song_round_trip(db_conn: psycopg.Connection) -> None:
+    song = make_wikimedia_song("Para Elisa", track_id=-961275)
+    upsert_song(db_conn, song)
+    create_or_replace_deck(db_conn, "classical", "seed", [song.track_id])
+    assert get_deck(db_conn, "classical") == [song]
+
+    updated = song.model_copy(update={"credit": "Otra pianista", "license": "Public domain"})
+    upsert_song(db_conn, updated)
+    assert get_deck(db_conn, "classical") == [updated]
+
+
+def test_schema_adds_credit_and_license_to_an_older_database(
+    db_conn: psycopg.Connection,
+) -> None:
+    """The public server's database predates both columns and must keep its data."""
+    song = _make_song(10)
+    upsert_song(db_conn, song)
+    create_or_replace_deck(db_conn, "old", "seed", [10])
+    freeze_deck(db_conn, "old")
+    db_conn.execute("ALTER TABLE songs DROP COLUMN credit, DROP COLUMN license")
+
+    db_conn.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
+
+    assert get_deck(db_conn, "old") == [song]
+    assert is_frozen(db_conn, "old")
 
 
 def test_deck_creation_and_ordered_retrieval(db_conn: psycopg.Connection) -> None:

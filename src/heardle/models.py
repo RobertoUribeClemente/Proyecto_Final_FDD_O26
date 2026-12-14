@@ -1,12 +1,22 @@
 """Data contract shared by the pipeline, the game and the harness."""
 
 from datetime import date
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from heardle.text import normalize
+
+# Optional text: "" when it does not apply.
+OptionalStr = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 # Required text: surrounding whitespace is stripped and the result cannot be empty.
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -14,8 +24,9 @@ NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 # iTunes `trackExplicitness` values. Anything else (missing, null, unknown) is rejected.
 _EXPLICITNESS = {"explicit": True, "cleaned": False, "notExplicit": False}
 
-# The server downloads preview_url itself, so only Apple hosts are allowed (avoids SSRF).
+# The server downloads Apple's preview_url itself, so hosts are restricted (avoids SSRF).
 _PREVIEW_HOST_SUFFIX = ".apple.com"
+WIKIMEDIA_HOST = "upload.wikimedia.org"
 
 
 def _https_url(value: str) -> str:
@@ -28,11 +39,11 @@ def _https_url(value: str) -> str:
     return value
 
 
-def _apple_preview_url(value: str) -> str:
-    """An https URL whose host is apple.com or one of its subdomains."""
+def _preview_url(value: str) -> str:
+    """An https URL on apple.com, one of its subdomains, or Wikimedia's file server."""
     host = urlsplit(_https_url(value)).hostname or ""
-    if host != "apple.com" and not host.endswith(_PREVIEW_HOST_SUFFIX):
-        raise ValueError("preview_url must point to an Apple host")
+    if host not in ("apple.com", WIKIMEDIA_HOST) and not host.endswith(_PREVIEW_HOST_SUFFIX):
+        raise ValueError("preview_url must point to an Apple host or to Wikimedia")
     return value
 
 
@@ -44,7 +55,7 @@ def _has_guessable_text(value: str) -> str:
 
 
 HttpsUrl = Annotated[NonEmptyStr, AfterValidator(_https_url)]
-PreviewUrl = Annotated[NonEmptyStr, AfterValidator(_apple_preview_url)]
+PreviewUrl = Annotated[NonEmptyStr, AfterValidator(_preview_url)]
 GuessText = Annotated[NonEmptyStr, AfterValidator(_has_guessable_text)]
 
 
@@ -71,7 +82,20 @@ class Song(BaseModel):
     genre: NonEmptyStr
     release_date: date
     explicit: bool
-    preview_url: PreviewUrl
+    preview_url: PreviewUrl  # for Wikimedia, the original recording
+    credit: OptionalStr = ""  # who plays the recording; required for Wikimedia
+    license: OptionalStr = ""
+
+    @property
+    def source(self) -> Literal["apple", "wikimedia"]:
+        """Where the recording comes from, as AUDIO_PROVIDER names it."""
+        return "wikimedia" if urlsplit(self.preview_url).hostname == WIKIMEDIA_HOST else "apple"
+
+    @model_validator(mode="after")
+    def _wikimedia_is_attributed(self) -> Self:
+        if self.source == "wikimedia" and not (self.credit and self.license):
+            raise ValueError("Wikimedia songs need credit and license")
+        return self
 
     @field_validator("explicit", mode="before")
     @classmethod

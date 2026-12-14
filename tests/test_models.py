@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
+from conftest import make_song, make_wikimedia_song
 from heardle.models import ChartItem, Song
 
 
@@ -121,3 +122,38 @@ def test_chart_item_rejects_blank_text(field):
     data = {"id": 1, "name": "Yonaguni", "artist_name": "Bad Bunny", field: "   "}
     with pytest.raises(ValidationError):
         ChartItem(**data)
+
+
+# --- Recordings from Wikimedia Commons (plan B) ------------------------------
+
+
+def test_source_follows_the_recording_host():
+    assert make_song("Yonaguni").source == "apple"
+    assert make_wikimedia_song("Para Elisa").source == "wikimedia"
+
+
+def test_apple_songs_need_no_credit_or_license():
+    song = make_song("Yonaguni")
+    assert (song.credit, song.license) == ("", "")
+
+
+@pytest.mark.parametrize("field", ["credit", "license"])
+@pytest.mark.parametrize("value", ["", "   "])
+def test_wikimedia_songs_need_credit_and_license(field, value):
+    with pytest.raises(ValidationError, match="credit and license"):
+        make_wikimedia_song("Para Elisa", **{field: value})
+
+
+@pytest.mark.parametrize(
+    "preview_url",
+    [
+        "https://commons.wikimedia.org/a.ogg",
+        "https://evil.upload.wikimedia.org/a.ogg",
+        "https://upload.wikimedia.org.evil.example/a.ogg",
+        "http://upload.wikimedia.org/a.ogg",
+        "https://upload.wikimedia.org:8443/a.ogg",
+    ],
+)
+def test_only_the_wikimedia_upload_host_is_allowed(preview_url):
+    with pytest.raises(ValidationError):
+        make_wikimedia_song("Para Elisa", preview_url=preview_url)

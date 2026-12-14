@@ -3,8 +3,8 @@
 Heardle es el proyecto final de la materia Fuentes de Datos. El juego web
 multijugador está diseñado para que de 2 a 4 personas compitan por adivinar lo
 antes posible el título de una canción a partir de un fragmento de audio. El
-objetivo del proyecto es construir, a partir de datos de Apple, los mazos de
-canciones populares que se usarán en las partidas.
+objetivo del proyecto es construir, a partir de metadatos de Apple, los mazos
+de canciones que se usarán en las partidas.
 
 Integrantes:
 - Natalia Agredo López - 213619
@@ -208,6 +208,39 @@ Con Compose, coloca el archivo en `data/` para que el contenedor pueda leerlo.
 Revisa manualmente las versiones que quedaron en el mazo, incluidas las
 remasterizaciones y ediciones de radio. Después usa `freeze` y `export-seed` con
 `--deck mazo-curado`.
+
+### Metodología del mazo final
+
+El primer experimento usó 10 canciones del chart de México y mostró poca
+diversidad de artistas. El segundo usó 50 canciones del chart de Estados Unidos
+y mostró un fuerte sesgo estacional hacia la música navideña. Estos resultados
+motivaron el abandono del ranking del momento. Para el mazo final se eligieron
+canciones reconocibles de distintos géneros, décadas, idiomas y niveles de
+dificultad para el juego.
+
+`international-hits` reúne **100 canciones, 100 IDs de pista únicos y 84
+créditos de artista distintos** según el campo `artist_name`. La corrida
+conservó localmente en `data/raw/` un manifiesto de entrada
+(`curated-input.json`) y las 100 respuestas originales de `/lookup`.
+El archivo ordenado de IDs `data/track-ids-mx.json` se conserva por ahora en
+local y permite repetir la selección.
+
+```bash
+uv run python -m heardle.pipeline build --deck international-hits --country mx --track-ids data/track-ids-mx.json
+```
+
+El mazo pasó `auditoria_mazo`, se congeló y se exportó a
+`data/international-hits-seed.json`. El seed sigue pendiente de publicación.
+En una instancia temporal y aislada de PostgreSQL, el cargador importó las
+100 canciones en el orden exportado, recreó el mazo congelado y volvió a pasar
+la auditoría. Un segundo intento de carga dejó intactos los datos existentes.
+
+La selección y la dificultad responden a criterios editoriales y la muestra
+carece de representatividad estadística. Los metadatos y la disponibilidad de
+los previews dependen del catálogo de Apple en México. La verificación aislada
+se limitó a los metadatos y la carga del mazo en PostgreSQL. Quedan pendientes
+la integración en producción y la autorización para el uso previsto de los
+previews de Apple en el juego.
 
 ### Autenticación local de S3 con `aws login`
 

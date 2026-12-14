@@ -19,6 +19,7 @@ from harness.audit import auditoria_mazo
 from harness.bots import BotError, Context
 from harness.report import Run, publish
 from harness.scenarios import SCENARIOS, Scenario
+from heardle import DEFAULT_DECK
 from heardle.db import repo
 from heardle.models import Song
 
@@ -106,7 +107,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         run(
             os.environ.get("GAME_SERVER_URL") or "http://localhost:8000",
             dsn,
-            os.environ.get("DECK_NAME") or "most-played-mx",
+            os.environ.get("DECK_NAME") or DEFAULT_DECK,
             args.repeat,
             REPORT_PATH,
         )

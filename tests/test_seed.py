@@ -11,9 +11,13 @@ import psycopg
 import pytest
 from pydantic import ValidationError
 
+from heardle import DEFAULT_DECK
 from heardle.db import repo
 from heardle.db.seed import load_seed_if_empty
+from heardle.game.answers import is_correct
 from heardle.models import Song
+from heardle.server import SEED_PATH
+from heardle.text import normalize
 from test_repo import _isolated_test_db, _make_song, clean_db
 
 DECK = "most-played-mx"
@@ -41,6 +45,43 @@ def _assert_empty(conn: psycopg.Connection) -> None:
     assert conn.execute("SELECT count(*) FROM songs").fetchone() == (0,)
     assert conn.execute("SELECT count(*) FROM decks").fetchone() == (0,)
     assert conn.execute("SELECT count(*) FROM deck_songs").fetchone() == (0,)
+
+
+def test_repo_seed_matches_curated_input() -> None:
+    payload = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    track_ids = json.loads(
+        (SEED_PATH.parent.parent / "track-ids-mx.json").read_text(encoding="utf-8")
+    )
+    songs = [Song.model_validate(row) for row in payload["songs"]]
+
+    assert payload["deck"] == DEFAULT_DECK == "international-hits"
+    assert len(track_ids) == len(set(track_ids)) == 100
+    assert [song.track_id for song in songs] == track_ids
+    for song in songs:
+        assert song.aliases
+        assert len(song.aliases) == len(set(song.aliases))
+        assert all(alias == normalize(alias) for alias in song.aliases)
+        assert is_correct(song.answer_title, song, threshold=100)
+
+
+@pytest.mark.parametrize(
+    ("track_id", "guess"),
+    [
+        (268284600, "Hit Me Baby One More Time"),
+        (1443206642, "Bailando"),
+        (1834061051, "Tema de Pokémon (¡Atrápalos ya!)"),
+        (1787023936, "Debí Tirar Más Fotos"),
+        (251127052, "Five Oh Five"),
+        (926479724, "Cha-La Head-Cha-La"),
+        (1445668462, "Stayin Alive"),
+        (1445144527, "Oppa Gangnam Style"),
+    ],
+)
+def test_repo_seed_accepts_curated_title_variants(track_id: int, guess: str) -> None:
+    payload = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    song = Song.model_validate(next(row for row in payload["songs"] if row["track_id"] == track_id))
+
+    assert is_correct(guess, song, threshold=100)
 
 
 def test_load_seed_preserves_metadata_order_and_caller_transaction(

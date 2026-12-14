@@ -11,10 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import make_song
+from heardle import DEFAULT_DECK
 from heardle.audio.provider import AudioUnavailable, MockProvider, OffProvider
 from heardle.db import repo
 from heardle.models import Song
-from heardle.server import FinishedGame, Timing, create_app
+from heardle.server import SEED_PATH, FinishedGame, Timing, create_app
 from test_repo import _isolated_test_db, clean_db  # noqa: F401  (fixtures)
 
 TITLES = ["Amanecer", "Bolero Triste", "Carretera", "Diluvio", "Estrella Fugaz", "Fuego Lento"]
@@ -636,8 +637,11 @@ def test_empty_database_gets_the_repo_seed_on_startup(
     monkeypatch.delenv("DECK_NAME", raising=False)
     with TestClient(create_app(provider=FakeProvider(), save_scores=ignore)) as client:
         new_room(client)
+    payload = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    expected = [Song.model_validate(row) for row in payload["songs"]]
     with psycopg.connect(clean_db) as conn:
-        assert repo.is_frozen(conn, "most-played-mx")
+        assert repo.is_frozen(conn, DEFAULT_DECK)
+        assert repo.get_deck(conn, DEFAULT_DECK) == expected
 
 
 def test_unreadable_seed_does_not_stop_the_server(

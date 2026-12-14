@@ -1,3 +1,5 @@
+import pytest
+
 from heardle.text import normalize
 
 
@@ -14,3 +16,8 @@ def test_normalize_collapses_inner_spaces_and_punctuation():
 def test_normalize_empty():
     assert normalize("   ") == ""
     assert normalize("!!!") == ""
+
+
+@pytest.mark.parametrize("text", ["Don't Stop", "DON’T STOP", "Don‘t Stop", "dont stop"])
+def test_normalize_apostrophe_variants(text: str) -> None:
+    assert normalize(text) == "dont stop"

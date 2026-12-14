@@ -1,135 +1,1529 @@
 {
-  "deck": "most-played-mx",
+  "deck": "international-hits",
   "songs": [
     {
-      "track_id": -1,
-      "track_name": "Órbita de Papel [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Órbita de Papel",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/1.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/1",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1445888394,
+      "track_name": "Shake It Off",
+      "artist_name": "Taylor Swift",
+      "answer_title": "Shake It Off",
+      "aliases": [
+        "shake it off"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/32/1d/8e/321d8e9e-d806-b545-fd30-5c7aef575abc/14UMGIM34829.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/shake-it-off/1445888258?i=1445888394&uo=4",
+      "genre": "Pop",
+      "release_date": "2014-08-18",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/1.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/82/9a/55/829a551a-461c-f1d8-818d-ddedb090791d/mzaf_3170634596127872695.plus.aac.p.m4a"
     },
     {
-      "track_id": -2,
-      "track_name": "Bicicleta Lunar [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Bicicleta Lunar",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/2.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/2",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1445888385,
+      "track_name": "Blank Space",
+      "artist_name": "Taylor Swift",
+      "answer_title": "Blank Space",
+      "aliases": [
+        "blank space"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/32/1d/8e/321d8e9e-d806-b545-fd30-5c7aef575abc/14UMGIM34829.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/blank-space/1445888258?i=1445888385&uo=4",
+      "genre": "Pop",
+      "release_date": "2014-10-27",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/2.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7f/03/ff/7f03ff2e-66e1-0675-04e3-e38bf61ceeb8/mzaf_2677213884751113961.plus.aac.p.m4a"
     },
     {
-      "track_id": -3,
-      "track_name": "Reloj de Niebla [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Reloj de Niebla",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/3.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/3",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1499386265,
+      "track_name": "Blinding Lights",
+      "artist_name": "The Weeknd",
+      "answer_title": "Blinding Lights",
+      "aliases": [
+        "blinding lights"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2b/b9/fe/2bb9fef5-d7f3-8345-25a9-db0e79fde4e4/20UMGIM11048.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/blinding-lights/1499385848?i=1499386265&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2019-11-29",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/3.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0c/c5/03/0cc503b5-9299-b207-a13c-ba5358733c56/mzaf_18217607061023109918.plus.aac.p.m4a"
     },
     {
-      "track_id": -4,
-      "track_name": "Faros de Cartón [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Faros de Cartón",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/4.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/4",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1441154437,
+      "track_name": "Umbrella (feat. JAŸ-Z)",
+      "artist_name": "Rihanna",
+      "answer_title": "Umbrella",
+      "aliases": [
+        "umbrella",
+        "umbrella feat jay z"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2b/c0/81/2bc081c8-25f0-ba43-d451-587a54613778/16UMGIM59202.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/umbrella-feat-ja%C3%BF-z/1441154435?i=1441154437&uo=4",
+      "genre": "Pop",
+      "release_date": "2007-03-29",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/4.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/45/22/7b452241-882c-409b-3a9b-23306b14286a/mzaf_8588243939716013218.plus.aac.p.m4a"
     },
     {
-      "track_id": -5,
-      "track_name": "Jardín de Cobre [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Jardín de Cobre",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/5.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/5",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1484636829,
+      "track_name": "Don't Start Now",
+      "artist_name": "Dua Lipa",
+      "answer_title": "Don't Start Now",
+      "aliases": [
+        "dont start now"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/ee/66/41ee66fa-f8dd-7e82-155a-3a1b360dc562/190295322175.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/dont-start-now/1484636581?i=1484636829&uo=4",
+      "genre": "Pop",
+      "release_date": "2019-10-31",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/5.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/3d/34/243d3413-a0fc-b229-f54a-1715ebd3a9ca/mzaf_11578996572221800393.plus.aac.p.m4a"
     },
     {
-      "track_id": -6,
-      "track_name": "Mapa del Eco [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Mapa del Eco",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/6.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/6",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1544491233,
+      "track_name": "Rolling in the Deep",
+      "artist_name": "Adele",
+      "answer_title": "Rolling in the Deep",
+      "aliases": [
+        "rolling in the deep"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/rolling-in-the-deep/1544491232?i=1544491233&uo=4",
+      "genre": "Pop",
+      "release_date": "2010-11-29",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/6.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4c/4f/03/4c4f032a-3d2b-853d-da81-996602355b42/mzaf_11625850023134180491.plus.aac.p.m4a"
     },
     {
-      "track_id": -7,
-      "track_name": "Viento de Mercurio [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Viento de Mercurio",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/7.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/7",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 1476095084,
+      "track_name": "Bad Romance",
+      "artist_name": "Lady Gaga",
+      "answer_title": "Bad Romance",
+      "aliases": [
+        "bad romance"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/1f/25/c4/1f25c4bf-7f7a-ff26-8769-20ab6052dadf/09UMGIM40719.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/bad-romance/1476095083?i=1476095084&uo=4",
+      "genre": "Pop",
+      "release_date": "2009-10-26",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/7.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/61/91/8b619112-037f-cf92-6ea2-49b2c2e6da93/mzaf_15075202270114110481.plus.aac.p.m4a"
     },
     {
-      "track_id": -8,
-      "track_name": "Nubes de Bolsillo [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Nubes de Bolsillo",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/8.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/8",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 268284600,
+      "track_name": "...Baby One More Time",
+      "artist_name": "Britney Spears",
+      "answer_title": "...Baby One More Time",
+      "aliases": [
+        "baby one more time",
+        "hit me baby one more time"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/78/83/a3788355-9932-b0b0-8314-f0717a13b8a6/888880333476.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/baby-one-more-time/268284599?i=268284600&uo=4",
+      "genre": "Pop",
+      "release_date": "1998-09-29",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/8.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/2d/12/492d127a-ae83-a0cd-97b6-10d34d4a56f5/mzaf_694336938043858459.plus.aac.p.m4a"
     },
     {
-      "track_id": -9,
-      "track_name": "Tren de Cristal [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Tren de Cristal",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/9.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/9",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 283567164,
+      "track_name": "I Want It That Way",
+      "artist_name": "Backstreet Boys",
+      "answer_title": "I Want It That Way",
+      "aliases": [
+        "i want it that way"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5f/6b/e9/5f6be919-1b9e-30ef-45b7-cc27fc428fd5/012414167224.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/i-want-it-that-way/283567119?i=283567164&uo=4",
+      "genre": "Pop",
+      "release_date": "1999-04-12",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/9.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/cd/f8/12cdf81c-f174-cd45-9a56-9b2388df9e63/mzaf_2642298639219088626.plus.aac.p.m4a"
     },
     {
-      "track_id": -10,
-      "track_name": "Brújula de Sal [Sintética]",
-      "artist_name": "Ensamble Ficticio de Pruebas",
-      "answer_title": "Brújula de Sal",
-      "aliases": [],
-      "artwork_url": "https://heardle-seed.invalid/artwork/10.jpg",
-      "track_view_url": "https://heardle-seed.invalid/tracks/10",
-      "genre": "Sintético",
-      "release_date": "2000-01-01",
+      "track_id": 716602067,
+      "track_name": "Firework",
+      "artist_name": "Katy Perry",
+      "answer_title": "Firework",
+      "aliases": [
+        "firework"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/49/cb/ce/49cbce61-837c-00d4-8bca-09048f7133da/13UABIM57851.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/firework/716601749?i=716602067&uo=4",
+      "genre": "Pop",
+      "release_date": "2010-08-24",
       "explicit": false,
-      "preview_url": "https://synthetic-seed.invalid.apple.com/task-5/10.m4a"
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/d6/4f/ced64f1f-e337-c22c-2d50-ff8db94b751a/mzaf_1642858872167639890.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1193700767,
+      "track_name": "Shape of You",
+      "artist_name": "Ed Sheeran",
+      "answer_title": "Shape of You",
+      "aliases": [
+        "shape of you"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music111/v4/2d/1c/4f/2d1c4fd7-018c-0529-693b-c67fea53b698/190295851286.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/shape-of-you/1193700601?i=1193700767&uo=4",
+      "genre": "Pop",
+      "release_date": "2017-01-06",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cc/be/d1/ccbed15d-fec9-e47f-b110-947b068e1e82/mzaf_3029954038976757358.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1740212434,
+      "track_name": "Espresso",
+      "artist_name": "Sabrina Carpenter",
+      "answer_title": "Espresso",
+      "aliases": [
+        "espresso"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cb/64/8c/cb648cf7-e7bb-bd00-efe0-d744312c29a8/24UMGIM32304.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/espresso/1740212432?i=1740212434&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-04-11",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/1a/bd/e01abdbe-801d-25f1-4fe3-e3984abd56e9/mzaf_3058335916336746550.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1739659142,
+      "track_name": "BIRDS OF A FEATHER",
+      "artist_name": "Billie Eilish",
+      "answer_title": "BIRDS OF A FEATHER",
+      "aliases": [
+        "birds of a feather"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/birds-of-a-feather/1739659134?i=1739659142&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2024-05-17",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/31/d3/3431d34e-847f-5d66-df83-0bce688d997e/mzaf_18106743962423782018.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1724488124,
+      "track_name": "Beautiful Things",
+      "artist_name": "Benson Boone",
+      "answer_title": "Beautiful Things",
+      "aliases": [
+        "beautiful things"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/54/f4/92/54f49210-e260-b519-ebbd-f4f40ee710cd/054391342751.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/beautiful-things/1724488123?i=1724488124&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-01-18",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4d/d5/00/4dd5006f-ee02-c3f1-94db-0ed4b8dd68f1/mzaf_14250561294796027079.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1773452221,
+      "track_name": "APT.",
+      "artist_name": "ROSÉ & Bruno Mars",
+      "answer_title": "APT.",
+      "aliases": [
+        "apt"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/1a/7d/2d1a7d91-587e-0ceb-d434-327bd66d9e86/075679628312.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/apt/1773452219?i=1773452221&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-10-17",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/15/38/7a1538f3-f41a-a2eb-0f24-8eb6712ee043/mzaf_7740628412097685267.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1762656732,
+      "track_name": "Die With A Smile",
+      "artist_name": "Lady Gaga & Bruno Mars",
+      "answer_title": "Die With A Smile",
+      "aliases": [
+        "die with a smile"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/die-with-a-smile/1762656724?i=1762656732&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-08-16",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/6a/99/076a99ed-b946-431b-6f1f-54fa187ca5bd/mzaf_8102882277995122875.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1824324836,
+      "track_name": "Golden",
+      "artist_name": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
+      "answer_title": "Golden",
+      "aliases": [
+        "golden"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/a4/1a/d4a41ad2-9737-89ef-6357-26c848177461/25UMGIM90866.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/golden/1824324832?i=1824324836&uo=4",
+      "genre": "K-pop",
+      "release_date": "2025-06-19",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2d/6d/35/2d6d35ee-c766-a96f-8b20-5ac7b714a7b1/mzaf_9531979540111614014.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1793663645,
+      "track_name": "Ordinary",
+      "artist_name": "Alex Warren",
+      "answer_title": "Ordinary",
+      "aliases": [
+        "ordinary"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/78/fb/4678fb84-d19e-f11b-93ff-4dc17660bff8/075679619075.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/ordinary/1793663382?i=1793663645&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-09-26",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f4/2f/82/f42f82e5-e164-dd14-4f9a-2767d0215bae/mzaf_2512873933120069750.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1792667005,
+      "track_name": "Abracadabra",
+      "artist_name": "Lady Gaga",
+      "answer_title": "Abracadabra",
+      "aliases": [
+        "abracadabra"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/11/d1/be11d187-1aeb-99f3-01c5-597ed65cdb6a/25UMGIM07433.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/abracadabra/1792666546?i=1792667005&uo=4",
+      "genre": "Pop",
+      "release_date": "2025-02-03",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7f/f0/f5/7ff0f508-1e7a-fefc-0c78-5bd659286525/mzaf_16241395143868251571.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1838810951,
+      "track_name": "The Fate of Ophelia",
+      "artist_name": "Taylor Swift",
+      "answer_title": "The Fate of Ophelia",
+      "aliases": [
+        "the fate of ophelia"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/58/8f/a9/588fa9a2-7cc5-f02c-9ce6-c986e0dc1c15/25UM1IM19577.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/the-fate-of-ophelia/1838810949?i=1838810951&uo=4",
+      "genre": "Pop",
+      "release_date": "2025-10-03",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/ca/29/58ca29ec-4854-b775-438c-a0020ac521ac/mzaf_9238080333727224352.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1889992113,
+      "track_name": "drop dead",
+      "artist_name": "Olivia Rodrigo",
+      "answer_title": "drop dead",
+      "aliases": [
+        "drop dead"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/drop-dead/1889992111?i=1889992113&uo=4",
+      "genre": "Pop",
+      "release_date": "2026-04-16",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/89/57/ad/8957adf6-1862-4e4e-bcb5-810d6cf79cc4/mzaf_7752581374620577831.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1887155574,
+      "track_name": "SWIM",
+      "artist_name": "BTS",
+      "answer_title": "SWIM",
+      "aliases": [
+        "swim"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/6a/79/436a7932-7dd0-6493-1143-09c1f3da4359/198704935459_Cover.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/swim/1887155571?i=1887155574&uo=4",
+      "genre": "Pop",
+      "release_date": "2026-03-20",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2d/15/ca/2d15ca2c-eaf2-d4be-7be1-e7ce6efba174/mzaf_4012011415689762219.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1869157139,
+      "track_name": "I Just Might",
+      "artist_name": "Bruno Mars",
+      "answer_title": "I Just Might",
+      "aliases": [
+        "i just might"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1c/14/0e/1c140ef6-b94a-1207-77d8-f0c94075bd8e/075679591296.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/i-just-might/1869157136?i=1869157139&uo=4",
+      "genre": "Pop",
+      "release_date": "2026-01-09",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/66/6f/8b666f0e-00e2-6367-2663-08ccf950e112/mzaf_1998731283161805191.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1538003843,
+      "track_name": "Levitating",
+      "artist_name": "Dua Lipa",
+      "answer_title": "Levitating",
+      "aliases": [
+        "levitating"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/levitating/1538003494?i=1538003843&uo=4",
+      "genre": "Pop",
+      "release_date": "2020-03-27",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/dc/4d/59dc4dda-93ff-8f1c-c536-f005f6ea6af5/mzaf_3066686759813252385.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1560735548,
+      "track_name": "deja vu",
+      "artist_name": "Olivia Rodrigo",
+      "answer_title": "deja vu",
+      "aliases": [
+        "deja vu"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/33/fd/32/33fd32b1-0e43-9b4a-8ed6-19643f23544e/21UMGIM26092.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/deja-vu/1560735414?i=1560735548&uo=4",
+      "genre": "Pop",
+      "release_date": "2021-04-01",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/53/ac/c8/53acc8bb-266e-865a-5804-858054ff4bfb/mzaf_13996660059668824829.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 251948354,
+      "track_name": "Toxic",
+      "artist_name": "Britney Spears",
+      "answer_title": "Toxic",
+      "aliases": [
+        "toxic"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/38/8b/7a/388b7a8f-10ff-a4e0-7624-65e29ac6a793/828765374828.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/toxic/251947909?i=251948354&uo=4",
+      "genre": "Pop",
+      "release_date": "2003-11-15",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/c4/7f/aec47f56-842d-49b4-558b-7a7523fd6728/mzaf_6693111381462300599.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 315025823,
+      "track_name": "Complicated",
+      "artist_name": "Avril Lavigne",
+      "answer_title": "Complicated",
+      "aliases": [
+        "complicated"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/32/2c/f3/322cf324-9ea1-3962-865a-f4f9bf83764d/888880191069.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/complicated/315025768?i=315025823&uo=4",
+      "genre": "Pop",
+      "release_date": "2002-03-11",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/82/55/d58255cd-4bd1-c339-1584-591e9d1305ee/mzaf_14546367220838781682.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 135149703,
+      "track_name": "Crazy",
+      "artist_name": "Gnarls Barkley",
+      "answer_title": "Crazy",
+      "aliases": [
+        "crazy"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a0/93/59/a0935986-ed14-3479-f9d3-cc6919617441/mzi.mpftbhby.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/crazy/135149731?i=135149703&uo=4",
+      "genre": "Rock",
+      "release_date": "2005-01-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/02/e4/be02e45d-e81a-09e8-4615-9e0f7cfe5ca7/mzaf_12139023665337301104.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1834061051,
+      "track_name": "Tema De Pokémon",
+      "artist_name": "Pokémon",
+      "answer_title": "Tema De Pokémon",
+      "aliases": [
+        "tema de pokemon",
+        "tema de pokemon atrapalos ya",
+        "atrapalos ya",
+        "pokemon theme"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/86/26/87/8626873d-fa98-3b8b-a779-cdadea3007fa/8721215934684.png/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/tema-de-pok%C3%A9mon/1834061049?i=1834061051&uo=4",
+      "genre": "Bandas sonoras",
+      "release_date": "2000-06-27",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3f/b4/44/3fb44450-2bf6-85b9-c830-1b8329df6003/mzaf_3141647221810351452.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440818672,
+      "track_name": "Team",
+      "artist_name": "Lorde",
+      "answer_title": "Team",
+      "aliases": [
+        "team"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/96/a5/09/96a50916-169b-724c-b722-b8c474406352/13UAAIM68691.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/team/1440818584?i=1440818672&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2013-09-13",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/74/c2/46/74c24675-7cdd-d09e-b39c-223a2881686d/mzaf_13266583961202843842.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1817217220,
+      "track_name": "La Tortura (feat. Alejandro Sanz)",
+      "artist_name": "Shakira",
+      "answer_title": "La Tortura",
+      "aliases": [
+        "la tortura",
+        "la tortura feat alejandro sanz"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6f/18/1d/6f181d45-8041-cbdc-2c79-bc7374d01207/196872648560.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/la-tortura-feat-alejandro-sanz/1817217210?i=1817217220&uo=4",
+      "genre": "Pop en español",
+      "release_date": "2005-04-12",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/75/e3/97/75e39742-b8e3-3616-7a14-9d6a71f8eae1/mzaf_1115289710187553590.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1817217063,
+      "track_name": "Hips Don't Lie (feat. Wyclef Jean)",
+      "artist_name": "Shakira",
+      "answer_title": "Hips Don't Lie",
+      "aliases": [
+        "hips dont lie",
+        "hips dont lie feat wyclef jean"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0d/b5/8a/0db58a8b-7b17-dd53-3464-116a415d0f49/196872648836.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/hips-dont-lie-feat-wyclef-jean/1817217057?i=1817217063&uo=4",
+      "genre": "Pop en español",
+      "release_date": "2005-11-28",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ac/c7/61/acc7619f-c1e3-e0a5-df9b-0329a35af062/mzaf_13106936727189536738.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1443206642,
+      "track_name": "Bailando (feat. Descemer Bueno & Gente de Zona) [Spanish Version]",
+      "artist_name": "Enrique Iglesias",
+      "answer_title": "Bailando [Spanish Version]",
+      "aliases": [
+        "bailando spanish version",
+        "bailando feat descemer bueno gente de zona spanish version",
+        "bailando"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/78/24/ef/7824ef28-730b-6f71-12b2-0d9ec420f83d/00602537854080.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/bailando-feat-descemer-bueno-gente-de-zona-spanish-version/1443206473?i=1443206642&uo=4",
+      "genre": "Pop en español",
+      "release_date": "2014-03-14",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/09/fd/74/09fd743c-4123-b5a7-a581-e91fb4ff12cb/mzaf_2340410237479838347.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1444327839,
+      "track_name": "Mi Gente",
+      "artist_name": "J Balvin & Willy William",
+      "answer_title": "Mi Gente",
+      "aliases": [
+        "mi gente"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/64/c1/30/64c1308e-c891-6492-12d2-292c73257047/17UM1IM08035.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/mi-gente/1444327818?i=1444327839&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2017-06-29",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/ee/fa/00eefa5b-cd0c-dacf-28b7-78729a53aad5/mzaf_8632100420690904949.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 192821659,
+      "track_name": "Livin' la Vida Loca",
+      "artist_name": "Ricky Martin",
+      "answer_title": "Livin' la Vida Loca",
+      "aliases": [
+        "livin la vida loca"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ab/3c/ed/ab3cedd0-03a6-0802-ec42-2f48c4eb118c/074646989128.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/livin-la-vida-loca/192821565?i=192821659&uo=4",
+      "genre": "Pop",
+      "release_date": "1999-03-27",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/a7/cb/08a7cb6d-0618-3c01-6b80-2b92aaca7406/mzaf_15654413058067067771.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 671129674,
+      "track_name": "Ahora Te Puedes Marchar",
+      "artist_name": "Luis Miguel",
+      "answer_title": "Ahora Te Puedes Marchar",
+      "aliases": [
+        "ahora te puedes marchar"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d9/58/af/d958afe4-2f9c-cf24-4070-37fc970061ce/825646432202.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/ahora-te-puedes-marchar/671129332?i=671129674&uo=4",
+      "genre": "Música latina",
+      "release_date": "1987-01-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/88/90/58/88905885-4c88-b640-ac23-a233e7a8aaf1/mzaf_3278162798284304367.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1787023936,
+      "track_name": "DtMF",
+      "artist_name": "Bad Bunny",
+      "answer_title": "DtMF",
+      "aliases": [
+        "dtmf",
+        "debi tirar mas fotos"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/5e/7e/905e7ed5-a8fa-a8f3-cd06-0028fdf3afaa/199066342442.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/dtmf/1787022393?i=1787023936&uo=4",
+      "genre": "Música latina",
+      "release_date": "2025-01-05",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/ea/9c/d9ea9c1c-4b31-c448-0882-f9bae822e1fd/mzaf_3206041669449949150.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1787022572,
+      "track_name": "NUEVAYoL",
+      "artist_name": "Bad Bunny",
+      "answer_title": "NUEVAYoL",
+      "aliases": [
+        "nuevayol"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/5e/7e/905e7ed5-a8fa-a8f3-cd06-0028fdf3afaa/199066342442.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/nuevayol/1787022393?i=1787022572&uo=4",
+      "genre": "Música latina",
+      "release_date": "2025-01-05",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/97/55/2e97555a-1ed3-9e07-de57-07e1213186c9/mzaf_7594924455925081680.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1752031539,
+      "track_name": "Si Antes Te Hubiera Conocido",
+      "artist_name": "KAROL G",
+      "answer_title": "Si Antes Te Hubiera Conocido",
+      "aliases": [
+        "si antes te hubiera conocido"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a0/60/94/a060947c-54d8-0fad-c558-eed12600224c/24UMGIM62705.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/si-antes-te-hubiera-conocido/1752031533?i=1752031539&uo=4",
+      "genre": "Música latina",
+      "release_date": "2024-06-21",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/07/33/0f0733c9-76b3-39f9-9115-9031acd75839/mzaf_249954100848422596.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1710860382,
+      "track_name": "Igual Que Un Ángel",
+      "artist_name": "Kali Uchis & Peso Pluma",
+      "answer_title": "Igual Que Un Ángel",
+      "aliases": [
+        "igual que un angel"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/81/0e/1b/810e1b43-d66f-5ea3-4ab7-3e102193eec2/23UM1IM14782.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/igual-que-un-%C3%A1ngel/1710860376?i=1710860382&uo=4",
+      "genre": "Música latina",
+      "release_date": "2024-01-12",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a7/8e/4a/a78e4abb-c4f0-6579-8bce-5de371598b5f/mzaf_13637243582627005149.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1811464273,
+      "track_name": "Gabriela",
+      "artist_name": "KATSEYE",
+      "answer_title": "Gabriela",
+      "aliases": [
+        "gabriela"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ad/92/ca/ad92ca90-90f5-eb46-7a56-e7b6b88584f7/25UMGIM37394.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/gabriela/1811464270?i=1811464273&uo=4",
+      "genre": "Pop",
+      "release_date": "2025-06-26",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/3a/44/c33a44ef-2b2f-3f03-02c9-dd2baa171e5e/mzaf_16705641561621535907.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1597016227,
+      "track_name": "Butter",
+      "artist_name": "BTS",
+      "answer_title": "Butter",
+      "aliases": [
+        "butter"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/41/c8/dc/41c8dcd8-f883-adde-c762-dc49383b6b58/196006720476_Cover.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/butter/1597015985?i=1597016227&uo=4",
+      "genre": "K-pop",
+      "release_date": "2021-05-21",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/fd/16/2a/fd162abd-e7bb-2dda-0966-802045d9e6b5/mzaf_16580954066183351090.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1632448108,
+      "track_name": "End of Beginning",
+      "artist_name": "Djo",
+      "answer_title": "End of Beginning",
+      "aliases": [
+        "end of beginning"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9d/58/bb/9d58bb3a-c6b5-4c3d-fbba-50872d2712f4/5056494917336.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/end-of-beginning/1632447652?i=1632448108&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2024-03-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/81/10/38811007-ad71-7ca0-bb8c-fd26a0290add/mzaf_5172426609768569448.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1787022842,
+      "track_name": "BAILE INoLVIDABLE",
+      "artist_name": "Bad Bunny",
+      "answer_title": "BAILE INoLVIDABLE",
+      "aliases": [
+        "baile inolvidable"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/5e/7e/905e7ed5-a8fa-a8f3-cd06-0028fdf3afaa/199066342442.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/baile-inolvidable/1787022393?i=1787022842&uo=4",
+      "genre": "Música latina",
+      "release_date": "2025-01-05",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/ea/38/3aea38e3-106b-db96-7beb-5d2bc02bdf70/mzaf_17568275540135957611.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 6768469976,
+      "track_name": "Dai Dai",
+      "artist_name": "Shakira & Burna Boy",
+      "answer_title": "Dai Dai",
+      "aliases": [
+        "dai dai"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/61/49/8d/61498ded-f0dc-227d-cd1d-2051b5d9f195/196874328590.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/dai-dai/6768469975?i=6768469976&uo=4",
+      "genre": "Pop",
+      "release_date": "2026-05-14",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/56/7a/bc/567abc01-853d-946a-a47d-e75cb69b5b13/mzaf_345300859410957179.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 585972803,
+      "track_name": "All I Want for Christmas Is You",
+      "artist_name": "Mariah Carey",
+      "answer_title": "All I Want for Christmas Is You",
+      "aliases": [
+        "all i want for christmas is you"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/all-i-want-for-christmas-is-you/585972750?i=585972803&uo=4",
+      "genre": "Navidad: Pop",
+      "release_date": "1994-10-28",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/df/93/49/df93491d-65a6-bb2d-eb03-9ad3b3d62438/mzaf_10792594730801509593.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1619425410,
+      "track_name": "PROVENZA",
+      "artist_name": "KAROL G",
+      "answer_title": "PROVENZA",
+      "aliases": [
+        "provenza"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4b/91/32/4b91325f-a1ae-05d8-523d-011549d20a42/22UMGIM40133.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/provenza/1619425403?i=1619425410&uo=4",
+      "genre": "Urbano latino",
+      "release_date": "2022-04-21",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c8/02/c7/c802c7f5-6700-8d24-b429-a2ad609d3a4a/mzaf_16971361264385394488.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1596868387,
+      "track_name": "Todo De Ti",
+      "artist_name": "Rauw Alejandro",
+      "answer_title": "Todo De Ti",
+      "aliases": [
+        "todo de ti"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/58/13/c3/5813c326-a7fa-f792-77e1-8310d9c80742/886449738724.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/todo-de-ti/1596868386?i=1596868387&uo=4",
+      "genre": "Urbano latino",
+      "release_date": "2021-05-20",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/61/e3/ea/61e3ea12-23bd-4299-7e2e-602f8c1c8408/mzaf_9868546633230407766.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 251197279,
+      "track_name": "Andar Conmigo",
+      "artist_name": "Julieta Venegas",
+      "answer_title": "Andar Conmigo",
+      "aliases": [
+        "andar conmigo"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/41/ec/dd/41ecddff-a8e2-6ce2-5c4a-60ee909e65ea/mzi.ajqhjytq.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/andar-conmigo/251197275?i=251197279&uo=4",
+      "genre": "Pop en español",
+      "release_date": "2003-11-18",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/b5/e6/2bb5e6a9-9220-77fe-3e5b-a4f1e9758efa/mzaf_13956117157476340570.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1443530031,
+      "track_name": "Rosa Pastel",
+      "artist_name": "Belanova",
+      "answer_title": "Rosa Pastel",
+      "aliases": [
+        "rosa pastel"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/47/33/9a/47339ae3-67ad-96c1-7410-311c89343eb0/06UMGIM53035.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/rosa-pastel/1443529658?i=1443530031&uo=4",
+      "genre": "Músicas del mundo",
+      "release_date": "2005-01-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c0/34/6b/c0346bc5-198f-dd27-8cf6-5fe04c8e573b/mzaf_3163530821038042552.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 6781023657,
+      "track_name": "Bohemian Rhapsody",
+      "artist_name": "Queen",
+      "answer_title": "Bohemian Rhapsody",
+      "aliases": [
+        "bohemian rhapsody"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/dd/86/92/dd86925d-484d-8ee7-3985-ef3264214269/602527644264.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/bohemian-rhapsody/6781023399?i=6781023657&uo=4",
+      "genre": "Rock",
+      "release_date": "1975-10-31",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/4e/34/bb4e34c4-4ab4-3e20-f540-ab21d4ffaeec/mzaf_4435862130650849095.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1122773680,
+      "track_name": "Viva La Vida",
+      "artist_name": "Coldplay",
+      "answer_title": "Viva La Vida",
+      "aliases": [
+        "viva la vida"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/viva-la-vida/1122773394?i=1122773680&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2008-05-25",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440783625,
+      "track_name": "Smells Like Teen Spirit",
+      "artist_name": "Nirvana",
+      "answer_title": "Smells Like Teen Spirit",
+      "aliases": [
+        "smells like teen spirit"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/95/fd/b9/95fdb9b2-6d2b-92a6-97f2-51c1a6d77f1a/00602527874609.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/smells-like-teen-spirit/1440783617?i=1440783625&uo=4",
+      "genre": "Rock",
+      "release_date": "1991-09-10",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/65/49/4e/65494e02-b6d3-26d8-6b0c-9bd98dcf4d5d/mzaf_7665413316386155700.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1533513537,
+      "track_name": "Seven Nation Army",
+      "artist_name": "The White Stripes",
+      "answer_title": "Seven Nation Army",
+      "aliases": [
+        "seven nation army"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/07/25/09/0725098a-09f4-f240-e551-94384a590371/886448799009.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/seven-nation-army/1533513536?i=1533513537&uo=4",
+      "genre": "Rock",
+      "release_date": "2003-02-17",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 590431785,
+      "track_name": "In the End",
+      "artist_name": "LINKIN PARK",
+      "answer_title": "In the End",
+      "aliases": [
+        "in the end"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/53/a7/7f/53a77fab-c54c-a57b-8130-248fc12d0c80/093624948995.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/in-the-end/590431776?i=590431785&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2000-10-24",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/33/34/d933341d-ba95-dc3b-11a3-34d6632dd62e/mzaf_10942671303595386057.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 321882958,
+      "track_name": "De Música Ligera",
+      "artist_name": "Soda Stereo",
+      "answer_title": "De Música Ligera",
+      "aliases": [
+        "de musica ligera"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/18/68/601868f7-68ba-9416-af42-b26b2f68035f/mzi.qyqtvoxs.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/de-m%C3%BAsica-ligera/321882757?i=321882958&uo=4",
+      "genre": "Alternativa y rock en español",
+      "release_date": "1990-08-07",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/6e/1a/956e1a22-49ff-3714-b5b9-c0e93be9e977/mzaf_4047724057514631474.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1766137051,
+      "track_name": "The Emptiness Machine",
+      "artist_name": "LINKIN PARK",
+      "answer_title": "The Emptiness Machine",
+      "aliases": [
+        "the emptiness machine"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/21/cf/6921cff3-7074-118a-ece2-4012450e6c75/093624839811.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/the-emptiness-machine/1766137049?i=1766137051&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2024-09-07",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bd/1d/f2/bd1df25b-15dd-f4e0-e483-3d775378f1f1/mzaf_8835860755338465304.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1786481197,
+      "track_name": "back to friends",
+      "artist_name": "sombr",
+      "answer_title": "back to friends",
+      "aliases": [
+        "back to friends"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/d5/ad/5dd5ad1b-fabf-9218-77f0-3adbfd5328ac/054391237118.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/back-to-friends/1786481196?i=1786481197&uo=4",
+      "genre": "Rock indie",
+      "release_date": "2024-12-27",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/63/7d/d7637dec-cf2d-1455-3398-f1a6340359d0/mzaf_88927986796632454.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 604800419,
+      "track_name": "The Only Exception",
+      "artist_name": "Paramore",
+      "answer_title": "The Only Exception",
+      "aliases": [
+        "the only exception"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/42/48/29/424829a6-42fe-77e7-770e-a760f54ec3de/dj.qnyuzqoy.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/the-only-exception/604800411?i=604800419&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2009-09-29",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/e7/01/87e70139-c81e-19d6-4925-c76ba9b463b4/mzaf_12896696086532100140.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 205385055,
+      "track_name": "Afuera",
+      "artist_name": "Caifanes",
+      "answer_title": "Afuera",
+      "aliases": [
+        "afuera"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/a9/d2/d2/a9d2d2cd-1be4-f8b0-574d-cd994aedd277/dj.yduzfbus.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/afuera/205385037?i=205385055&uo=4",
+      "genre": "Alternativa y rock en español",
+      "release_date": "1994-06-28",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/4e/b7/1a4eb710-3341-49c3-a3dc-2b437ed0f38f/mzaf_6533915292203955276.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 721632344,
+      "track_name": "Lamento Boliviano",
+      "artist_name": "Los Enanitos Verdes",
+      "answer_title": "Lamento Boliviano",
+      "aliases": [
+        "lamento boliviano"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e5/64/3c/e5643c58-0281-6735-74af-a53b8dfda4ec/00724382987055.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/lamento-boliviano/721632150?i=721632344&uo=4",
+      "genre": "Alternativa y rock en español",
+      "release_date": "1994-08-15",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/25/33/09/253309cf-4434-0905-483e-52f67120b5ad/mzaf_9633548213304352904.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 251127052,
+      "track_name": "505",
+      "artist_name": "Arctic Monkeys",
+      "answer_title": "505",
+      "aliases": [
+        "505",
+        "five oh five",
+        "five zero five"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1f/46/84/1f468438-c8ff-6c7c-d790-7d9ad31a55b6/dj.ofwxjvjm.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/505/251126923?i=251127052&uo=4",
+      "genre": "Alternativa",
+      "release_date": "2007-04-20",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/69/9b/e5699b1f-19bb-1e1b-ccd7-f8e5113edd5a/mzaf_11259426210084492241.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1526194192,
+      "track_name": "Mr. Brightside",
+      "artist_name": "The Killers",
+      "answer_title": "Mr. Brightside",
+      "aliases": [
+        "mr brightside"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/1a/5a/071a5aee-6e42-060c-35b9-6a6e45b9ea59/06UMGIM10441.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/mr-brightside/1526194184?i=1526194192&uo=4",
+      "genre": "Rock",
+      "release_date": "2003-09-29",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/17/4e/5b174e80-1047-7214-1077-d822ba1f9520/mzaf_5975692497663881329.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1097862845,
+      "track_name": "Fake Plastic Trees",
+      "artist_name": "Radiohead",
+      "answer_title": "Fake Plastic Trees",
+      "aliases": [
+        "fake plastic trees"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/1b/a9/5c/1ba95cac-b245-d386-63fb-6b857aa9dce8/634904078065.png/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/fake-plastic-trees/1097862703?i=1097862845&uo=4",
+      "genre": "Alternativa",
+      "release_date": "1995-03-08",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/c2/e6/a8c2e649-2a9d-8c7c-060b-7aced7644752/mzaf_7424058486766692978.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 926479724,
+      "track_name": "Chala Head Chala (Opening D.B.Z. Versión Clásica)",
+      "artist_name": "Ricardo Silva",
+      "answer_title": "Chala Head Chala (Opening D.B.Z. Versión Clásica)",
+      "aliases": [
+        "chala head chala opening d b z version clasica",
+        "chala head chala"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/fa/74/9d/fa749ddf-c55d-7c6d-9712-7b2f34cc7553/7509848802720.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/chala-head-chala-opening-d-b-z-versi%C3%B3n-cl%C3%A1sica/926479608?i=926479724&uo=4",
+      "genre": "Música para niños",
+      "release_date": "2013-06-24",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c9/78/b4/c978b40f-8b38-8dee-0386-f1412c80e95f/mzaf_17867842765438920817.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440820267,
+      "track_name": "Dancing Queen",
+      "artist_name": "ABBA",
+      "answer_title": "Dancing Queen",
+      "aliases": [
+        "dancing queen"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/69/4d/b4/694db440-1fdd-0112-16a0-ae501501cb32/14UMGIM07610.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/dancing-queen/1440820126?i=1440820267&uo=4",
+      "genre": "Pop",
+      "release_date": "1976-10-11",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/9d/e3/d29de3af-c080-8558-6c41-823b9ab5bb6b/mzaf_18371402234402526781.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 655262184,
+      "track_name": "Billie Jean",
+      "artist_name": "Michael Jackson",
+      "answer_title": "Billie Jean",
+      "aliases": [
+        "billie jean"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/af/03/0c/af030ca9-b771-5e45-85f8-a501d689c552/MichaelJackson_Thriller_G0100017010721_F_001_1400x1400RGB.jpeg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/billie-jean/655260476?i=655262184&uo=4",
+      "genre": "Pop",
+      "release_date": "1982-11-29",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/ed/81/67ed8159-b907-58ca-5d12-cb9438763271/mzaf_429160696649267640.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 380907765,
+      "track_name": "Take On Me",
+      "artist_name": "a-ha",
+      "answer_title": "Take On Me",
+      "aliases": [
+        "take on me"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/c6/e1/c8/mzi.ixgzfcmc.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/take-on-me/380907762?i=380907765&uo=4",
+      "genre": "Pop",
+      "release_date": "1985-06-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f2/03/4f/f2034f41-707f-7111-bc63-e5d3cf7f2240/mzaf_17215043934336702540.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1582664367,
+      "track_name": "Wannabe",
+      "artist_name": "Spice Girls",
+      "answer_title": "Wannabe",
+      "aliases": [
+        "wannabe"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/01/05/18/0105189c-9608-fb39-975c-a4dbc066da7e/21UMGIM57237.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/wannabe/1582664359?i=1582664367&uo=4",
+      "genre": "Pop",
+      "release_date": "1996-06-26",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/07/de/d907de57-4278-6d01-bf79-12591cbc4b5f/mzaf_17810630535208521925.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1445668462,
+      "track_name": "Stayin' Alive (From \"Saturday Night Fever\" Soundtrack)",
+      "artist_name": "Bee Gees",
+      "answer_title": "Stayin' Alive (From \"Saturday Night Fever\" Soundtrack)",
+      "aliases": [
+        "stayin alive from saturday night fever soundtrack",
+        "stayin alive"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/74/c1/73/74c17380-b75d-4d74-31d8-99f8e8b20c36/17UM1IM27905.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/stayin-alive-from-saturday-night-fever-soundtrack/1445668458?i=1445668462&uo=4",
+      "genre": "Pop",
+      "release_date": "1977-11-15",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/72/f8/ca/72f8ca41-e760-6fb4-009d-a8b2b6b287bb/mzaf_18123089491337557034.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1443920952,
+      "track_name": "Murder On The Dancefloor",
+      "artist_name": "Sophie Ellis-Bextor",
+      "answer_title": "Murder On The Dancefloor",
+      "aliases": [
+        "murder on the dancefloor"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e2/61/b5/e261b55f-f67e-bfb6-7436-6a0069569b42/06UMGIM30293.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/murder-on-the-dancefloor/1443920798?i=1443920952&uo=4",
+      "genre": "Pop",
+      "release_date": "2001-09-03",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/08/8d/df/088ddfc3-3c27-1f98-e8c0-783e041e0e67/mzaf_8704618610008342396.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1441164589,
+      "track_name": "Here Comes the Sun",
+      "artist_name": "The Beatles",
+      "answer_title": "Here Comes the Sun",
+      "aliases": [
+        "here comes the sun"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/df/db/61/dfdb615d-47f8-06e9-9533-b96daccc029f/18UMGIM31076.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/here-comes-the-sun/1441164426?i=1441164589&uo=4",
+      "genre": "Rock",
+      "release_date": "1969-09-26",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/7d/83/cd7d834f-34bf-7be0-1647-0fb0920d25a7/mzaf_5281747653026802926.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1771348671,
+      "track_name": "La Vida Es Un Carnaval",
+      "artist_name": "Celia Cruz",
+      "answer_title": "La Vida Es Un Carnaval",
+      "aliases": [
+        "la vida es un carnaval"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f7/8e/33/f78e3398-f146-8572-8296-cd6c870d803a/06UMGIM04164.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/la-vida-es-un-carnaval/1771348374?i=1771348671&uo=4",
+      "genre": "Música latina",
+      "release_date": "1998-01-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/cd/80/12cd8021-dbff-95f5-6d8f-394e8bc746da/mzaf_3413463775790386905.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 404411106,
+      "track_name": "Querida",
+      "artist_name": "Juan Gabriel",
+      "answer_title": "Querida",
+      "aliases": [
+        "querida"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ea/12/ef/ea12ef81-abab-1e68-f54f-3187d6d37c4d/743213211923.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/querida/404411092?i=404411106&uo=4",
+      "genre": "Pop en español",
+      "release_date": "1972-01-01",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/56/24/a4/5624a4a6-69f9-7b4a-a7f0-7540739d3b96/mzaf_8741394133806100989.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1489663088,
+      "track_name": "Como La Flor (Remastered)",
+      "artist_name": "Selena",
+      "answer_title": "Como La Flor",
+      "aliases": [
+        "como la flor",
+        "como la flor remastered"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ce/c9/32/cec93269-7447-3b2b-57ae-1186f5b1845d/19UM1IM02213.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/como-la-flor-remastered/1489662708?i=1489663088&uo=4",
+      "genre": "Pop en español",
+      "release_date": "1992-05-06",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/6f/f0/0c6ff002-e788-124e-a113-1d19803f6026/mzaf_4913928947280414391.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440861294,
+      "track_name": "Mamma Mia",
+      "artist_name": "ABBA",
+      "answer_title": "Mamma Mia",
+      "aliases": [
+        "mamma mia"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8a/5d/a4/8a5da415-562c-c7f3-0801-2bd251947ac3/14UMGIM07609.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/mamma-mia/1440861160?i=1440861294&uo=4",
+      "genre": "Pop",
+      "release_date": "1975-04-21",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b6/11/b6/b611b634-d2ea-3413-19be-b3c19daddfe5/mzaf_11228048896593074702.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 594061856,
+      "track_name": "Dreams",
+      "artist_name": "Fleetwood Mac",
+      "answer_title": "Dreams",
+      "aliases": [
+        "dreams"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/dreams/594061854?i=594061856&uo=4",
+      "genre": "Rock",
+      "release_date": "1977-02-04",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/37/e7/d437e72a-c41b-332c-f196-bee295a9d673/mzaf_11574904347171701919.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1163449957,
+      "track_name": "Kiss Me",
+      "artist_name": "Sixpence None the Richer",
+      "answer_title": "Kiss Me",
+      "aliases": [
+        "kiss me"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0f/6b/92/0f6b92f7-52e1-67e4-6a7b-7196ef793cdc/080688551261.png/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/kiss-me/1163449953?i=1163449957&uo=4",
+      "genre": "Pop/Rock",
+      "release_date": "1997-11-22",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9c/14/fa/9c14fa90-5b98-982a-e2eb-a00e31bde9af/mzaf_16540927855779457207.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 73273491,
+      "track_name": "Believe",
+      "artist_name": "Cher",
+      "answer_title": "Believe",
+      "aliases": [
+        "believe"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/bb/90/f3/bb90f392-b78d-f180-ba6b-f04d2d1e62fd/s05.kfnyrece.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/believe/73273758?i=73273491&uo=4",
+      "genre": "Pop",
+      "release_date": "1998-10-19",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/52/d8/9c52d83d-242e-abc4-68fc-273eeb8f0358/mzaf_10714034642820090237.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 422304322,
+      "track_name": "Smooth (feat. Rob Thomas)",
+      "artist_name": "Santana",
+      "answer_title": "Smooth",
+      "aliases": [
+        "smooth",
+        "smooth feat rob thomas"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/01/92/54/01925488-5c52-5678-669a-31981720bd89/mzi.wribdfkf.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/smooth-feat-rob-thomas/422304289?i=422304322&uo=4",
+      "genre": "Rock",
+      "release_date": "1999-06-15",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/5d/f1/935df179-e85c-bc77-d212-2f84ef2bbebd/mzaf_6390408337088303932.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1444221569,
+      "track_name": "Lose Yourself",
+      "artist_name": "Eminem",
+      "answer_title": "Lose Yourself",
+      "aliases": [
+        "lose yourself"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/88/8e/5d/888e5d4e-a2a4-aa18-3f5f-e259f0bb8a49/00606949350826.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/lose-yourself/1444221563?i=1444221569&uo=4",
+      "genre": "Hip-Hop/Rap",
+      "release_date": "2002-10-28",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/33/83/bd3383a0-28db-e228-7e91-2fc853a69f9b/mzaf_15595266726876786425.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 208624172,
+      "track_name": "Crazy In Love (feat. JAŸ-Z)",
+      "artist_name": "Beyoncé",
+      "answer_title": "Crazy In Love",
+      "aliases": [
+        "crazy in love",
+        "crazy in love feat jay z"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/68/02/bb680285-7ee1-da1e-ebb3-0da1631384be/dj.xjyntrqr.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/crazy-in-love-feat-ja%C3%BF-z/208624171?i=208624172&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2003-05-14",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ab/78/c7/ab78c7bb-f7ef-87df-850a-6616c100bf88/mzaf_7390835958438923576.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 386153478,
+      "track_name": "Yeah! (feat. Lil Jon & Ludacris)",
+      "artist_name": "USHER",
+      "answer_title": "Yeah!",
+      "aliases": [
+        "yeah",
+        "yeah feat lil jon ludacris"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/02/c6/e1/02c6e1cd-8d57-97b4-6ef1-77d2be004509/mzi.sjrqsmrq.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/yeah-feat-lil-jon-ludacris/386153476?i=386153478&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2004-01-10",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/52/3c/94523c88-f5f9-16f4-dbd7-f284ca168048/mzaf_7184891920196479048.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1781270323,
+      "track_name": "luther",
+      "artist_name": "Kendrick Lamar",
+      "answer_title": "luther",
+      "aliases": [
+        "luther"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/luther/1781270319?i=1781270323&uo=4",
+      "genre": "Hip-Hop/Rap",
+      "release_date": "2024-11-21",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/1d/98/e01d9881-0953-f0ed-b03d-3a4bd6f3c769/mzaf_8283505998481315852.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1744776167,
+      "track_name": "Not Like Us",
+      "artist_name": "Kendrick Lamar",
+      "answer_title": "Not Like Us",
+      "aliases": [
+        "not like us"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d0/ef/b6/d0efb685-73be-fdee-58c9-be655f4cd4fd/24UMGIM51924.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/not-like-us/1744776162?i=1744776167&uo=4",
+      "genre": "Hip-Hop/Rap",
+      "release_date": "2024-05-04",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/f8/f8/96f8f80b-dbb5-f2ca-714e-9c39d5dc6846/mzaf_4599292728755362943.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1770380890,
+      "track_name": "Timeless",
+      "artist_name": "The Weeknd & Playboi Carti",
+      "answer_title": "Timeless",
+      "aliases": [
+        "timeless"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/40/77/cb/4077cbd1-b6a0-d8df-b9d3-e9a339dbc0ea/24UM1IM04061.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/timeless/1770380869?i=1770380890&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2024-09-27",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/db/c6/93/dbc693bf-4fc0-bd9a-ce1a-e12275b55cbf/mzaf_4944585302837006457.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1657869492,
+      "track_name": "Snooze",
+      "artist_name": "SZA",
+      "answer_title": "Snooze",
+      "aliases": [
+        "snooze"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/bd/3b/a9/bd3ba9fb-9609-144f-bcfe-ead67b5f6ab3/196589564931.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/snooze/1657869377?i=1657869492&uo=4",
+      "genre": "R&B/Soul",
+      "release_date": "2022-12-08",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5c/a7/8e/5ca78e4e-245f-5021-858c-45a8057eb296/mzaf_4277583948632043282.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440861225,
+      "track_name": "The Way (feat. Mac Miller)",
+      "artist_name": "Ariana Grande",
+      "answer_title": "The Way",
+      "aliases": [
+        "the way",
+        "the way feat mac miller"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0a/19/23/0a19235d-8bcc-76d4-58ca-61a65d928587/13UAAIM68293.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/the-way-feat-mac-miller/1440860819?i=1440861225&uo=4",
+      "genre": "Pop",
+      "release_date": "2013-03-26",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/18/b8/8b/18b88b56-a599-4008-48b0-d23208039bb2/mzaf_69140473977489374.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1254572572,
+      "track_name": "See You Again (feat. Kali Uchis)",
+      "artist_name": "Tyler, The Creator",
+      "answer_title": "See You Again",
+      "aliases": [
+        "see you again",
+        "see you again feat kali uchis"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fd/fd/8c/fdfd8c26-b8f9-4768-41d3-b24773250c65/886446605814.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/see-you-again-feat-kali-uchis/1254572564?i=1254572572&uo=4",
+      "genre": "Hip-Hop/Rap",
+      "release_date": "2017-07-21",
+      "explicit": true,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/02/74/31027419-5368-a447-5fbd-d052d9d3cbc4/mzaf_11445750342311530033.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440895165,
+      "track_name": "Heartless",
+      "artist_name": "Kanye West",
+      "answer_title": "Heartless",
+      "aliases": [
+        "heartless"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fb/5c/f2/fb5cf235-2ae9-34c3-1ddb-ef896fb14175/16UMGIM58688.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/heartless/1440895024?i=1440895165&uo=4",
+      "genre": "Hip-Hop/Rap",
+      "release_date": "2008-11-04",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/aa/00/f0aa0003-42a5-b79e-d524-f40bcd55f0b8/mzaf_6312821299885041859.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 697195462,
+      "track_name": "One More Time",
+      "artist_name": "Daft Punk",
+      "answer_title": "One More Time",
+      "aliases": [
+        "one more time"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fd/4a/77/fd4a77db-0ebc-d043-41a2-f32fa1bb0fb4/dj.qrikkdwj.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/one-more-time/697194953?i=697195462&uo=4",
+      "genre": "Dance",
+      "release_date": "2000-11-30",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/93/d8/5d93d83f-ad1e-da4d-1d79-9937bdff24ec/mzaf_14396932211949300852.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1440872929,
+      "track_name": "Wake Me Up",
+      "artist_name": "Avicii",
+      "answer_title": "Wake Me Up",
+      "aliases": [
+        "wake me up"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/5b/1e/185b1ef5-5d97-19d8-aebf-8e29e41874ef/13UAAIM59255.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/wake-me-up/1440872730?i=1440872929&uo=4",
+      "genre": "House",
+      "release_date": "2013-06-17",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/1e/60/681e601f-e1f2-4ebb-37de-adf00bdf57b6/mzaf_8266263075137964740.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 726390516,
+      "track_name": "Titanium (feat. Sia)",
+      "artist_name": "David Guetta",
+      "answer_title": "Titanium",
+      "aliases": [
+        "titanium",
+        "titanium feat sia"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/f0/a4/2c/f0a42c10-829c-8b84-7ac2-271f45d4687e/dj.zykhivrk.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/titanium-feat-sia/726390068?i=726390516&uo=4",
+      "genre": "Dance",
+      "release_date": "2011-08-08",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/27/c2/c7/27c2c78c-318e-cd6c-deb4-ebcdfec2de24/mzaf_6964948339914536280.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1445144527,
+      "track_name": "Gangnam Style",
+      "artist_name": "PSY",
+      "answer_title": "Gangnam Style",
+      "aliases": [
+        "gangnam style",
+        "oppa gangnam style"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7c/52/87/7c5287bc-818f-55ed-e607-08b052963632/12UMGIM50914.rgb.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/gangnam-style/1445144506?i=1445144527&uo=4",
+      "genre": "Pop",
+      "release_date": "2012-07-15",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/53/c6/0053c6f7-6342-7a3d-37c5-60b896948bdb/mzaf_10727579274479911915.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1740405652,
+      "track_name": "Illusion",
+      "artist_name": "Dua Lipa",
+      "answer_title": "Illusion",
+      "aliases": [
+        "illusion"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c2/e2/da/c2e2daaa-8085-9526-be0a-da66e434db7d/5021732278241.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/illusion/1740405647?i=1740405652&uo=4",
+      "genre": "Pop",
+      "release_date": "2024-04-11",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/96/81/8c/96818cd4-a503-bff9-44b2-8d19fae7706f/mzaf_2896607292738307210.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1737218564,
+      "track_name": "I Don't Wanna Wait",
+      "artist_name": "David Guetta & OneRepublic",
+      "answer_title": "I Don't Wanna Wait",
+      "aliases": [
+        "i dont wanna wait"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/b6/16/25b61681-2645-e164-86f9-6817410f1987/5021732266897.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/i-dont-wanna-wait/1737218555?i=1737218564&uo=4",
+      "genre": "Dance",
+      "release_date": "2024-04-05",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/fe/ac/7efeacaf-c784-fa14-0fe2-47e10d539fce/mzaf_11010954265500932963.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1817499251,
+      "track_name": "Midnight Sun",
+      "artist_name": "Zara Larsson",
+      "answer_title": "Midnight Sun",
+      "aliases": [
+        "midnight sun"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fb/1d/2d/fb1d2d1c-0f79-53ad-ab9b-ac20918b5856/196873177199.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/midnight-sun/1817499239?i=1817499251&uo=4",
+      "genre": "Pop",
+      "release_date": "2025-06-13",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/59/bb/60/59bb60aa-1a0b-ff4c-3343-d7cb9e7d375a/mzaf_16759827430963483039.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 699632685,
+      "track_name": "Memories (feat. Kid Cudi)",
+      "artist_name": "David Guetta",
+      "answer_title": "Memories",
+      "aliases": [
+        "memories",
+        "memories feat kid cudi"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/cc/33/5e/cc335e46-8734-ae07-f489-e47290a11a3c/5099962654050.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/memories-feat-kid-cudi/699632265?i=699632685&uo=4",
+      "genre": "Dance",
+      "release_date": "2009-08-24",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/5b/45/815b4555-864c-1fe5-baea-f7c06bb6f52e/mzaf_8632776509444206302.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1694794890,
+      "track_name": "Lean On (feat. MØ & DJ Snake)",
+      "artist_name": "Major Lazer",
+      "answer_title": "Lean On",
+      "aliases": [
+        "lean on",
+        "lean on feat mø dj snake"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e7/cf/30/e7cf304c-a00e-085b-215c-994cc9839e45/653738275129_Cover.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/lean-on-feat-m%C3%B8-dj-snake/1694794889?i=1694794890&uo=4",
+      "genre": "Electrónica",
+      "release_date": "2015-03-02",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/14/ac/ce/14acce42-b04c-6ead-090c-834d2c7ba4f4/mzaf_8369133178796183364.plus.aac.p.m4a"
+    },
+    {
+      "track_id": 1196294581,
+      "track_name": "Faded",
+      "artist_name": "Alan Walker",
+      "answer_title": "Faded",
+      "aliases": [
+        "faded"
+      ],
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/0d/a3/1a/0da31af7-d0ff-9bee-c427-1b6d0336f6fc/886446321981.jpg/600x600bb.jpg",
+      "track_view_url": "https://music.apple.com/mx/album/faded/1196294554?i=1196294581&uo=4",
+      "genre": "Dance",
+      "release_date": "2015-12-03",
+      "explicit": false,
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/18/d9/ab18d9e9-01f0-27ea-3a51-6e08585a0072/mzaf_14299744081264843911.plus.aac.p.m4a"
     }
   ]
 }

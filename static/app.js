@@ -114,17 +114,15 @@ const SOURCES = {
 
 const LICENSES = { "Public domain": "dominio público" };
 
-let soundOn = false; // off until the player asks for it; nothing is downloaded before
 let audioSource = "mock";
 let audio = null;
 let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
-let resuming = null;
 
-/** Browsers only allow sound after a tap, so only the sound button calls this. */
-async function turnSoundOn() {
-  if (resuming) return;
+/** A click (including a completed tap) or key press can unlock Web Audio. */
+function unlockAudio() {
+  if (audioSource === "off" || audio?.state === "running") return;
   try {
     if (!audio) {
       // Without this, an iPhone in silent mode plays nothing.
@@ -133,47 +131,38 @@ async function turnSoundOn() {
       meter = new AnalyserNode(audio, { fftSize: 512 });
       meter.connect(audio.destination);
       audio.onstatechange = () => {
-        if (source && audio.state !== "running") stopClip();
-        updateSound();
+        if (audio.state === "running") playClip(round);
+        else stopClip();
       };
+      if (audio.state === "running") {
+        playClip(round);
+        return;
+      }
     }
-    soundOn = true;
-    resuming = audio.resume().catch((error) => console.error(error));
-    if (round) playClip(round); // joins mid-clip
-    await resuming;
+    // A blocked resume can stay pending. The next gesture can still retry it.
+    audio.resume().catch(() => {});
   } catch (error) {
     console.error(error);
-  } finally {
-    resuming = null;
-    updateSound();
   }
 }
 
-/** The lobby explains the sound; a round only insists if this player cannot hear it. */
+/** The lobby says whose clips they are; the round shows the credit. */
 function updateSound() {
-  const inLobby = !$("lobby").hidden;
-  const heard = soundOn && audio?.state === "running";
-  $("sound").hidden = !inLobby && !(round && !heard);
-  $("sound-notice").hidden = !inLobby;
+  $("sound").hidden = $("lobby").hidden;
   $("sound-notice").textContent = SOURCES[audioSource].notice;
-  $("unmute").hidden = audioSource === "off";
-  $("unmute").disabled = heard;
-  $("unmute").textContent = heard ? "Sonido activado" : "Activar sonido";
   for (const credit of document.querySelectorAll(".credit")) {
     credit.textContent = SOURCES[audioSource].credit;
   }
 }
 
 async function playClip(current) {
-  stopClip();
-  if (!soundOn || !joined) return;
+  if (!joined || !current?.audioUrl || audio?.state !== "running" || clipRequest || source ||
+      performance.now() >= current.endsAt) return;
   const request = (clipRequest = new AbortController());
   const canPlay = () =>
-    !request.signal.aborted && round === current && performance.now() < current.endsAt &&
+    joined && !request.signal.aborted && round === current && performance.now() < current.endsAt &&
     audio.state === "running";
   try {
-    if (resuming) await resuming;
-    if (!canPlay()) return;
     const response = await fetch(current.audioUrl, { signal: request.signal });
     if (!canPlay()) return;
     if (!response.ok) throw new Error(`audio: ${response.status}`);
@@ -270,6 +259,8 @@ function connect() {
     if (ws !== socket) return;
     if (joined) lostAt = performance.now();
     joined = false;
+    // Keep the countdown visible, but wait for the server's round snapshot before playing again.
+    if (round) round.audioUrl = null;
     clearTimeout(pendingGuess);
     stopClip();
     // After a drop, the server may still hold our name for a moment: keep trying.
@@ -321,6 +312,7 @@ const handlers = {
   },
 
   round_start(message) {
+    stopClip();
     playing = true;
     reveal = null;
     gains = {};
@@ -650,7 +642,9 @@ $("other-room").addEventListener("click", () => {
 });
 $("share").addEventListener("click", shareRoom);
 $("start").addEventListener("click", () => send({ type: "start" }));
-$("unmute").addEventListener("click", turnSoundOn);
+// Capture keeps the gesture available before a game handler sends or awaits anything.
+addEventListener("click", unlockAudio, { capture: true });
+addEventListener("keydown", unlockAudio, { capture: true });
 $("skip").addEventListener("click", () => {
   if (!reveal || $("skip").disabled || performance.now() >= reveal.endsAt) return;
   reveal.sent = true;

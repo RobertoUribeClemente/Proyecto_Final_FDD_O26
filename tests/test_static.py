@@ -52,9 +52,7 @@ def test_every_audio_source_has_its_notice() -> None:
     ]
 
 
-def test_sound_is_off_until_the_player_turns_it_on() -> None:
-    """Only the sound button may start the audio: no other button, no page load."""
+def test_the_page_has_no_manual_sound_button() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
     script = (STATIC / "app.js").read_text(encoding="utf-8")
-    assert "let soundOn = false;" in script
-    assert script.count("soundOn = true") == 1
-    assert script.count("turnSoundOn") == 2  # its definition and the button's listener
+    assert 'id="unmute"' not in html and "Activar sonido" not in html + script

@@ -38,7 +38,9 @@ Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código, e
 el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa la dirección
 con la que abriste la página, así que con `localhost` no sirve para otro aparato.
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
-El sonido empieza apagado: cada jugador pulsa «Activar sonido» en la sala de espera.
+El sonido se activa solo: el navegador lo permite desde que el jugador toca «Crear sala»,
+«Unirme» o «Empezar». Si el navegador aún bloquea el sonido, otro toque o una tecla lo
+desbloquea en el punto de la ronda que se está jugando.
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales),
 `wikimedia` (música clásica del [plan B](#plan-b-música-clásica-de-wikimedia)) u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
@@ -204,7 +206,7 @@ sequenceDiagram
     S->>A: Pide el audio
     A-->>S: Preview de Apple (ffmpeg lo recorta) o fragmento guardado
     S-->>N: round_start: /audio/{token}, starts_at y server_now
-    N->>S: GET /audio/{token}, solo si el sonido está activado
+    N->>S: GET /audio/{token}, cuando el navegador permite reproducir sonido
     S-->>N: MP3 sin caché (no-store)
     Note over N,S: 3 s después de tener el audio empiezan los 15 s de la ronda
     N->>S: guess (como máximo uno cada medio segundo)
@@ -463,8 +465,8 @@ Apple haya autorizado. Que el proyecto sea escolar y sin fines de lucro no cambi
 
 Para limitar ese uso:
 
-- El sonido empieza apagado. La sala de espera explica de dónde viene el audio, y el navegador
-  no lo descarga hasta que cada jugador pulsa «Activar sonido».
+- La sala de espera explica de dónde viene el audio antes de que suene. El navegador lo pide
+  cuando recibe la ronda y el sonido está disponible. El audio se sirve con `no-store`.
 - La leyenda «provided courtesy of iTunes» se ve en la sala, durante la ronda y en la
   revelación, que además muestra el badge oficial enlazado a la canción en Apple Music.
 - `AUDIO_PROVIDER` es `mock` por defecto. `apple` se usa solo para la demo y sus ensayos, y

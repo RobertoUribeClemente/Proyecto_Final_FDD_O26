@@ -6,6 +6,9 @@ antes posible el título de una canción a partir de un fragmento de audio. El
 objetivo del proyecto es construir, a partir de metadatos de Apple, los mazos
 de canciones que se usarán en las partidas.
 
+**Para jugar:** <https://3-23-239-35.sslip.io>. Las reglas, los puntos y cómo administrar
+el servidor están en [COMO-SE-JUEGA.md](COMO-SE-JUEGA.md).
+
 Integrantes:
 - Natalia Agredo López - 213619
 - José Roberto Uribe Clemente - 214129

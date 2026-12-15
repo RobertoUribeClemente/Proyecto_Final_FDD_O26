@@ -143,6 +143,66 @@ se guardan en el volumen `caddy_data`, que `docker compose down -v` también bor
 Para probar el perfil en tu computadora, deja `SITE_ADDRESS=localhost` y abre
 <https://localhost>. El navegador avisará que el certificado es local.
 
+## Arquitectura
+
+Todo corre en una sola instancia EC2 (`t3.small`, `us-east-2`) con Docker Compose. Solo
+están abiertos los puertos 80 y 443; no hay SSH y el servidor se administra con Session
+Manager. Los detalles y costos están en [2026-12-13-despliegue-aws.md](2026-12-13-despliegue-aws.md).
+
+```mermaid
+flowchart LR
+    players["Navegadores: celular o computadora"] -->|"HTTPS y WebSocket, puerto 443"| caddy
+    subgraph ec2["EC2 en us-east-2, con Docker Compose"]
+        caddy["Caddy: HTTPS con Let's Encrypt"] --> game["game-server, Python con FastAPI: salas, rondas, puntos y audio en memoria"]
+        clips["data/clips: fragmentos de Wikimedia"] --> game
+        game --> pg[("PostgreSQL: canciones, mazos y partidas")]
+        game --> redis[("Redis: copia del marcador")]
+        pipeline["pipeline: load-seed y otros comandos"] --> pg
+    end
+    game -->|"solo con AUDIO_PROVIDER=apple"| apple["Apple: previews"]
+```
+
+| Pieza | Qué hace |
+| --- | --- |
+| Caddy | Recibe las visitas por HTTPS, obtiene y renueva el certificado, y pasa todo a `game-server`. No guarda nada en caché. |
+| `game-server` | Sirve la página, crea salas, manda los avisos por WebSocket, califica las respuestas y entrega el audio de cada ronda. |
+| PostgreSQL | Guarda las canciones, los mazos congelados y las partidas con sus respuestas. Si falla a media partida, el juego sigue. |
+| Redis | Guarda una copia del marcador de cada sala. También es opcional durante la partida. |
+| `pipeline` | Construye y carga los mazos (perfil `pipeline`). No participa en las partidas. |
+
+**En memoria, y se pierde al reiniciar `game-server`:** las salas, las rondas en curso, el
+audio de la ronda y el registro de canciones usadas entre partidas.
+**En disco:** Postgres (volumen `pgdata`), los certificados (`caddy_data`) y los fragmentos
+de Wikimedia (`data/clips`). El audio de Apple nunca se guarda.
+
+### Una ronda, de principio a fin
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant S as game-server
+    participant A as Apple o data/clips
+    N->>S: WebSocket: start (solo quien creó la sala)
+    S->>S: Elige la canción y crea un token opaco para la ronda
+    S->>A: Pide el audio
+    A-->>S: Preview de Apple (ffmpeg lo recorta) o fragmento guardado
+    S-->>N: round_start: /audio/{token}, starts_at y server_now
+    N->>S: GET /audio/{token}, solo si el sonido está activado
+    S-->>N: MP3 sin caché (no-store)
+    Note over N,S: 3 s después de tener el audio empiezan los 15 s de la ronda
+    N->>S: guess (como máximo uno cada medio segundo)
+    S-->>N: guess_result, y player_scored a todos
+    S-->>N: round_end: título, artista, crédito, licencia y marcador
+```
+
+- **Todos oyen lo mismo al mismo tiempo:** el servidor manda la hora de inicio (`starts_at`)
+  junto con su propia hora (`server_now`), así que un navegador con el reloj mal puede
+  calcular cuánto esperar.
+- **Sin spoilers:** el navegador no recibe el título, el ID ni la dirección del audio antes
+  de `round_end`. El token solo sirve durante la ronda; después, `/audio` responde 404.
+- **Las canciones no se repiten:** dentro de una partida nunca, y entre partidas el servidor
+  usa primero las que no han sonado.
+
 ## Pipeline de mazos
 
 ```mermaid

@@ -193,7 +193,7 @@ sequenceDiagram
     S->>A: Pide el audio
     A-->>S: Preview de Apple (ffmpeg lo recorta) o fragmento guardado
     S-->>N: round_start: /audio/{token}, starts_at y server_now
-    N->>S: GET /audio/{token}, solo si el sonido está activado
+    N->>S: GET /audio/{token}, ya desbloqueado por el primer toque en la página
     S-->>N: MP3 sin caché (no-store)
     Note over N,S: 3 s después de tener el audio empiezan los 15 s de la ronda
     N->>S: guess (como máximo uno cada medio segundo)

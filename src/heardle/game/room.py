@@ -10,6 +10,7 @@ the game, and `next_round()` opens the next round after the reveal.
 
 import random
 import secrets
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 
@@ -127,6 +128,13 @@ class Room:
     def scores(self) -> dict[str, int]:
         return {name: player.score for name, player in self._players.items()}
 
+    @property
+    def upcoming(self) -> list[Song]:
+        """The current song and those of the rounds left, if none has to be replaced."""
+        left = self.rounds - self._round
+        current = [self._song] if self._song is not None else []
+        return current + self._queue[::-1][:left]
+
     def song_for_token(self, token: str) -> Song | None:
         """The song behind a round token, for the audio endpoint.
 
@@ -150,11 +158,15 @@ class Room:
             raise RoomFull
         self._players[player] = _Player()
 
-    def start(self, now: float) -> RoundStart:
+    def start(self, now: float, rank: Mapping[int, int] | None = None) -> RoundStart:
+        """Begin the game. Songs with a higher rank (by track id) are left for last."""
         if self._phase is not Phase.LOBBY:
             raise GameAlreadyStarted
         if len(self._players) < self.min_players:
             raise NotEnoughPlayers
+        if rank:
+            # Songs are popped from the end; the sort keeps the shuffled order within a rank.
+            self._queue.sort(key=lambda song: -rank.get(song.track_id, 0))
         return self._begin_round(now)
 
     # --- Rounds -------------------------------------------------------------

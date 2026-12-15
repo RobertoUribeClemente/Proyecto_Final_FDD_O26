@@ -28,6 +28,7 @@ Comandos disponibles:
 
 - `uv sync` para instalar dependencias.
 - `uv run pytest -v` para las pruebas unitarias.
+- `uv run --group browser pytest -v tests browser_tests` para incluir las pruebas de navegador (ver README).
 - `docker compose config` para validar el Compose (servicios `game-server`, `postgres`, `redis`; perfiles `cloud`, `pipeline` y `harness`).
 - `docker compose up` para levantar el entorno local (si la base está vacía, el servidor carga el seed al arrancar; ver README).
 - `docker compose --profile cloud up -d --build` para levantar también Caddy con HTTPS (ver README).

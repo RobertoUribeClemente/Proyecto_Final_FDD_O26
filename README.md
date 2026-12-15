@@ -39,7 +39,8 @@ el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa l
 con la que abriste la página, así que con `localhost` no sirve para otro aparato.
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
 El sonido se activa solo: el navegador lo permite desde que el jugador toca «Crear sala»,
-«Unirme» o «Empezar» (o cualquier parte de la página).
+«Unirme» o «Empezar». Si el navegador aún bloquea el sonido, otro toque o una tecla lo
+desbloquea en el punto de la ronda que se está jugando.
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales),
 `wikimedia` (música clásica del [plan B](#plan-b-música-clásica-de-wikimedia)) u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
@@ -79,7 +80,7 @@ Mensajes del servidor:
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
 | `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
-| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
+| `round_end` | `round`, `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration`, `skipped` (quienes ya quieren seguir) |
 | `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
 | `game_end` | `scores` |
 | `error` | `message` |
@@ -94,12 +95,24 @@ evalúa y `guess_result` trae `too_soon: true`.
 Después de cada canción, la revelación dura `duration` segundos (15). A partir de
 `skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la
 siguiente canción empieza antes.
+Al reconectarse durante la revelación, `round_end` incluye el tiempo restante para
+votar y para que termine la revelación, junto con los votos que ya se registraron.
 
 Una partida nunca repite canciones. Entre partidas, el servidor usa primero las que no han
 sonado; cuando ya pasaron todas, deja para el final las más recientes. Con 100 canciones hay 20
 partidas sin repetir. Ese registro se borra al reiniciar el servidor.
 
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
+
+## Pruebas de navegador
+
+```bash
+uv run --group browser playwright install firefox
+uv run --group browser pytest -v tests browser_tests
+```
+
+Las pruebas de navegador usan Firefox sin interfaz gráfica, mensajes WebSocket simulados
+y audio de prueba local.
 
 ## Harness: partidas con bots
 
@@ -193,7 +206,7 @@ sequenceDiagram
     S->>A: Pide el audio
     A-->>S: Preview de Apple (ffmpeg lo recorta) o fragmento guardado
     S-->>N: round_start: /audio/{token}, starts_at y server_now
-    N->>S: GET /audio/{token}, ya desbloqueado por el primer toque en la página
+    N->>S: GET /audio/{token}, cuando el navegador permite reproducir sonido
     S-->>N: MP3 sin caché (no-store)
     Note over N,S: 3 s después de tener el audio empiezan los 15 s de la ronda
     N->>S: guess (como máximo uno cada medio segundo)
@@ -453,7 +466,7 @@ Apple haya autorizado. Que el proyecto sea escolar y sin fines de lucro no cambi
 Para limitar ese uso:
 
 - La sala de espera explica de dónde viene el audio antes de que suene. El navegador lo pide
-  hasta que empieza cada ronda y no lo guarda.
+  cuando recibe la ronda y el sonido está disponible. El audio se sirve con `no-store`.
 - La leyenda «provided courtesy of iTunes» se ve en la sala, durante la ronda y en la
   revelación, que además muestra el badge oficial enlazado a la canción en Apple Music.
 - `AUDIO_PROVIDER` es `mock` por defecto. `apple` se usa solo para la demo y sus ensayos, y

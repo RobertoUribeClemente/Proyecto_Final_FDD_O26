@@ -283,21 +283,34 @@ class Connection:
         self._name: str | None = None
 
     async def serve(self) -> None:
-        writer = asyncio.create_task(self._write())
-        try:
+        async with asyncio.TaskGroup() as tasks:
+            reader = tasks.create_task(self._read())
+            writer = tasks.create_task(self._write())
+            try:
+                done, _ = await asyncio.wait((reader, writer), return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                reader.cancel()
+                writer.cancel()
+                if self._name is not None:
+                    self._session.leave(self._name)
+
+        if writer in done:
+            with suppress(WebSocketDisconnect, RuntimeError, OSError):
+                await self._websocket.close(code=1011)
+
+    async def _read(self) -> None:
+        with suppress(WebSocketDisconnect):
             while True:
                 self._handle(await self._receive())
-        except WebSocketDisconnect:
-            pass
-        finally:
-            if self._name is not None:
-                self._session.leave(self._name)
-            writer.cancel()
 
     async def _write(self) -> None:
-        with suppress(WebSocketDisconnect, RuntimeError):  # the browser is gone
+        try:
             while True:
                 await self._websocket.send_json(await self._outbox.get())
+        except WebSocketDisconnect:
+            pass
+        except Exception:
+            logger.exception("WebSocket writer failed for room %s", self._session.room.code)
 
     async def _receive(self) -> ClientMessage | None:
         """The next message, or None if it is not valid."""

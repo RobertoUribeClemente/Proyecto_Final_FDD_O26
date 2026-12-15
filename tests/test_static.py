@@ -52,18 +52,7 @@ def test_every_audio_source_has_its_notice() -> None:
     ]
 
 
-def test_sound_starts_with_the_taps_that_lead_to_a_game() -> None:
-    """No sound button: the buttons every player taps unlock the audio, and so does any tap."""
+def test_the_page_has_no_manual_sound_button() -> None:
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     script = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'id="unmute"' not in html and "Activar sonido" not in html + script
-    for listener in (
-        '$("create").addEventListener("click"',
-        '$("join-form").addEventListener("submit"',
-        '$("start").addEventListener("click"',
-    ):
-        body = script[script.index(listener):]
-        body = body[: body.index("\n});")]
-        assert "unlockAudio();" in body, listener
-    for event in ("pointerdown", "keydown"):
-        assert f'addEventListener("{event}", unlockAudio, {{ capture: true }});' in script

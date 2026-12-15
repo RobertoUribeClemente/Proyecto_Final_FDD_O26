@@ -21,7 +21,7 @@ let players = [];
 let titles = [];
 let scores = {};
 let gains = {}; // points won in the current round
-let round = null; // { startsAt, duration } in performance.now() milliseconds
+let round = null; // { startsAt, endsAt, duration, audioUrl } using performance.now()
 let reveal = null; // { skipAt, endsAt, last } in performance.now() milliseconds
 
 // --- Screens --------------------------------------------------------------------
@@ -120,23 +120,30 @@ let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
 
-/**
- * Browsers only allow sound after a tap. Every button that leads to a game calls this,
- * and so does any tap or key on the page, in case the browser still blocked it.
- */
+/** A click (including a completed tap) or key press can unlock Web Audio. */
 function unlockAudio() {
-  if (!audio) {
-    // Without this, an iPhone in silent mode plays nothing.
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
-    audio = new AudioContext();
-    meter = new AnalyserNode(audio, { fftSize: 512 });
-    meter.connect(audio.destination);
-    audio.onstatechange = () => {
-      // Unblocked mid-round: join the others mid-clip, with the timing recomputed.
-      if (audio.state === "running" && round) playClip(round.audioUrl, round.startsAt);
-    };
+  if (audioSource === "off" || audio?.state === "running") return;
+  try {
+    if (!audio) {
+      // Without this, an iPhone in silent mode plays nothing.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      audio = new AudioContext();
+      meter = new AnalyserNode(audio, { fftSize: 512 });
+      meter.connect(audio.destination);
+      audio.onstatechange = () => {
+        if (audio.state === "running") playClip(round);
+        else stopClip();
+      };
+      if (audio.state === "running") {
+        playClip(round);
+        return;
+      }
+    }
+    // A blocked resume can stay pending. The next gesture can still retry it.
+    audio.resume().catch(() => {});
+  } catch (error) {
+    console.error(error);
   }
-  if (audio.state !== "running") audio.resume().catch(() => {}); // retried on the next tap
 }
 
 /** The lobby says whose clips they are; the round shows the credit. */
@@ -148,32 +155,67 @@ function updateSound() {
   }
 }
 
-async function playClip(url, startsAt) {
-  stopClip();
-  if (!audio) return; // no tap yet: unlockAudio starts it
+async function playClip(current) {
+  if (!joined || !current?.audioUrl || audio?.state !== "running" || clipRequest || source ||
+      performance.now() >= current.endsAt) return;
   const request = (clipRequest = new AbortController());
+  const canPlay = () =>
+    joined && !request.signal.aborted && round === current && performance.now() < current.endsAt &&
+    audio.state === "running";
   try {
-    const response = await fetch(url, { signal: request.signal });
+    const response = await fetch(current.audioUrl, { signal: request.signal });
+    if (!canPlay()) return;
     if (!response.ok) throw new Error(`audio: ${response.status}`);
-    const clip = await audio.decodeAudioData(await response.arrayBuffer());
-    if (request.signal.aborted) return;
-    const wait = (startsAt - performance.now()) / 1000;
-    source = audio.createBufferSource();
-    source.buffer = clip;
-    source.connect(meter);
+    const bytes = await response.arrayBuffer();
+    if (!canPlay()) return;
+    const clip = await audio.decodeAudioData(bytes);
+    if (!canPlay()) return;
+    const now = performance.now();
+    const wait = Math.max(0, (current.startsAt - now) / 1000);
     // Late (a reconnection, a slow network): join the others mid-clip.
-    source.start(audio.currentTime + Math.max(0, wait), Math.max(0, -wait));
+    const offset = Math.max(0, (now - current.startsAt) / 1000);
+    const duration = Math.min(clip.duration - offset, (current.endsAt - now) / 1000 - wait);
+    if (duration <= 0) return;
+    const node = audio.createBufferSource();
+    node.buffer = clip;
+    node.connect(meter);
+    try {
+      node.start(audio.currentTime + wait, offset, duration);
+    } catch (error) {
+      node.disconnect();
+      throw error;
+    }
+    source = node;
+    node.onended = () => {
+      if (source !== node) return;
+      source = null;
+      node.disconnect();
+      $("speakers").style.setProperty("--level", 0);
+    };
   } catch (error) {
-    if (request.signal.aborted) return;
+    if (!canPlay()) return;
     console.error(error);
     $("feedback").textContent = "No se pudo cargar el audio de esta canción.";
+  } finally {
+    if (clipRequest === request) clipRequest = null;
   }
 }
 
 function stopClip() {
   clipRequest?.abort();
-  source?.stop();
+  clipRequest = null;
+  const node = source;
   source = null;
+  if (node) {
+    node.onended = null;
+    try {
+      node.stop();
+    } catch (error) {
+      if (error.name !== "InvalidStateError") console.error(error);
+    } finally {
+      node.disconnect();
+    }
+  }
   $("speakers").style.setProperty("--level", 0);
 }
 
@@ -216,10 +258,14 @@ function connect() {
   ws.onclose = () => {
     if (ws !== socket) return;
     if (joined) lostAt = performance.now();
+    joined = false;
+    // Keep the countdown visible, but wait for the server's round snapshot before playing again.
+    if (round) round.audioUrl = null;
+    clearTimeout(pendingGuess);
+    stopClip();
     // After a drop, the server may still hold our name for a moment: keep trying.
     if (lostAt && performance.now() - lostAt < RECONNECT_MS) {
       notice("Se perdió la conexión. Reconectando…");
-      joined = false;
       setTimeout(() => ws === socket && connect(), RETRY_MS);
     } else {
       goHome(rejection || "No hay conexión con el servidor. Inténtalo de nuevo.");
@@ -234,6 +280,7 @@ function send(message) {
 function disconnect() {
   const ws = socket;
   socket = null; // its onclose is ignored from here on
+  joined = false;
   ws?.close();
 }
 
@@ -265,23 +312,26 @@ const handlers = {
   },
 
   round_start(message) {
+    stopClip();
     playing = true;
     reveal = null;
     gains = {};
     const startsAt = performance.now() + (message.starts_at - message.server_now) * 1000;
-    round = { startsAt, duration: message.duration * 1000, audioUrl: message.audio_url };
+    const duration = message.duration * 1000;
+    round = { startsAt, duration, endsAt: startsAt + duration, audioUrl: message.audio_url };
     document.body.dataset.round = message.round;
     notice("");
     $("round-title").textContent = `Canción ${message.round} de ${ROUNDS}`;
     $("feedback").textContent = "";
     $("guess").value = "";
     $("guess-form").hidden = false;
+    setGuessDisabled(false);
     closeSuggestions();
     renderScores("round-players");
     updateClock();
     show("round");
     $("guess").focus();
-    playClip(round.audioUrl, startsAt);
+    playClip(round);
   },
 
   guess_result({ correct, points, too_soon: tooSoon }) {
@@ -303,6 +353,8 @@ const handlers = {
 
   round_end(message) {
     endRound();
+    playing = true;
+    document.body.dataset.round = message.round;
     gains = message.results;
     scores = message.scores;
     $("song-title").textContent = message.title;
@@ -322,23 +374,28 @@ const handlers = {
     reveal = {
       skipAt: now + message.skip_after * 1000,
       endsAt: now + message.duration * 1000,
-      last: document.body.dataset.round === String(ROUNDS),
-      sent: false,
+      last: message.round === ROUNDS,
+      sent: message.skipped.includes(me),
     };
-    $("skip-status").textContent = "";
-    updateSkip();
+    handlers.skipped({ players: message.skipped });
     renderScores("reveal-players");
     show("reveal");
   },
 
   skipped(message) {
+    if (!reveal) return;
+    const voted = message.players.includes(me);
+    reveal.sent ||= voted;
     const waiting = players.filter((name) => name !== me && !message.players.includes(name));
-    if (message.players.includes(me)) {
+    if (voted) {
       $("skip-status").textContent = waiting.length ? `Esperando a ${listNames(waiting)}.` : "";
-    } else {
+    } else if (message.players.length) {
       const verb = message.players.length > 1 ? "quieren" : "quiere";
       $("skip-status").textContent = `${listNames(message.players)} ya ${verb} seguir.`;
+    } else {
+      $("skip-status").textContent = "";
     }
+    updateSkip();
   },
 
   game_end(message) {
@@ -435,12 +492,24 @@ async function shareRoom() {
 
 function updateClock() {
   if (!round) return;
-  const elapsed = performance.now() - round.startsAt;
-  const left = Math.max(0, round.duration - Math.max(0, elapsed));
+  const left = Math.max(0, Math.min(round.duration, round.endsAt - performance.now()));
+  if (left === 0) {
+    if (!$("guess").disabled) {
+      setGuessDisabled(true);
+      closeSuggestions();
+      clearTimeout(pendingGuess);
+    }
+    if (clipRequest || source) stopClip();
+  }
   $("seconds").textContent = Math.ceil(left / 1000);
   document.body.style.setProperty("--spent", 1 - left / round.duration);
   const speakersTop = $("speakers").getBoundingClientRect().top;
   document.body.style.setProperty("--drain-height", `${Math.min(innerHeight, speakersTop)}px`);
+}
+
+function setGuessDisabled(disabled) {
+  $("guess").disabled = disabled;
+  $("guess-form").querySelector("button").disabled = disabled;
 }
 
 function endRound() {
@@ -459,7 +528,7 @@ function updateSkip() {
   const seconds = (until) => Math.max(0, Math.ceil((until - now) / 1000));
   const action = reveal.last ? "Ver resultado" : "Saltar";
   const early = now < reveal.skipAt;
-  $("skip").disabled = early || reveal.sent;
+  $("skip").disabled = !joined || early || now >= reveal.endsAt || reveal.sent;
   if (early) $("skip").textContent = `${action} en ${seconds(reveal.skipAt)}`;
   else $("skip").textContent = `${reveal.sent ? "Listo" : action} (${seconds(reveal.endsAt)})`;
 }
@@ -471,18 +540,21 @@ let pendingGuess = 0; // timer
 function guess(text) {
   text = text.trim();
   closeSuggestions();
-  if (!text || !round) return;
-  if (performance.now() < round.startsAt) {
+  const current = round;
+  const now = performance.now();
+  if (!text || !joined || !current || now >= current.endsAt || $("guess-form").hidden) return;
+  if (now < current.startsAt) {
     $("feedback").textContent = "Espera a que empiece la canción.";
     return;
   }
   // Too soon after the last one: hold it until the server will take it.
   clearTimeout(pendingGuess);
   pendingGuess = setTimeout(() => {
+    if (!joined || round !== current || performance.now() >= current.endsAt || $("guess-form").hidden) return;
     nextGuessAt = performance.now() + GUESS_PAUSE_MS;
     lastGuess = text;
     send({ type: "guess", text });
-  }, Math.max(0, nextGuessAt - performance.now()));
+  }, Math.max(0, nextGuessAt - now));
   $("guess").value = "";
   $("guess").focus();
 }
@@ -540,7 +612,6 @@ function enter(code) {
 $("create").addEventListener("click", async () => {
   if (!$("name").value.trim()) $("name").value = "";
   if (!$("name").reportValidity()) return;
-  unlockAudio();
   $("create").disabled = true;
   try {
     const response = await fetch("/rooms", { method: "POST" });
@@ -561,7 +632,6 @@ $("join-form").addEventListener("submit", (event) => {
     $("name").reportValidity();
     return;
   }
-  unlockAudio();
   enter($("code").value);
 });
 
@@ -571,15 +641,12 @@ $("other-room").addEventListener("click", () => {
   history.replaceState(null, "", location.pathname);
 });
 $("share").addEventListener("click", shareRoom);
-$("start").addEventListener("click", () => {
-  unlockAudio();
-  send({ type: "start" });
-});
-// Capture: before any handler, so that it also counts when one stops the event.
-addEventListener("pointerdown", unlockAudio, { capture: true });
+$("start").addEventListener("click", () => send({ type: "start" }));
+// Capture keeps the gesture available before a game handler sends or awaits anything.
+addEventListener("click", unlockAudio, { capture: true });
 addEventListener("keydown", unlockAudio, { capture: true });
 $("skip").addEventListener("click", () => {
-  if (!reveal) return;
+  if (!reveal || $("skip").disabled || performance.now() >= reveal.endsAt) return;
   reveal.sent = true;
   send({ type: "skip" });
   updateSkip();
@@ -614,6 +681,7 @@ setInterval(() => {
 buildSpeakers();
 moveSpeakers();
 addEventListener("resize", fitBillings);
+addEventListener("pagehide", () => goHome());
 document.fonts.ready.then(fitBillings);
 
 $("name").value = sessionStorage.getItem("name") ?? "";

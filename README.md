@@ -7,12 +7,14 @@ objetivo del proyecto es construir, a partir de metadatos de Apple, los mazos
 de canciones que se usarán en las partidas.
 
 Integrantes:
-- Natalia Agredo López - 213619
-- José Roberto Uribe Clemente - 214129
+- Natalia Agredo López
+- José Roberto Uribe Clemente
 
 ## Desarrollo
 
-Requisitos: [uv](https://docs.astral.sh/uv/) (instala Python 3.13 solo), Docker con Compose y `ffmpeg` (las pruebas de audio lo usan; en Ubuntu: `sudo apt install ffmpeg`).
+Instala [uv](https://docs.astral.sh/uv/) (instala Python 3.13 automáticamente),
+Docker con Docker Compose 2.24.0 o posterior y `ffmpeg` (las pruebas de audio
+lo usan). En Ubuntu puedes instalar `ffmpeg` con `sudo apt install ffmpeg`.
 
 ```bash
 uv sync                 # instala dependencias
@@ -231,8 +233,9 @@ dificultad para el juego.
 créditos de artista distintos** según el campo `artist_name`. El repositorio
 incluye el [archivo ordenado de IDs](data/track-ids-mx.json) y el
 [seed final](data/seed/mazo-congelado.json). El manifiesto de entrada
-(`curated-input.json`) y las 100 respuestas originales de `/lookup` se
-conservaron en la carpeta local `data/raw/`.
+(`curated-input.json`) y las 100 respuestas originales de `/lookup` suman
+**101 objetos JSON originales**. Todos se archivaron de forma privada en S3
+y se comprobó que cada objeto archivado coincidía byte por byte con su original.
 
 El siguiente comando vuelve a consultar el catálogo de México usando la lista
 versionada. Ejecútalo sobre una base de trabajo independiente, ya que
@@ -318,11 +321,18 @@ Los fragmentos de 15 segundos están en `data/clips/`, así que la partida no de
 
 ### Cambiar de fuente
 
-Carga el mazo una sola vez. Si la base se creó con una versión anterior del proyecto, aplica
-antes el esquema: agrega las columnas nuevas y no borra nada.
+Carga el mazo una sola vez. Si la base se creó con una versión anterior del proyecto,
+aplica antes el esquema para agregar las columnas nuevas y conservar los datos existentes.
+La migración requiere que PostgreSQL esté en ejecución y listo para aceptar conexiones.
 
 ```bash
+docker compose up -d --wait postgres
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/heardle/db/schema.sql
+```
+
+Luego levanta el servidor y carga el mazo.
+
+```bash
 docker compose up -d --build game-server
 docker compose --profile pipeline run --rm --build pipeline load-seed --file data/seed/clasica-wikimedia.json
 ```

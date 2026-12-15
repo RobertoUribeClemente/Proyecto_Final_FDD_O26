@@ -1,13 +1,16 @@
 """HTTP and WebSocket server, with a fake deck and no Apple, Postgres or Redis."""
 
+import asyncio
 import json
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock
 
 import psycopg
 import pytest
+from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.testclient import TestClient
 
 from conftest import make_song, make_wikimedia_song
@@ -15,7 +18,7 @@ from heardle import DEFAULT_DECK
 from heardle.audio.provider import AudioUnavailable, MockProvider, OffProvider
 from heardle.db import repo
 from heardle.models import Song
-from heardle.server import SEED_PATH, FinishedGame, Timing, create_app
+from heardle.server import SEED_PATH, Connection, FinishedGame, Lobby, Timing, create_app
 from test_repo import _isolated_test_db, clean_db  # noqa: F401  (fixtures)
 
 TITLES = ["Amanecer", "Bolero Triste", "Carretera", "Diluvio", "Estrella Fugaz", "Fuego Lento"]
@@ -474,6 +477,40 @@ def test_three_audio_failures_send_error(provider: Any) -> None:
 # --- Disconnections -------------------------------------------------------------
 
 
+@pytest.mark.parametrize("failure", [RuntimeError, WebSocketDisconnect, ValueError])
+async def test_writer_failure_closes_the_connection_and_releases_the_seat(
+    failure: type[Exception], caplog: pytest.LogCaptureFixture,
+) -> None:
+    async def load_deck() -> list[Song]:
+        return DECK
+
+    lobby = Lobby(FakeProvider(), load_deck, ignore, ignore, FAST)
+    session = lobby.get(await lobby.create())
+    assert session is not None
+    read_blocked = asyncio.Event()
+    read_cancelled = asyncio.Event()
+
+    async def receive() -> dict[str, str]:
+        if not read_blocked.is_set():
+            read_blocked.set()
+            return {"type": "websocket.receive", "text": '{"type":"join","name":"ana"}'}
+        try:
+            await asyncio.Future()
+        finally:
+            read_cancelled.set()
+
+    websocket = AsyncMock(spec=WebSocket)
+    websocket.receive.side_effect = receive
+    websocket.send_json.side_effect = failure
+    await asyncio.wait_for(Connection(websocket, lobby, session).serve(), timeout=2)
+
+    websocket.close.assert_awaited_once_with(code=1011)
+    assert read_cancelled.is_set() and session.is_empty
+    if failure is not WebSocketDisconnect:
+        assert "WebSocket writer failed" in caplog.text
+    session.join("ana", lambda _: None)
+
+
 def test_player_reconnects_to_the_round_with_their_score() -> None:
     provider = FakeProvider()
     client = client_for(provider)
@@ -494,6 +531,44 @@ def test_player_reconnects_to_the_round_with_their_score() -> None:
                 assert resumed["starts_at"] == start["starts_at"]
                 ana.send_json({"type": "guess", "text": provider.songs[0].answer_title})
                 assert until(again, "round_end")["scores"]["beto"] == points
+
+
+def test_reconnecting_during_reveal_restores_the_deadlines_and_votes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 100.0
+    monkeypatch.setattr("heardle.game.session.clock", lambda: now)
+    provider = FakeProvider()
+    client = client_for(provider, timing=reveal(15.0, skip_after=5.0))
+    with client:
+        code = new_room(client)
+        with client.websocket_connect(f"/ws/{code}") as ana:
+            join(ana, "ana")
+            with client.websocket_connect(f"/ws/{code}") as beto:
+                join(beto, "beto")
+                ana.send_json({"type": "start"})
+                until(beto, "round_start")
+                both_guess(ana, beto, provider.songs[-1].answer_title)
+                end = until(ana, "round_end")
+                assert end["round"] == 1 and end["skipped"] == []
+                assert all(end["results"].values())
+
+            now += 2
+            with client.websocket_connect(f"/ws/{code}") as beto:
+                join(beto, "beto")
+                assert beto.receive_json() == end | {"skip_after": 3.0, "duration": 13.0}
+                now += 3
+                skip(beto)
+                assert until(ana, "skipped")["players"] == ["beto"]
+
+            now += 1
+            with client.websocket_connect(f"/ws/{code}") as beto:
+                join(beto, "beto")
+                assert beto.receive_json() == end | {
+                    "skip_after": 0.0, "duration": 9.0, "skipped": ["beto"],
+                }
+                skip(ana)
+                assert until(beto, "round_start")["round"] == 2
 
 
 def test_stranger_cannot_join_or_take_a_connected_seat_mid_game() -> None:

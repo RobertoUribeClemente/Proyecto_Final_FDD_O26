@@ -78,7 +78,7 @@ Mensajes del servidor:
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
 | `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
-| `round_end` | `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration` |
+| `round_end` | `round`, `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration`, `skipped` (quienes ya quieren seguir) |
 | `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
 | `game_end` | `scores` |
 | `error` | `message` |
@@ -93,12 +93,24 @@ evalúa y `guess_result` trae `too_soon: true`.
 Después de cada canción, la revelación dura `duration` segundos (15). A partir de
 `skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la
 siguiente canción empieza antes.
+Al reconectarse durante la revelación, `round_end` incluye el tiempo restante para
+votar y para que termine la revelación, junto con los votos que ya se registraron.
 
 Una partida nunca repite canciones. Entre partidas, el servidor usa primero las que no han
 sonado; cuando ya pasaron todas, deja para el final las más recientes. Con 100 canciones hay 20
 partidas sin repetir. Ese registro se borra al reiniciar el servidor.
 
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
+
+## Pruebas de navegador
+
+```bash
+uv run --group browser playwright install firefox
+uv run --group browser pytest -v tests browser_tests
+```
+
+Las pruebas de navegador usan Firefox sin interfaz gráfica, mensajes WebSocket simulados
+y audio de prueba local.
 
 ## Harness: partidas con bots
 

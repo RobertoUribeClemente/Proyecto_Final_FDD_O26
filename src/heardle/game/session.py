@@ -56,6 +56,12 @@ class FinishedGame:
     guesses: tuple[GuessRecord, ...]
 
 
+@dataclass(frozen=True)
+class Reveal:
+    end: RoundEnd
+    started_at: float
+
+
 SaveScores = Callable[[str, dict[str, int]], Awaitable[None]]
 
 
@@ -88,7 +94,7 @@ class Session:
         self._clip: bytes | None = None
         self._guesses: list[GuessRecord] = []
         self._last_guess: dict[str, float] = {}
-        self._skip_from: float | None = None  # set only during the reveal
+        self._current_reveal: Reveal | None = None
         self._skipped: set[str] = set()
 
     @property
@@ -114,6 +120,8 @@ class Session:
         send(self._lobby())
         if self._current is not None:
             send(self._round_start(self._current))
+        elif self._current_reveal is not None:
+            send(self._round_end(self._current_reveal, clock()))
 
     def leave(self, name: str) -> None:
         self._players.pop(name, None)
@@ -156,7 +164,8 @@ class Session:
 
     def skip(self, name: str) -> None:
         """Vote to end the reveal. Ignored outside it and before `skip_after`."""
-        if self._skip_from is None or clock() < self._skip_from:
+        reveal = self._current_reveal
+        if reveal is None or clock() - reveal.started_at < self._timing.skip_after:
             return
         self._skipped.add(name)
         self._broadcast({"type": "skipped", "players": sorted(self._skipped)})
@@ -189,24 +198,26 @@ class Session:
             self._close_round()
             if isinstance(event, GameEnd):
                 return event.scores
-            self._broadcast(self._round_end(event))
-            await self._reveal()
+            await self._reveal(event)
             # After the reveal, a tick ends the game if this was the last round.
             last = self.room.tick(clock())
             if isinstance(last, GameEnd):
                 return last.scores
             start = self.room.next_round(clock())
 
-    async def _reveal(self) -> None:
+    async def _reveal(self, end: RoundEnd) -> None:
         """Wait until every connected player skips, or the time is up."""
         now = clock()
         until = now + self._timing.reveal_seconds
         self._skipped.clear()
-        self._skip_from = now + self._timing.skip_after
-        await store("scores", self._save_scores(self.room.code, self.room.scores))
-        while clock() < until and not (self._players and self._players.keys() <= self._skipped):
-            await asyncio.sleep(self._timing.tick_seconds)
-        self._skip_from = None
+        self._current_reveal = Reveal(end, now)
+        try:
+            self._broadcast(self._round_end(self._current_reveal, now))
+            await store("scores", self._save_scores(self.room.code, self.room.scores))
+            while clock() < until and not (self._players and self._players.keys() <= self._skipped):
+                await asyncio.sleep(self._timing.tick_seconds)
+        finally:
+            self._current_reveal = None
 
     async def _open_round(self, start: RoundStart) -> bool:
         """Get the clip, skipping songs that fail, and announce the round."""
@@ -269,9 +280,12 @@ class Session:
             "duration": start.duration,
         }
 
-    def _round_end(self, end: RoundEnd) -> Message:
+    def _round_end(self, reveal: Reveal, now: float) -> Message:
+        end = reveal.end
+        elapsed = now - reveal.started_at
         return {
             "type": "round_end",
+            "round": end.round,
             "title": end.song.track_name,
             "artist": end.song.artist_name,
             "artwork_url": end.song.artwork_url,
@@ -280,6 +294,7 @@ class Session:
             "license": end.song.license,
             "results": end.results,
             "scores": self.room.scores,
-            "skip_after": self._timing.skip_after,
-            "duration": self._timing.reveal_seconds,
+            "skip_after": max(0.0, self._timing.skip_after - elapsed),
+            "duration": max(0.0, self._timing.reveal_seconds - elapsed),
+            "skipped": sorted(self._skipped),
         }

@@ -13,8 +13,8 @@ música clásica de Wikimedia Commons. El día de la presentación se cambia a l
    en la sala. El enlace lleva la sala en la dirección (`?sala=CODIGO`).
 2. **Empezar.** Se necesitan de 2 a 4 jugadores. Solo quien creó la sala puede empezar; si sale
    antes de empezar, el siguiente jugador queda a cargo.
-3. **Activar sonido.** El sonido empieza apagado. Cada jugador lo activa en su dispositivo con
-   **Activar sonido**.
+3. **Sonido.** No hay que activarlo: el navegador lo permite desde que tocas **Crear sala**,
+   **Unirme** o **Empezar**. Solo sube el volumen de tu dispositivo.
 4. **Rondas.** Una partida tiene 5 rondas. En cada una suena un fragmento de 15 segundos. Hay
    3 segundos de espera antes de que empiece, para que el audio se cargue en todos los dispositivos.
 5. **Adivinar.** Escribe el título en el cuadro. Mientras escribes aparecen hasta 5 títulos del

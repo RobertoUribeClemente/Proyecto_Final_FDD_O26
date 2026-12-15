@@ -158,10 +158,9 @@ input:focus-visible { outline-width: 3px; outline-offset: -6px; }
   font-weight: 700;
 }
 
-/* The sound starts off: the notice says whose clips they are before any plays. */
+/* The lobby says whose clips they are before any plays. */
 #sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: var(--gap); }
 #sound-notice { flex: 1 1 16rem; font-size: 0.9375rem; }
-#unmute { flex: 1 0 auto; }
 
 .lead { max-width: 32rem; font-size: 1.125rem; }
 

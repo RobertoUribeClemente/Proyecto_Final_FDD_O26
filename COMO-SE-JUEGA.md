@@ -63,27 +63,56 @@ se pide con un token opaco que solo sirve durante esa ronda.
 - Cuando ya sonaron todas, primero vuelven a salir las de la mitad que sonó hace más tiempo.
 - Dos salas que juegan al mismo tiempo tampoco comparten canciones, mientras alcancen las del mazo.
 - El registro es de todo el servidor (no de cada sala) y vive en memoria: **se borra al reiniciar
-  el servidor del juego**. Las partidas de ensayo cuentan como usadas.
+  el servidor del juego** (ver [Reiniciar el servidor](#reiniciar-el-servidor)). Las partidas de
+  ensayo cuentan como usadas.
 
 ## Administrar el servidor
 
-El servidor no tiene SSH. Se administra con Session Manager, desde la consola de AWS (EC2 → la
-instancia `heardle-server` → *Connect* → *Session Manager*, y después `sudo -i`) o con
-`aws ssm send-command`. El proyecto está en `/opt/heardle`.
+El servidor no tiene SSH: se administra con Session Manager. El proyecto está en `/opt/heardle` y
+corre con Docker Compose en cuatro contenedores: `game-server` (el juego), `postgres` (partidas
+guardadas y mazos), `redis` y `caddy` (HTTPS).
 
-**Reiniciar el juego** (por ejemplo, justo antes de presentar, para que todas las canciones estén
-sin usar):
+### Reiniciar el servidor
+
+**Cuándo:** justo antes de presentar, para que todas las canciones estén sin usar, o si el juego
+deja de responder.
+
+**Qué se reinicia:** solo el contenedor del juego (`game-server`), no la instancia de EC2.
+
+| Se borra | No cambia |
+| --- | --- |
+| Las salas abiertas y las partidas en curso (se cortan) | Las partidas guardadas y los mazos (Postgres) |
+| El registro de canciones usadas | El certificado HTTPS (Caddy) |
+
+**Comando**, dentro del servidor:
 
 ```bash
 cd /opt/heardle && docker compose restart game-server
 ```
 
-Solo se reinicia el contenedor del juego: las partidas guardadas (Postgres) y el certificado HTTPS
-(Caddy) no cambian. Se cortan las partidas en curso y se borran las salas abiertas y el registro de
-canciones usadas. No hace falta reiniciar la instancia de EC2; un *Stop* seguido de *Start* tarda
-más y puede obligar a Caddy a pedir otra vez el certificado.
+**Cómo llegar al servidor**, de dos formas:
 
-**Cambiar de música.** `restart` no vuelve a leer `.env`. Para cambiar la fuente, edita estas dos
+1. **Consola de AWS:** EC2 → *Instances* → `heardle-server` → *Connect* → pestaña
+   *Session Manager* → *Connect*. En la terminal que se abre, escribe `sudo -i` y después el
+   comando.
+2. **Terminal**, con la sesión de AWS iniciada (`aws login --region us-east-2 --profile heardle`):
+
+   ```bash
+   aws ssm send-command --profile heardle --region us-east-2 \
+     --instance-ids i-0f6ceee4407771cd6 --document-name AWS-RunShellScript \
+     --parameters 'commands=["cd /opt/heardle && docker compose restart game-server"]'
+   ```
+
+**Comprobar:** a los pocos segundos, <https://3-23-239-35.sslip.io/health> responde
+`{"ok":true}` y la página vuelve a crear salas. Si no, revisa
+`docker compose logs --tail 50 game-server`.
+
+**No uses** *Reboot* ni *Stop* de la instancia en la consola de EC2: tarda más, y un *Stop*
+seguido de *Start* puede obligar a Caddy a pedir otra vez el certificado.
+
+### Cambiar de música
+
+`restart` no vuelve a leer `.env`. Para cambiar la fuente, edita estas dos
 líneas de `/opt/heardle/.env` y recrea el contenedor (esto también borra el registro de canciones
 usadas):
 

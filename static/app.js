@@ -114,38 +114,35 @@ const SOURCES = {
 
 const LICENSES = { "Public domain": "dominio público" };
 
-let soundOn = false; // off until the player asks for it; nothing is downloaded before
 let audioSource = "mock";
 let audio = null;
 let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
 
-/** Browsers only allow sound after a tap, so only the sound button calls this. */
-function turnSoundOn() {
-  soundOn = true;
+/**
+ * Browsers only allow sound after a tap. Every button that leads to a game calls this,
+ * and so does any tap or key on the page, in case the browser still blocked it.
+ */
+function unlockAudio() {
   if (!audio) {
     // Without this, an iPhone in silent mode plays nothing.
     if (navigator.audioSession) navigator.audioSession.type = "playback";
     audio = new AudioContext();
     meter = new AnalyserNode(audio, { fftSize: 512 });
     meter.connect(audio.destination);
-    audio.onstatechange = updateSound;
+    audio.onstatechange = () => {
+      // Unblocked mid-round: join the others mid-clip, with the timing recomputed.
+      if (audio.state === "running" && round) playClip(round.audioUrl, round.startsAt);
+    };
   }
-  audio.resume();
-  if (round) playClip(round.audioUrl, round.startsAt); // joins mid-clip
+  if (audio.state !== "running") audio.resume().catch(() => {}); // retried on the next tap
 }
 
-/** The lobby explains the sound; a round only insists if this player cannot hear it. */
+/** The lobby says whose clips they are; the round shows the credit. */
 function updateSound() {
-  const inLobby = !$("lobby").hidden;
-  const heard = soundOn && audio?.state === "running";
-  $("sound").hidden = !inLobby && !(round && !heard);
-  $("sound-notice").hidden = !inLobby;
+  $("sound").hidden = $("lobby").hidden;
   $("sound-notice").textContent = SOURCES[audioSource].notice;
-  $("unmute").hidden = audioSource === "off";
-  $("unmute").disabled = heard;
-  $("unmute").textContent = heard ? "Sonido activado" : "Activar sonido";
   for (const credit of document.querySelectorAll(".credit")) {
     credit.textContent = SOURCES[audioSource].credit;
   }
@@ -153,7 +150,7 @@ function updateSound() {
 
 async function playClip(url, startsAt) {
   stopClip();
-  if (!soundOn) return;
+  if (!audio) return; // no tap yet: unlockAudio starts it
   const request = (clipRequest = new AbortController());
   try {
     const response = await fetch(url, { signal: request.signal });
@@ -543,6 +540,7 @@ function enter(code) {
 $("create").addEventListener("click", async () => {
   if (!$("name").value.trim()) $("name").value = "";
   if (!$("name").reportValidity()) return;
+  unlockAudio();
   $("create").disabled = true;
   try {
     const response = await fetch("/rooms", { method: "POST" });
@@ -563,6 +561,7 @@ $("join-form").addEventListener("submit", (event) => {
     $("name").reportValidity();
     return;
   }
+  unlockAudio();
   enter($("code").value);
 });
 
@@ -572,8 +571,13 @@ $("other-room").addEventListener("click", () => {
   history.replaceState(null, "", location.pathname);
 });
 $("share").addEventListener("click", shareRoom);
-$("start").addEventListener("click", () => send({ type: "start" }));
-$("unmute").addEventListener("click", turnSoundOn);
+$("start").addEventListener("click", () => {
+  unlockAudio();
+  send({ type: "start" });
+});
+// Capture: before any handler, so that it also counts when one stops the event.
+addEventListener("pointerdown", unlockAudio, { capture: true });
+addEventListener("keydown", unlockAudio, { capture: true });
 $("skip").addEventListener("click", () => {
   if (!reveal) return;
   reveal.sent = true;

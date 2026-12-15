@@ -35,7 +35,8 @@ Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código, e
 el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa la dirección
 con la que abriste la página, así que con `localhost` no sirve para otro aparato.
 Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
-El sonido empieza apagado: cada jugador pulsa «Activar sonido» en la sala de espera.
+El sonido se activa solo: el navegador lo permite desde que el jugador toca «Crear sala»,
+«Unirme» o «Empezar» (o cualquier parte de la página).
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales),
 `wikimedia` (música clásica del [plan B](#plan-b-música-clásica-de-wikimedia)) u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.
@@ -388,8 +389,8 @@ Apple haya autorizado. Que el proyecto sea escolar y sin fines de lucro no cambi
 
 Para limitar ese uso:
 
-- El sonido empieza apagado. La sala de espera explica de dónde viene el audio, y el navegador
-  no lo descarga hasta que cada jugador pulsa «Activar sonido».
+- La sala de espera explica de dónde viene el audio antes de que suene. El navegador lo pide
+  hasta que empieza cada ronda y no lo guarda.
 - La leyenda «provided courtesy of iTunes» se ve en la sala, durante la ronda y en la
   revelación, que además muestra el badge oficial enlazado a la canción en Apple Music.
 - `AUDIO_PROVIDER` es `mock` por defecto. `apple` se usa solo para la demo y sus ensayos, y

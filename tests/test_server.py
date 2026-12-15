@@ -10,7 +10,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import make_song
+from conftest import make_song, make_wikimedia_song
 from heardle import DEFAULT_DECK
 from heardle.audio.provider import AudioUnavailable, MockProvider, OffProvider
 from heardle.db import repo
@@ -20,6 +20,7 @@ from test_repo import _isolated_test_db, clean_db  # noqa: F401  (fixtures)
 
 TITLES = ["Amanecer", "Bolero Triste", "Carretera", "Diluvio", "Estrella Fugaz", "Fuego Lento"]
 DECK = [make_song(title, track_id=9_000_000 + i) for i, title in enumerate(TITLES)]
+WIKIMEDIA_DECK = [make_wikimedia_song(title, track_id=-1 - i) for i, title in enumerate(TITLES)]
 FAST = Timing(start_delay=0.0, reveal_seconds=0.05, tick_seconds=0.01, guess_cooldown=0.0)
 CLIP = b"fake-mp3"
 
@@ -125,6 +126,33 @@ def test_room_needs_a_deck_with_enough_songs() -> None:
         assert client.post("/rooms").status_code == 503
 
 
+@pytest.mark.parametrize(
+    ("source", "deck"),
+    [
+        ("apple", WIKIMEDIA_DECK),
+        ("wikimedia", DECK),
+        ("wikimedia", [*WIKIMEDIA_DECK[:5], DECK[5]]),
+    ],
+)
+def test_deck_from_another_source_is_a_503_that_the_log_explains(
+    source: str, deck: list[Song], caplog: pytest.LogCaptureFixture
+) -> None:
+    """Better than rounds without sound in the middle of a game."""
+    provider = FakeProvider()
+    provider.source = source
+    with client_for(provider, deck=deck) as client:
+        assert client.post("/rooms").status_code == 503
+    assert f"AUDIO_PROVIDER={source}" in caplog.text
+
+
+@pytest.mark.parametrize("source", ["mock", "off"])
+def test_sources_without_songs_accept_any_deck(source: str) -> None:
+    provider = FakeProvider()
+    provider.source = source
+    with client_for(provider, deck=WIKIMEDIA_DECK) as client:
+        new_room(client)
+
+
 def test_static_files_are_served_at_root(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text("<h1>hola</h1>", encoding="utf-8")
     with client_for(static_dir=tmp_path) as client:
@@ -148,12 +176,13 @@ def test_lobby_titles_has_more_than_game_songs() -> None:
     assert len(lobby["titles"]) > 5
 
 
-@pytest.mark.parametrize("source", ["apple", "mock", "off"])
+@pytest.mark.parametrize("source", ["apple", "mock", "off", "wikimedia"])
 def test_lobby_says_where_the_audio_comes_from(source: str) -> None:
     """The page credits iTunes only when the clips really are Apple's."""
     provider = FakeProvider()
     provider.source = source
-    with client_for(provider) as client:
+    deck = WIKIMEDIA_DECK if source == "wikimedia" else DECK
+    with client_for(provider, deck=deck) as client:
         with client.websocket_connect(f"/ws/{new_room(client)}") as ws:
             assert join(ws, "ana")["audio"] == source
 
@@ -335,8 +364,26 @@ def test_round_end_reveals_attribution_fields() -> None:
         assert end["track_view_url"] == song.track_view_url
         assert set(end["results"]) == {"ana", "beto"}
         assert end["scores"] == end["results"]
+        assert (end["credit"], end["license"]) == ("", "")
 
     play(client_for(provider), body)
+
+
+def test_credit_and_license_are_only_sent_with_the_answer() -> None:
+    """The performer could give the piece away."""
+
+    def body(code: str, ana: Any, beto: Any, start: dict[str, Any]) -> None:
+        assert not {"credit", "license"} & start.keys()
+        both_guess(ana, beto, "x")
+        while (message := ana.receive_json())["type"] != "round_end":
+            assert not {"credit", "license"} & message.keys()
+        assert (message["credit"], message["license"]) == ("Orquesta de Prueba", "CC0")
+
+    timing = Timing(
+        start_delay=0.0, reveal_seconds=0.05, tick_seconds=0.01, guess_cooldown=0.0,
+        round_seconds=0.2,
+    )
+    play(client_for(deck=WIKIMEDIA_DECK, timing=timing), body)
 
 
 def test_full_game_is_played_and_saved() -> None:

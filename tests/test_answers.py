@@ -122,3 +122,14 @@ def test_legacy_apostrophe_alias_cannot_hide_omitted_word() -> None:
 
     assert is_correct("i dont wanna wait", song)
     assert not is_correct("dont wanna wait", song)
+
+
+def test_a_different_number_is_a_different_piece():
+    song = make_song("Sinfonía n.º 40")
+    assert is_correct("sinfonia no. 40", song)
+    assert not is_correct("sinfonia n.º 5", song)
+    assert not is_correct("sinfonia n.º 41", song)
+
+
+def test_typos_are_still_accepted_in_titles_with_numbers():
+    assert is_correct("99 luftbalons", make_song("99 Luftballons"))

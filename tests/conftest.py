@@ -29,3 +29,15 @@ def make_song(title: str, track_id: int = 1, aliases: tuple[str, ...] = ()) -> S
         explicit=False,
         preview_url="https://audio-ssl.itunes.apple.com/x.m4a",
     )
+
+
+def make_wikimedia_song(title: str, track_id: int = -1, **fields: object) -> Song:
+    """Build a valid Song whose recording comes from Wikimedia Commons."""
+    data = make_song(title, track_id).model_dump() | {
+        "artwork_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Portrait.jpg",
+        "track_view_url": "https://commons.wikimedia.org/wiki/File:Piece.ogg",
+        "preview_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Piece.ogg",
+        "credit": "Orquesta de Prueba",
+        "license": "CC0",
+    }
+    return Song(**data | fields)

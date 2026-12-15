@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from conftest import make_song
+from conftest import make_song, make_wikimedia_song
 
 from heardle.audio import provider as audio
 from heardle.audio.provider import (
@@ -14,6 +14,7 @@ from heardle.audio.provider import (
     AudioUnavailable,
     MockProvider,
     OffProvider,
+    WikimediaProvider,
     make_provider,
 )
 
@@ -159,13 +160,25 @@ async def test_ffmpeg_timeout_raises() -> None:
         await audio._run_ffmpeg(args, timeout=0.05)
 
 
+async def test_wikimedia_serves_the_stored_clip(tmp_path: Path) -> None:
+    (tmp_path / "-961275.mp3").write_bytes(b"clip")
+    song = make_wikimedia_song("Para Elisa", track_id=-961275)
+    assert await WikimediaProvider(tmp_path).clip(song) == b"clip"
+
+
+async def test_wikimedia_without_the_clip_raises(tmp_path: Path) -> None:
+    with pytest.raises(AudioUnavailable, match="-961275"):
+        await WikimediaProvider(tmp_path).clip(make_wikimedia_song("Para Elisa", track_id=-961275))
+
+
 async def test_off_raises() -> None:
     with pytest.raises(AudioUnavailable):
         await OffProvider().clip(SONG)
 
 
 def test_factory() -> None:
-    assert [make_provider(name).source for name in ("apple", "mock", "off")] == ["apple", "mock", "off"]
+    names = ["apple", "mock", "off", "wikimedia"]
+    assert [make_provider(name).source for name in names] == names
     assert isinstance(make_provider("mock"), MockProvider)
     assert isinstance(make_provider("off"), OffProvider)
     assert isinstance(make_provider("apple"), AppleProvider)

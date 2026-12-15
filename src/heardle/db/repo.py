@@ -25,9 +25,11 @@ INSERT INTO songs (
     release_date,
     explicit,
     preview_url,
+    credit,
+    license,
     fetched_at
 )
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, clock_timestamp())
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, clock_timestamp())
 ON CONFLICT (track_id) DO UPDATE SET
     track_name = EXCLUDED.track_name,
     artist_name = EXCLUDED.artist_name,
@@ -39,6 +41,8 @@ ON CONFLICT (track_id) DO UPDATE SET
     release_date = EXCLUDED.release_date,
     explicit = EXCLUDED.explicit,
     preview_url = EXCLUDED.preview_url,
+    credit = EXCLUDED.credit,
+    license = EXCLUDED.license,
     fetched_at = clock_timestamp()
 """
 
@@ -54,7 +58,9 @@ SELECT
     s.genre,
     s.release_date,
     s.explicit,
-    s.preview_url
+    s.preview_url,
+    s.credit,
+    s.license
 FROM decks AS d
 JOIN deck_songs AS ds ON ds.deck_id = d.id
 JOIN songs AS s ON s.track_id = ds.track_id
@@ -172,6 +178,8 @@ def upsert_song(conn: psycopg.Connection[Any], song: Song) -> None:
                 song.release_date,
                 song.explicit,
                 song.preview_url,
+                song.credit,
+                song.license,
             ),
         )
 
@@ -282,6 +290,8 @@ def get_deck(conn: psycopg.Connection[Any], name: str) -> list[Song]:
             release_date=row[8],
             explicit=row[9],
             preview_url=row[10],
+            credit=row[11],
+            license=row[12],
         )
         for row in rows
     ]

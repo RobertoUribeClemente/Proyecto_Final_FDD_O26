@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS public.songs (
     fetched_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Added after the first deployment: running this file again updates older databases.
+ALTER TABLE public.songs ADD COLUMN IF NOT EXISTS credit  TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.songs ADD COLUMN IF NOT EXISTS license TEXT NOT NULL DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS public.decks (
     id         SERIAL PRIMARY KEY,
     name       TEXT        NOT NULL UNIQUE,

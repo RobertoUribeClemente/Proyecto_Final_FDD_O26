@@ -22,6 +22,7 @@ import redis.asyncio as redis
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
+from starlette.types import Scope
 from pydantic import BaseModel, Field, StringConstraints, TypeAdapter, field_validator
 
 from heardle import DEFAULT_DECK
@@ -144,6 +145,23 @@ def _redis_scores(client: redis.Redis) -> SaveScores:
 
 async def _discard_scores(code: str, scores: dict[str, int]) -> None:
     """Used when REDIS_URL is empty."""
+
+
+# --- Page files ------------------------------------------------------------------
+
+
+class PageFiles(StaticFiles):
+    """The page, its script and its styles, checked for a new version on every load.
+
+    Without Cache-Control, browsers guess how long a file stays fresh: after a deploy,
+    Safari kept running an old app.js against the new server and the game broke.
+    no-cache still keeps the file; an unchanged one costs only a 304.
+    """
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 # --- Rooms ----------------------------------------------------------------------
@@ -415,7 +433,7 @@ def create_app(
         await Connection(websocket, app.state.lobby, session).serve()
 
     if static_dir.is_dir():  # last: it catches every other path
-        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+        app.mount("/", PageFiles(directory=static_dir, html=True), name="static")
     return app
 
 

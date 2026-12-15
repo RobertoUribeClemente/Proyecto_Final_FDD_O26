@@ -160,6 +160,20 @@ def test_static_files_are_served_at_root(tmp_path: Path) -> None:
         assert client.get("/health").json() == {"ok": True}
 
 
+@pytest.mark.parametrize("path", ["/", "/?sala=ABCD", "/app.js"])
+def test_page_files_are_revalidated_on_every_load(tmp_path: Path, path: str) -> None:
+    """Without it, Safari kept an old app.js after a deploy and the game broke."""
+    (tmp_path / "index.html").write_text("<h1>hola</h1>", encoding="utf-8")
+    (tmp_path / "app.js").write_text("// app", encoding="utf-8")
+    with client_for(static_dir=tmp_path) as client:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"
+        etag = response.headers["etag"]
+        # no-cache still lets the browser keep the file: an unchanged one costs a 304.
+        assert client.get(path, headers={"If-None-Match": etag}).status_code == 304
+
+
 # --- Lobby ------------------------------------------------------------------
 
 

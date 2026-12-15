@@ -13,6 +13,8 @@ from pydantic import TypeAdapter
 
 from heardle.apple.client import DEFAULT_CHART_LIMIT, DEFAULT_COUNTRY, AppleClient, AppleError
 from heardle.db import repo
+from heardle.db.seed import load_seed
+from heardle.models import Song
 from heardle.pipeline.build import build_deck, validate_curated_track_ids
 from heardle.pipeline.clips import Piece, build_clips
 from heardle.pipeline.export import write_seed
@@ -60,6 +62,10 @@ def _parser() -> argparse.ArgumentParser:
     clips.add_argument("--out", type=Path, default=Path("data/seed/clasica-wikimedia.json"),
                        help="Path to the output deck (default: %(default)s)")
     clips.add_argument("--deck", default="clasica-wikimedia", help="Deck name (default: %(default)s)")
+    load = commands.add_parser("load-seed", help="Add an exported deck to the database and freeze it")
+    load.add_argument(
+        "--file", type=Path, required=True, help="Path to a JSON file written by export-seed"
+    )
     for command in (build, freeze, export):
         command.add_argument("--deck", required=True, help="Deck name")
     return parser
@@ -90,6 +96,9 @@ def _run(args: argparse.Namespace, dsn: str) -> str:
         if args.command == "freeze":
             repo.freeze_deck(conn, args.deck)
             return f"Froze deck {args.deck!r}."
+        if args.command == "load-seed":
+            name, count = load_seed(conn, args.file)
+            return f"Loaded and froze deck {name!r} with {count} song(s)."
         songs = repo.get_deck(conn, args.deck)
 
     if not songs:

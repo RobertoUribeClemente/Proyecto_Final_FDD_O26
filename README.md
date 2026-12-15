@@ -44,10 +44,16 @@ Al arrancar sobre una base vacía, el servidor importa las 100 canciones del
 [seed congelado](data/seed/mazo-congelado.json) y deja `international-hits` listo
 para jugar. El audio simulado funciona con el seed incluido.
 
-Una base con canciones o mazos conserva su contenido al arrancar. Si ya contiene
-el mazo anterior, configura `DECK_NAME` con el nombre de ese mazo para seguir
-usándolo. Para probar el nuevo seed conservando esa base y sus partidas, usa una
-base vacía independiente con el esquema aplicado y configura `DECK_NAME=international-hits`.
+Una base con canciones o mazos conserva su contenido al arrancar. Para agregarle el
+mazo del seed sin perder sus partidas, usa `load-seed`:
+
+```bash
+docker compose --profile pipeline run --rm --build pipeline load-seed --file data/seed/mazo-congelado.json
+```
+
+Después configura `DECK_NAME=international-hits` en `.env` y corre
+`docker compose up -d game-server`, que corta las partidas en curso. Para seguir con el
+mazo anterior, deja su nombre en `DECK_NAME`.
 
 | Ruta | Uso |
 | --- | --- |
@@ -82,6 +88,10 @@ evalúa y `guess_result` trae `too_soon: true`.
 Después de cada canción, la revelación dura `duration` segundos (15). A partir de
 `skip_after` (5) se acepta `skip`; si lo mandan todos los jugadores conectados, la
 siguiente canción empieza antes.
+
+Una partida nunca repite canciones. Entre partidas, el servidor usa primero las que no han
+sonado; cuando ya pasaron todas, deja para el final las más recientes. Con 100 canciones hay 20
+partidas sin repetir. Ese registro se borra al reiniciar el servidor.
 
 Las salas viven en la memoria del proceso, así que el servidor corre con un solo worker.
 
@@ -291,6 +301,11 @@ de `Song` y puede validarse con `Song.model_validate()`.
 
 El archivo contiene solo metadatos. `export-seed` crea los directorios necesarios
 y reemplaza el archivo de destino si la exportación se completa.
+
+`load-seed --file <archivo>` agrega el mazo a una base que puede tener otros y lo
+congela. Reemplaza un mazo con el mismo nombre solo si no está congelado. Las canciones
+son compartidas entre mazos: si el archivo trae datos distintos para una canción de un
+mazo congelado, el comando indica cuál es. Ante cualquier error, la base queda como estaba.
 
 El seed incluye las 100 pistas de `international-hits` y sus URLs de catálogo.
 Usa `AUDIO_PROVIDER=mock` para ejecutar partidas con audio simulado.

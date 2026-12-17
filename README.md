@@ -70,8 +70,9 @@ mazo anterior, deja su nombre en `DECK_NAME`.
 | `GET /room-limits` | Límites de jugadores (`min_players` y `max_players`) |
 | `GET /health` | `{"ok": true}` |
 
-Mensajes del navegador: `join {name}`, `start` (solo quien creó la sala), `guess {text}`
-y `skip` (pasar a la siguiente canción durante la revelación).
+Mensajes del navegador: `join {name}`, `start` (solo quien creó la sala), `guess {text}`,
+`skip` (pasar a la siguiente canción durante la revelación) y `ping {t}` (medir el reloj
+del servidor; se puede mandar antes de `join`).
 
 Mensajes del servidor:
 
@@ -84,10 +85,15 @@ Mensajes del servidor:
 | `round_end` | `round`, `title`, `artist`, `artwork_url`, `track_view_url`, `credit`, `license`, `results` (puntos de la ronda), `scores` (acumulado), `skip_after`, `duration`, `skipped` (quienes ya quieren seguir) |
 | `skipped` | `players` (quienes ya quieren pasar a la siguiente canción) |
 | `game_end` | `scores` |
+| `pong` | `t` (el mismo del `ping`), `server_now` |
 | `error` | `message` |
 
-`starts_at` y `server_now` usan el reloj del servidor: el audio empieza
-`starts_at - server_now` segundos después de recibir el mensaje. Para reconectarse
+`starts_at` y `server_now` usan el reloj del servidor. Al conectarse, el navegador manda
+cinco `ping` y luego uno cada 10 s. Con la respuesta de ida y vuelta más rápida calcula la
+diferencia entre su reloj y el del servidor, y con ella convierte `starts_at` a su propia
+hora. Así, un aparato con la red más lenta no empieza más tarde que los demás. Mientras no
+tenga ningún `pong`, el audio empieza `starts_at - server_now` segundos después de recibir
+el mensaje. Para reconectarse
 hay 30 segundos: se abre otro WebSocket y se manda `join` con el mismo nombre.
 
 Entre dos respuestas del mismo jugador debe pasar medio segundo. Si llega antes, no se
@@ -217,8 +223,8 @@ sequenceDiagram
 ```
 
 - **Todos oyen lo mismo al mismo tiempo:** el servidor manda la hora de inicio (`starts_at`)
-  junto con su propia hora (`server_now`), así que un navegador con el reloj mal puede
-  calcular cuánto esperar.
+  en su propio reloj, y cada navegador lo convierte a su hora con la diferencia que midió
+  con `ping` y `pong`. Ni un reloj mal puesto ni una red más lenta retrasan el audio.
 - **Sin spoilers:** el navegador no recibe el título, el ID ni la dirección del audio antes
   de `round_end`. El token solo sirve durante la ronda; después, `/audio` responde 404.
 - **Las canciones no se repiten:** dentro de una partida nunca, y entre partidas el servidor

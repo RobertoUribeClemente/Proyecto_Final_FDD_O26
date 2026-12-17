@@ -227,6 +227,22 @@ def test_taken_name_can_be_retried_with_another() -> None:
                 assert join(other, "beto")["players"] == ["ana", "beto"]
 
 
+def test_ping_returns_the_server_clock_before_joining() -> None:
+    with client_for() as client, client.websocket_connect(f"/ws/{new_room(client)}") as ws:
+        before = time.monotonic()
+        ws.send_json({"type": "ping", "t": 1234.5})
+        pong = until(ws, "pong")
+        assert pong["t"] == 1234.5
+        assert before <= pong["server_now"] <= time.monotonic()
+
+
+@pytest.mark.parametrize("t", ["soon", None, "Infinity", "NaN"])
+def test_ping_needs_a_finite_number(t: object) -> None:
+    with client_for() as client, client.websocket_connect(f"/ws/{new_room(client)}") as ws:
+        ws.send_json({"type": "ping", "t": t})
+        assert until(ws, "error")["message"] == "Mensaje no válido."
+
+
 def test_full_room_starts_and_reconnects_and_skips() -> None:
     timing = Timing(start_delay=0, reveal_seconds=5, skip_after=0, tick_seconds=0.01)
     provider = FakeProvider()

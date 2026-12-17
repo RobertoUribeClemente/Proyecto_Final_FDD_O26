@@ -1,7 +1,7 @@
 # Proyecto_Final_FDD_O26
 
 Heardle es el proyecto final de la materia Fuentes de Datos. El juego web
-multijugador está diseñado para que de 2 a 4 personas compitan por adivinar lo
+multijugador está diseñado para que de 2 a 15 personas compitan por adivinar lo
 antes posible el título de una canción a partir de un fragmento de audio. El
 objetivo del proyecto es construir, a partir de metadatos de Apple, los mazos
 de canciones que se usarán en las partidas.
@@ -37,7 +37,7 @@ curl http://localhost:8000/health    # {"ok":true}
 Para jugar, abre <http://localhost:8000>, crea una sala y comparte el código, el enlace o
 el QR de la sala de espera: quien lo escanea solo escribe su nombre. El QR usa la dirección
 con la que abriste la página, así que con `localhost` no sirve para otro aparato.
-Se necesitan de 2 a 4 jugadores; para probar en una sola computadora, usa dos pestañas.
+Se necesitan de 2 a 15 jugadores; para probar en una sola computadora, usa dos pestañas.
 El sonido se activa solo: el navegador lo permite desde que el jugador toca «Crear sala»,
 «Unirme» o «Empezar». Si el navegador aún bloquea el sonido, otro toque o una tecla lo
 desbloquea en el punto de la ronda que se está jugando.
@@ -67,6 +67,7 @@ mazo anterior, deja su nombre en `DECK_NAME`.
 | `POST /rooms` | Crea una sala: `{"code": "ABCD"}` |
 | `WS /ws/{code}` | La partida; mensajes JSON con un campo `type` |
 | `GET /audio/{round_token}` | Clip de la ronda en curso; 404 cuando termina |
+| `GET /room-limits` | Límites de jugadores (`min_players` y `max_players`) |
 | `GET /health` | `{"ok": true}` |
 
 Mensajes del navegador: `join {name}`, `start` (solo quien creó la sala), `guess {text}`
@@ -76,7 +77,7 @@ Mensajes del servidor:
 
 | `type` | Campos |
 | --- | --- |
-| `lobby` | `players` (el primero puede iniciar), `titles`, `audio` (`apple`, `wikimedia`, `mock` u `off`) |
+| `lobby` | `players` (el primero puede iniciar), `min_players`, `max_players`, `titles`, `audio` (`apple`, `wikimedia`, `mock` u `off`) |
 | `round_start` | `round`, `audio_url`, `starts_at`, `server_now`, `duration` |
 | `guess_result` | `correct`, `points`, `too_soon` |
 | `player_scored` | `player`, `points` |
@@ -130,6 +131,7 @@ docker compose --profile harness run --rm --build harness
 | `auditoria_mazo` | El mazo tiene canciones válidas y sin repetir |
 | `sin_spoilers` | Nada identifica la canción antes de `round_end` y su audio deja de servirse al terminar la ronda |
 | `partida_completa_4_bots` | 4 bots juegan 5 rondas sin canciones repetidas y el marcador cuadra |
+| `partida_completa_15_bots` | 15 bots juegan 5 rondas, cada uno descarga su audio y verifica el marcador final |
 | `carrera_respuestas` | Con 4 aciertos simultáneos, solo uno recibe el bono |
 | `desconexion_y_regreso` | Un bot se va 10 s y vuelve con sus puntos |
 | `abandono` | En una sala de 2, si uno no vuelve en 30 s la partida termina |

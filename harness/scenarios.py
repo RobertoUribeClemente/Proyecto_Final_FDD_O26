@@ -90,14 +90,26 @@ async def _race(context: Context, bots: list[Bot]) -> list[int] | None:
 
 async def partida_completa_4_bots(context: Context) -> bool:
     """Four bots play five rounds and the score always adds up."""
-    name = "partida_completa_4_bots"
+    return await _partida_completa(context, 4)
+
+
+async def partida_completa_15_bots(context: Context) -> bool:
+    """Fifteen bots play five rounds, each fetching audio in every round."""
+    return await _partida_completa(context, 15)
+
+
+async def _partida_completa(context: Context, players: int) -> bool:
+    name = f"partida_completa_{players}_bots"
     totals: Counter[str] = Counter()
     songs: set[str] = set()
-    async with started_game(context, 4) as bots:
+    async with httpx.AsyncClient(base_url=context.base_url) as http, started_game(context, players) as bots:
         for number in range(1, ROUNDS + 1):
             start = await _start_round(bots)
             if start["round"] != number:
                 return _fail(name, f"se esperaba la ronda {number} y empezó la {start['round']}")
+            clips = await asyncio.gather(*(http.get(start["audio_url"]) for _ in bots))
+            if any(clip.status_code != 200 or not clip.content for clip in clips):
+                return _fail(name, f"ronda {number}: el audio no llegó a todos")
             await _solve(context, bots)
             end = await _end_round(bots)
             totals.update(end["results"])
@@ -109,7 +121,7 @@ async def partida_completa_4_bots(context: Context) -> bool:
 
     if len(songs) != ROUNDS:
         return _fail(name, "se repitió una canción")
-    if len(totals) != 4 or not all(totals.values()):
+    if len(totals) != players or not all(totals.values()):
         return _fail(name, f"faltan jugadores o puntos en el marcador: {dict(totals)}")
     if any(final["scores"] != dict(totals) for final in finals):
         return _fail(name, "el marcador final no coincide con las rondas")
@@ -260,6 +272,7 @@ def _fields(value: object, key: str = "") -> list[tuple[str, object]]:
 SCENARIOS: tuple[Scenario, ...] = (
     sin_spoilers,
     partida_completa_4_bots,
+    partida_completa_15_bots,
     carrera_respuestas,
     desconexion_y_regreso,
     abandono,

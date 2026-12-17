@@ -11,7 +11,7 @@ música clásica de Wikimedia Commons. El día de la presentación se cambia a l
 1. **Entrar.** Abre el enlace y escribe tu nombre. Una persona elige **Crear sala**. Los demás
    entran con el código de 4 letras, el enlace de **Compartir enlace** o el código QR que aparece
    en la sala. El enlace lleva la sala en la dirección (`?sala=CODIGO`).
-2. **Empezar.** Se necesitan de 2 a 4 jugadores. Solo quien creó la sala puede empezar; si sale
+2. **Empezar.** Se necesitan de 2 a 15 jugadores. Solo quien creó la sala puede empezar; si sale
    antes de empezar, el siguiente jugador queda a cargo.
 3. **Sonido.** No hay que activarlo: el navegador lo permite desde que tocas **Crear sala**,
    **Unirme** o **Empezar**. Solo sube el volumen de tu dispositivo.

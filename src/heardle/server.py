@@ -32,6 +32,8 @@ from heardle.db.games import save_game as insert_game
 from heardle.db.seed import load_seed_if_empty
 from heardle.game.history import SongHistory
 from heardle.game.room import (
+    MAX_PLAYERS,
+    MIN_PLAYERS,
     GameAlreadyStarted,
     NotEnoughPlayers,
     Phase,
@@ -358,7 +360,7 @@ class Connection:
         try:
             self._lobby.start(self._session)
         except NotEnoughPlayers:
-            self._error("Se necesitan al menos 2 jugadores.")
+            self._error(f"Se necesitan al menos {self._session.room.min_players} jugadores.")
         except GameAlreadyStarted:
             self._error("La partida ya empezó.")
 
@@ -418,6 +420,10 @@ def create_app(
     @app.get("/health")
     async def health() -> dict[str, bool]:
         return {"ok": True}
+
+    @app.get("/room-limits")
+    async def room_limits() -> dict[str, int]:
+        return {"min_players": MIN_PLAYERS, "max_players": MAX_PLAYERS}
 
     @app.post("/rooms")
     async def create_room() -> dict[str, str]:

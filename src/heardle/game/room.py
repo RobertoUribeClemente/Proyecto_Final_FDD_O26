@@ -19,6 +19,10 @@ from heardle.game.scoring import points
 from heardle.models import Song
 
 
+MIN_PLAYERS = 2
+MAX_PLAYERS = 15
+
+
 class RoomFull(Exception):
     """The room already has `max_players` players."""
 
@@ -86,8 +90,8 @@ class Room:
         rng: random.Random,
         rounds: int = 5,
         round_seconds: float = 15.0,
-        max_players: int = 4,
-        min_players: int = 2,
+        max_players: int = MAX_PLAYERS,
+        min_players: int = MIN_PLAYERS,
         reconnect_seconds: float = 30.0,
     ) -> None:
         if rounds < 1:

@@ -52,10 +52,32 @@ def test_needs_two_players() -> None:
         room.start(now=0.0)
 
 
-def test_fifth_player_rejected() -> None:
-    room = room_with(["ana", "beto", "caro", "dani"])
+def test_full_room_scores_five_rounds() -> None:
+    players = [f"p{i}" for i in range(15)]
+    room = room_with(players)
     with pytest.raises(RoomFull):
-        room.join("eli", now=0.0)
+        room.join("extra", now=0.0)
+    start = room.start(now=0.0)
+
+    expected = {name: 1000 - 60 * i + (100 if i == 0 else 0)
+                for i, name in enumerate(players)}
+    for number in range(1, 6):
+        assert start.round == number
+        assert start.duration == 15.0
+        answer = title(room)
+        for i, name in enumerate(players):
+            assert room.tick(start.starts_at + i) is None
+            guess = room.guess(name, answer, now=start.starts_at + i)
+            assert guess.correct and guess.points == expected[name]
+        end = room.tick(start.starts_at + 14)
+        assert isinstance(end, RoundEnd)
+        assert end.results == expected
+        if number < 5:
+            start = room.next_round(start.starts_at + 20)
+
+    final = room.tick(start.starts_at + 14)
+    assert isinstance(final, GameEnd)
+    assert final.scores == {name: 5 * points for name, points in expected.items()}
 
 
 def test_join_after_start_rejected() -> None:

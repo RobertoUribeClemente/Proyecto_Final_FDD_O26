@@ -24,7 +24,8 @@
         <span data-fit>¿Qué rola</span>
         <span data-fit>es?</span>
       </h1>
-      <p class="lead">Suenan 15 segundos de una canción. Escribe el título antes que los demás: entre más rápido, más puntos. Para 2 a 4 jugadores.</p>
+      <p class="lead">Suenan 15 segundos de una canción. Escribe el título antes que los demás: entre más rápido, más puntos.</p>
+      <p id="home-capacity" hidden></p>
       <form id="join-form" autocomplete="off">
         <h2 id="invite" hidden>Vas a entrar a la sala <span id="invite-code" class="code"></span></h2>
         <label for="name">Tu nombre</label>
@@ -45,14 +46,14 @@
 
     <section id="lobby" hidden>
       <h2>Sala <span id="room-code" class="code"></span></h2>
+      <p id="lobby-status" aria-live="polite"></p>
+      <button id="start" type="button">Empezar</button>
+      <button id="share" type="button" class="quiet">Compartir enlace</button>
       <div id="scan">
         <svg id="qr" role="img" aria-label="Código QR para entrar a la sala"><path id="qr-modules"/></svg>
         <p>Escanea para entrar, o abre <strong id="address"></strong> y escribe el código de la sala.</p>
       </div>
-      <button id="share" type="button" class="quiet">Compartir enlace</button>
-      <ul id="lobby-players" class="billing" aria-label="Jugadores"></ul>
-      <p id="lobby-status" aria-live="polite"></p>
-      <button id="start" type="button">Empezar</button>
+      <ul id="lobby-players" aria-label="Jugadores"></ul>
     </section>
 
     <section id="round" hidden>
@@ -101,8 +102,8 @@
 
     <section id="end" hidden>
       <h2 id="winner" class="billing"></h2>
-      <ol id="end-players" class="scores" aria-label="Marcador final"></ol>
       <button id="again" type="button">Jugar otra vez</button>
+      <ol id="end-players" class="scores" aria-label="Marcador final"></ol>
     </section>
   </main>
 

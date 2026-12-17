@@ -4,6 +4,7 @@ import asyncio
 import json
 import time
 from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
@@ -226,19 +227,53 @@ def test_taken_name_can_be_retried_with_another() -> None:
                 assert join(other, "beto")["players"] == ["ana", "beto"]
 
 
-def test_fifth_player_gets_error() -> None:
-    with client_for() as client:
-        code = new_room(client)
-        sockets = [client.websocket_connect(f"/ws/{code}") for _ in range(5)]
-        opened = [ws.__enter__() for ws in sockets]
-        try:
-            for i, ws in enumerate(opened[:4]):
-                join(ws, f"p{i}")
-            opened[4].send_json({"type": "join", "name": "p4"})
-            assert until(opened[4], "error")
-        finally:
-            for ws in sockets:
-                ws.__exit__(None, None, None)
+def test_full_room_starts_and_reconnects_and_skips() -> None:
+    timing = Timing(start_delay=0, reveal_seconds=5, skip_after=0, tick_seconds=0.01)
+    provider = FakeProvider()
+    with client_for(provider, timing=timing) as client, ExitStack() as stack:
+        path = f"/ws/{new_room(client)}"
+        players = [f"p{i}" for i in range(15)]
+        sockets = []
+        for i, name in enumerate(players):
+            with_seat = ExitStack()
+            stack.enter_context(with_seat)
+            ws = with_seat.enter_context(client.websocket_connect(path))
+            sockets.append(ws)
+            assert join(ws, name)["players"] == players[:i + 1]
+        assert client.get("/room-limits").json() == {"min_players": 2, "max_players": 15}
+        host = sockets[0]
+        with client.websocket_connect(path) as extra:
+            extra.send_json({"type": "join", "name": "extra"})
+            assert until(extra, "error")["message"] == "La sala está llena."
+        host.send_json({"type": "start"})
+        start = until(host, "round_start")
+        assert start["round"] == 1
+
+        with_seat.close()
+        sockets[-1] = stack.enter_context(client.websocket_connect(path))
+        lobby = join(sockets[-1], players[-1])
+        assert lobby["players"] == players
+        assert (lobby["min_players"], lobby["max_players"]) == (2, 15)
+        assert until(sockets[-1], "round_start")["audio_url"] == start["audio_url"]
+
+        title = provider.songs[0].answer_title
+        for ws in sockets:
+            ws.send_json({"type": "guess", "text": title})
+            assert until(ws, "guess_result")["correct"]
+        end = until(host, "round_end")
+        assert set(end["results"]) == set(players)
+        assert all(end["results"].values())
+        started = time.monotonic()
+        for ws in sockets[:-1]:
+            ws.send_json({"type": "skip"})
+        votes = until(host, "skipped")
+        while len(votes["players"]) < 14:
+            votes = until(host, "skipped")
+        assert set(votes["players"]) == set(players[:-1])
+        sockets[-1].send_json({"type": "skip"})
+        assert set(until(host, "skipped")["players"]) == set(players)
+        assert until(host, "round_start")["round"] == 2
+        assert time.monotonic() - started < timing.reveal_seconds
 
 
 @pytest.mark.parametrize(

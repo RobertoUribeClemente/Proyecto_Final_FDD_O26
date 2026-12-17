@@ -264,6 +264,8 @@ class Session:
         return {
             "type": "lobby",
             "players": list(self.room.scores),
+            "min_players": self.room.min_players,
+            "max_players": self.room.max_players,
             "titles": self._titles,
             "audio": self._provider.source,
         }

@@ -18,6 +18,8 @@ let joined = false; // the server accepted us on the current socket
 let playing = false;
 let lostAt = 0; // when the connection dropped; 0 while connected
 let players = [];
+let minPlayers;
+let maxPlayers;
 let titles = [];
 let scores = {};
 let gains = {}; // points won in the current round
@@ -305,7 +307,7 @@ const handlers = {
     joined = true;
     lostAt = 0;
     notice("");
-    ({ players, titles, audio: audioSource } = message);
+    ({ players, titles, audio: audioSource, min_players: minPlayers, max_players: maxPlayers } = message);
     if (playing) return; // reconnected mid-game: the next message sets the screen
     history.replaceState(null, "", `?sala=${room}`);
     renderLobby();
@@ -386,11 +388,14 @@ const handlers = {
     if (!reveal) return;
     const voted = message.players.includes(me);
     reveal.sent ||= voted;
-    const waiting = players.filter((name) => name !== me && !message.players.includes(name));
-    if (voted) {
+    const count = message.players.length;
+    if (players.length > 3) {
+      $("skip-status").textContent = count ? `${count} ${count === 1 ? "voto" : "votos"} para seguir.` : "";
+    } else if (voted) {
+      const waiting = players.filter((name) => name !== me && !message.players.includes(name));
       $("skip-status").textContent = waiting.length ? `Esperando a ${listNames(waiting)}.` : "";
-    } else if (message.players.length) {
-      const verb = message.players.length > 1 ? "quieren" : "quiere";
+    } else if (count) {
+      const verb = count > 1 ? "quieren" : "quiere";
       $("skip-status").textContent = `${listNames(message.players)} ya ${verb} seguir.`;
     } else {
       $("skip-status").textContent = "";
@@ -412,7 +417,12 @@ const handlers = {
       ? [winners.length > 1 ? "Empate" : "Ganó", ...winners]
       : ["Nadie", "acertó"];
     $("winner").ariaLabel = lines.join(" ");
-    $("winner").replaceChildren(...lines.map((text) => billingLine("span", text)));
+    $("winner").classList.toggle("billing", winners.length <= 2);
+    if (winners.length > 2) {
+      $("winner").textContent = `Empate entre ${listNames(winners)}`;
+    } else {
+      $("winner").replaceChildren(...lines.map((text) => billingLine("span", text)));
+    }
     renderScores("end-players");
     history.replaceState(null, "", location.pathname);
     setInvite("");
@@ -454,22 +464,23 @@ function drawQr(text) {
 
 function renderLobby() {
   const host = players[0];
-  const enough = players.length >= 2;
+  const enough = players.length >= minPlayers;
   $("room-code").textContent = room;
   $("address").textContent = location.host;
   drawQr(roomUrl());
   $("scan").hidden = host !== me; // guests are already in: show them who is playing
-  const seats = players.map((name) => billingLine("li", name));
-  if (!enough) {
-    seats.push(billingLine("li", "¿Contra quién?"));
-    seats.at(-1).className = "vacant";
-  }
-  $("lobby-players").replaceChildren(...seats);
+  $("lobby-players").replaceChildren(...players.map((name) => {
+    const seat = document.createElement("li");
+    seat.textContent = name;
+    return seat;
+  }));
   $("start").hidden = host !== me;
   $("start").disabled = !enough;
-  if (!enough) $("lobby-status").textContent = "Falta al menos un jugador. Comparte el código de la sala.";
-  else if (host === me) $("lobby-status").textContent = `${players.length} de 4 jugadores. Empieza cuando estén todos.`;
-  else $("lobby-status").textContent = `${host} empieza la partida.`;
+  const capacity = `${players.length} de ${maxPlayers} jugadores.`;
+  const instruction = !enough
+    ? `Se necesitan al menos ${minPlayers}. Comparte el código de la sala.`
+    : host === me ? "Puedes empezar." : `${host} empieza la partida.`;
+  $("lobby-status").textContent = `${capacity} ${instruction}`;
   show("lobby");
 }
 
@@ -673,6 +684,15 @@ $("suggestions").addEventListener("click", (event) => {
   const option = event.target.closest("li");
   if (option) guess(option.textContent);
 });
+
+fetch("/room-limits")
+  .then((response) => response.ok ? response.json() : null)
+  .then((limits) => {
+    if (!limits) return;
+    $("home-capacity").textContent = `Para ${limits.min_players} a ${limits.max_players} jugadores.`;
+    $("home-capacity").hidden = false;
+  })
+  .catch(() => {}); // Joining and creating rooms work independently of this text.
 
 setInterval(() => {
   updateClock();

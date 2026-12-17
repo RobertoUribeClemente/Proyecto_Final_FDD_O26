@@ -53,9 +53,13 @@ class GamePage:
             payload = json.loads(message)
             self.messages.append(payload)
             if payload["type"] == "join":
-                self.send("lobby", players=["Ana", "Beto"], titles=["Amanecer"], audio=self.provider)
+                self.lobby(["Ana", "Beto"])
 
         socket.on_message(receive)
+
+    def lobby(self, players: list[str]) -> None:
+        self.send("lobby", players=players, titles=["Amanecer"], audio=self.provider,
+                  min_players=2, max_players=15)
 
     def send(self, kind: str, **fields: object) -> None:
         self.sockets[-1].send(json.dumps({"type": kind, **fields}))
@@ -103,6 +107,51 @@ def audio_game(game: GamePage) -> GamePage:
     return game
 
 
+@pytest.mark.parametrize("width,height", [(1280, 800), (360, 640)])
+def test_full_room_layout_and_ranking(game: GamePage, width: int, height: int) -> None:
+    page = game.page
+    page.set_viewport_size({"width": width, "height": height})
+    page.route("**/room-limits", lambda route: route.fulfill(json={"min_players": 2, "max_players": 15}))
+    game.join()
+    expect(page.locator("#home-capacity")).to_have_text("Para 2 a 15 jugadores.")
+
+    players = ["Ana"] + [f"Jugador{i:02}NombreLargo" for i in range(1, 15)]
+    game.lobby(players)
+    expect(page.locator("#lobby-status")).to_contain_text("15 de 15 jugadores.")
+    start = page.get_by_role("button", name="Empezar")
+    expect(start).to_be_in_viewport()
+    expect(start).to_be_enabled()
+    names = page.locator("#lobby-players li")
+    expect(names).to_have_text(players)
+    names.last.scroll_into_view_if_needed()
+    expect(names.last).to_be_in_viewport()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    game.start()
+    expect(page.locator("#round-players li")).to_have_count(15)
+    scores = {name: i * 75 for i, name in enumerate(players)}
+    game.send("round_end", round=1, title="Amanecer", artist="Artista", artwork_url="/cover",
+              track_view_url="https://example.invalid/music", results=scores, scores=scores,
+              skip_after=0, duration=7, skipped=players[1:5])
+    expect(page.locator("#skip-status")).to_have_text("4 votos para seguir.")
+    expect(page.locator("#reveal-players li")).to_have_count(15)
+    page.locator("#skip").click()
+    game.send("skipped", players=players[:5])
+    expect(page.locator("#skip-status")).to_have_text("5 votos para seguir.")
+    expect(page.locator("#skip")).to_be_disabled()
+    assert {"type": "skip"} in game.messages
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    game.send("game_end", scores=scores)
+    expect(page.locator("#winner")).to_contain_text(players[-1])
+    expect(page.locator("#end-players .player")).to_have_text([*reversed(players[1:]), "Ana (tú)"])
+    expect(page.locator("#end-players .total")).to_have_text([str(v) for v in reversed(scores.values())])
+    last = page.locator("#end-players li").last
+    last.scroll_into_view_if_needed()
+    expect(last).to_be_in_viewport()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
 @pytest.mark.parametrize("voter", ["Ana", "Beto"])
 def test_reconnect_opens_the_final_reveal_with_the_recorded_vote(game: GamePage, voter: str) -> None:
     game.join()
@@ -129,6 +178,8 @@ def test_reconnect_opens_the_final_reveal_with_the_recorded_vote(game: GamePage,
 def test_expiry_disables_controls_and_cancels_a_queued_guess(game: GamePage) -> None:
     page = game.page
     game.join()
+    # The one-second round should advance only when the test moves the clock.
+    page.clock.pause_at(page.evaluate("Date.now()") + 1000)
     game.start(seconds=1.0)
     page.clock.run_for(650)
     guess = page.locator("#guess")

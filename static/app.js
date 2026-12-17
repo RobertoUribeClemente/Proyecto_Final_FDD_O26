@@ -126,6 +126,8 @@ let audio = null;
 let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
+let resuming = 0; // resumes still pending
+const TAP_HINT = "Toca la pantalla para escuchar la canción.";
 
 /** A click (including a completed tap) or key press can unlock Web Audio. */
 function unlockAudio() {
@@ -139,7 +141,10 @@ function unlockAudio() {
       meter.connect(audio.destination);
       audio.onstatechange = () => {
         if (audio.state === "running") playClip(round);
-        else stopClip();
+        else {
+          stopClip();
+          askForSound(round); // paused mid-round: a locked screen or a call
+        }
       };
       if (audio.state === "running") {
         playClip(round);
@@ -147,7 +152,7 @@ function unlockAudio() {
       }
     }
     // A blocked resume can stay pending. The next gesture can still retry it.
-    audio.resume().catch(() => {});
+    resumeAudio();
   } catch (error) {
     console.error(error);
   }
@@ -162,9 +167,30 @@ function updateSound() {
   }
 }
 
+/**
+ * A locked screen, a call or the browser itself can pause the audio between rounds.
+ * Try to resume it (enough if the page was already touched) and, while it stays
+ * paused, tell the player that a tap brings the sound back.
+ */
+function askForSound(current) {
+  if (audioSource === "off" || !joined || !current?.audioUrl || performance.now() >= current.endsAt) return;
+  $("feedback").textContent = TAP_HINT;
+  if (audio && audio.state !== "closed" && !resuming) resumeAudio();
+}
+
+function resumeAudio() {
+  resuming++;
+  audio.resume().catch(() => {}).finally(() => resuming--);
+}
+
 async function playClip(current) {
-  if (!joined || !current?.audioUrl || audio?.state !== "running" || clipRequest || source ||
+  if (audio?.state !== "running") {
+    askForSound(current);
+    return;
+  }
+  if (!joined || !current?.audioUrl || clipRequest || source ||
       performance.now() >= current.endsAt) return;
+  if ($("feedback").textContent === TAP_HINT) $("feedback").textContent = "";
   const request = (clipRequest = new AbortController());
   const canPlay = () =>
     joined && !request.signal.aborted && round === current && performance.now() < current.endsAt &&

@@ -40,7 +40,9 @@ con la que abriste la página, así que con `localhost` no sirve para otro apara
 Se necesitan de 2 a 15 jugadores; para probar en una sola computadora, usa dos pestañas.
 El sonido se activa solo: el navegador lo permite desde que el jugador toca «Crear sala»,
 «Unirme» o «Empezar». Si el navegador aún bloquea el sonido, otro toque o una tecla lo
-desbloquea en el punto de la ronda que se está jugando.
+desbloquea en el punto de la ronda que se está jugando. Si el sonido se pausa (pantalla
+bloqueada, una llamada), la página intenta reanudarlo sola y, mientras no pueda, la ronda
+dice «Toca la pantalla para escuchar la canción.».
 
 `AUDIO_PROVIDER` elige el audio: `mock` (un tono, para pruebas), `apple` (previews reales),
 `wikimedia` (música clásica del [plan B](#plan-b-música-clásica-de-wikimedia)) u `off` (lo retira). Después de cambiarlo, corre `docker compose up -d game-server`.

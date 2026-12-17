@@ -241,6 +241,67 @@ def test_a_later_gesture_retries_blocked_audio_in_sync(audio_game: GamePage, ges
     assert page.evaluate("[audioTest.stops, audioTest.disconnects]") == [1, 1]
 
 
+TAP_HINT = "Toca la pantalla para escuchar la canción."
+
+
+def test_blocked_audio_asks_for_a_tap_until_it_plays(audio_game: GamePage) -> None:
+    game = audio_game
+    page = game.page
+    game.start()
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+
+    page.locator("#guess").click()
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches")
+    game.finish_audio_step("bodies")
+    game.finish_audio_step("decodes", {"duration": 15})
+    page.wait_for_function("audioTest.starts.length === 1")
+    expect(page.locator("#feedback")).to_have_text("")
+
+
+def test_audio_paused_by_the_browser_resumes_without_a_gesture(audio_game: GamePage) -> None:
+    """A locked screen or a call pauses the audio; the next round tries to resume it alone."""
+    game = audio_game
+    page = game.page
+    game.start()
+    for step, result in [("resumes", "running"), ("fetches", None), ("bodies", None),
+                         ("decodes", {"duration": 15})]:
+        game.finish_audio_step(step, result)
+    page.wait_for_function("audioTest.starts.length === 1")
+    game.reveal()
+    page.evaluate("audioTest.context.setState('suspended')")
+
+    game.start(2)
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches", index=1)
+    game.finish_audio_step("bodies", index=1)
+    game.finish_audio_step("decodes", {"duration": 15}, index=1)
+    page.wait_for_function("audioTest.starts.length === 2")
+    expect(page.locator("#feedback")).to_have_text("")
+
+
+def test_audio_paused_mid_round_comes_back_in_sync(audio_game: GamePage) -> None:
+    game = audio_game
+    page = game.page
+    game.start()
+    for step, result in [("resumes", "running"), ("fetches", None), ("bodies", None),
+                         ("decodes", {"duration": 15})]:
+        game.finish_audio_step(step, result)
+    page.wait_for_function("audioTest.starts.length === 1")
+
+    page.clock.run_for(5_000)
+    page.evaluate("audioTest.context.setState('suspended')")
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches", index=1)
+    game.finish_audio_step("bodies", index=1)
+    game.finish_audio_step("decodes", {"duration": 15}, index=1)
+    page.wait_for_function("audioTest.starts.length === 2")
+    assert page.evaluate("audioTest.starts[1].offset") >= 2
+    expect(page.locator("#feedback")).to_have_text("")
+
+
 def test_pending_resume_waits_for_a_fresh_round_after_reconnect(audio_game: GamePage) -> None:
     game = audio_game
     page = game.page

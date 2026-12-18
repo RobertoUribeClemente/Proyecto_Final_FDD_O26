@@ -33,6 +33,7 @@ class GamePage:
         self.messages: list[dict[str, object]] = []
         self.errors: list[str] = []
         self.provider = "mock"
+        self.server_offset: float | None = None  # seconds; None: pings get no answer
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.route("**/*", self.serve_file)
         page.route_web_socket("**/ws/ABCD", self.connect)
@@ -54,6 +55,10 @@ class GamePage:
             self.messages.append(payload)
             if payload["type"] == "join":
                 self.lobby(["Ana", "Beto"])
+            elif payload["type"] == "ping" and self.server_offset is not None:
+                # An instant answer: the server clock is the page clock plus server_offset.
+                socket.send(json.dumps({"type": "pong", "t": payload["t"],
+                                        "server_now": payload["t"] / 1000 + self.server_offset}))
 
         socket.on_message(receive)
 
@@ -236,6 +241,67 @@ def test_a_later_gesture_retries_blocked_audio_in_sync(audio_game: GamePage, ges
     assert page.evaluate("[audioTest.stops, audioTest.disconnects]") == [1, 1]
 
 
+TAP_HINT = "Toca la pantalla para escuchar la canción."
+
+
+def test_blocked_audio_asks_for_a_tap_until_it_plays(audio_game: GamePage) -> None:
+    game = audio_game
+    page = game.page
+    game.start()
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+
+    page.locator("#guess").click()
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches")
+    game.finish_audio_step("bodies")
+    game.finish_audio_step("decodes", {"duration": 15})
+    page.wait_for_function("audioTest.starts.length === 1")
+    expect(page.locator("#feedback")).to_have_text("")
+
+
+def test_audio_paused_by_the_browser_resumes_without_a_gesture(audio_game: GamePage) -> None:
+    """A locked screen or a call pauses the audio; the next round tries to resume it alone."""
+    game = audio_game
+    page = game.page
+    game.start()
+    for step, result in [("resumes", "running"), ("fetches", None), ("bodies", None),
+                         ("decodes", {"duration": 15})]:
+        game.finish_audio_step(step, result)
+    page.wait_for_function("audioTest.starts.length === 1")
+    game.reveal()
+    page.evaluate("audioTest.context.setState('suspended')")
+
+    game.start(2)
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches", index=1)
+    game.finish_audio_step("bodies", index=1)
+    game.finish_audio_step("decodes", {"duration": 15}, index=1)
+    page.wait_for_function("audioTest.starts.length === 2")
+    expect(page.locator("#feedback")).to_have_text("")
+
+
+def test_audio_paused_mid_round_comes_back_in_sync(audio_game: GamePage) -> None:
+    game = audio_game
+    page = game.page
+    game.start()
+    for step, result in [("resumes", "running"), ("fetches", None), ("bodies", None),
+                         ("decodes", {"duration": 15})]:
+        game.finish_audio_step(step, result)
+    page.wait_for_function("audioTest.starts.length === 1")
+
+    page.clock.run_for(5_000)
+    page.evaluate("audioTest.context.setState('suspended')")
+    expect(page.locator("#feedback")).to_have_text(TAP_HINT)
+    game.finish_audio_step("resumes", "running", index=1)
+    game.finish_audio_step("fetches", index=1)
+    game.finish_audio_step("bodies", index=1)
+    game.finish_audio_step("decodes", {"duration": 15}, index=1)
+    page.wait_for_function("audioTest.starts.length === 2")
+    assert page.evaluate("audioTest.starts[1].offset") >= 2
+    expect(page.locator("#feedback")).to_have_text("")
+
+
 def test_pending_resume_waits_for_a_fresh_round_after_reconnect(audio_game: GamePage) -> None:
     game = audio_game
     page = game.page
@@ -354,6 +420,31 @@ def test_an_audio_operation_cannot_outlive_the_round(audio_game: GamePage, pendi
     assert page.evaluate("audioTest.starts.length") == 0
     for later_step in list(steps)[list(steps).index(pending_step) + 1:]:
         assert page.evaluate("step => audioTest[step].length", later_step) == 0
+
+
+@pytest.mark.parametrize("delay", [0.0, 0.3])
+def test_a_late_round_start_still_plays_on_the_server_clock(game: GamePage, delay: float) -> None:
+    """A round_start that spent `delay` seconds on the network starts at the same moment."""
+    page = game.page
+    page.add_init_script(path=HERE / "controlled_audio.js")
+    game.server_offset = 100.0
+    game.join()
+    page.clock.pause_at(page.evaluate("Date.now()") + 1_000)
+    page.clock.run_for(1_000)  # the page measures the clock right after connecting
+
+    now = page.evaluate("performance.now()") / 1000
+    sent_at = now + game.server_offset - delay  # server clock when it sent round_start
+    game.send("round_start", round=1, duration=15.0, starts_at=sent_at + 3, server_now=sent_at,
+              audio_url="/audio/1")
+    expect(page.locator("#round-title")).to_have_text("Canción 1 de 5")
+    game.finish_audio_step("resumes", "running")
+    game.finish_audio_step("fetches")
+    game.finish_audio_step("bodies")
+    game.finish_audio_step("decodes", {"duration": 15})
+    page.wait_for_function("audioTest.starts.length === 1")
+    playback = page.evaluate("audioTest.starts[0]")
+    assert playback["when"] == pytest.approx(3 - delay, abs=0.01)
+    assert playback["duration"] == pytest.approx(15, abs=0.01)
 
 
 def test_a_replacement_round_ignores_the_previous_decode(audio_game: GamePage) -> None:

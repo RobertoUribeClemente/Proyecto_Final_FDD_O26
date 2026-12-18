@@ -7,6 +7,10 @@ const RECONNECT_MS = 30_000; // the server keeps the seat this long
 const RETRY_MS = 1_000;
 const GUESS_PAUSE_MS = 600; // the server ignores guesses less than 500 ms apart
 const MAX_SUGGESTIONS = 5;
+const CLOCK_BURST = 5; // pings right after connecting
+const CLOCK_BURST_MS = 150;
+const CLOCK_EVERY_MS = 10_000;
+const CLOCK_SAMPLES = 8;
 
 const $ = (id) => document.getElementById(id);
 const screens = ["home", "lobby", "round", "reveal", "end"];
@@ -25,6 +29,7 @@ let scores = {};
 let gains = {}; // points won in the current round
 let round = null; // { startsAt, endsAt, duration, audioUrl } using performance.now()
 let reveal = null; // { skipAt, endsAt, last } in performance.now() milliseconds
+let clockSamples = []; // { rtt, offset }: offset is server ms minus performance.now()
 
 // --- Screens --------------------------------------------------------------------
 
@@ -121,6 +126,8 @@ let audio = null;
 let source = null;
 let meter = null; // measures the volume, for the speakers
 let clipRequest = null;
+let resuming = 0; // resumes still pending
+const TAP_HINT = "Toca la pantalla para escuchar la canción.";
 
 /** A click (including a completed tap) or key press can unlock Web Audio. */
 function unlockAudio() {
@@ -134,7 +141,10 @@ function unlockAudio() {
       meter.connect(audio.destination);
       audio.onstatechange = () => {
         if (audio.state === "running") playClip(round);
-        else stopClip();
+        else {
+          stopClip();
+          askForSound(round); // paused mid-round: a locked screen or a call
+        }
       };
       if (audio.state === "running") {
         playClip(round);
@@ -142,7 +152,7 @@ function unlockAudio() {
       }
     }
     // A blocked resume can stay pending. The next gesture can still retry it.
-    audio.resume().catch(() => {});
+    resumeAudio();
   } catch (error) {
     console.error(error);
   }
@@ -157,9 +167,30 @@ function updateSound() {
   }
 }
 
+/**
+ * A locked screen, a call or the browser itself can pause the audio between rounds.
+ * Try to resume it (enough if the page was already touched) and, while it stays
+ * paused, tell the player that a tap brings the sound back.
+ */
+function askForSound(current) {
+  if (audioSource === "off" || !joined || !current?.audioUrl || performance.now() >= current.endsAt) return;
+  $("feedback").textContent = TAP_HINT;
+  if (audio && audio.state !== "closed" && !resuming) resumeAudio();
+}
+
+function resumeAudio() {
+  resuming++;
+  audio.resume().catch(() => {}).finally(() => resuming--);
+}
+
 async function playClip(current) {
-  if (!joined || !current?.audioUrl || audio?.state !== "running" || clipRequest || source ||
+  if (audio?.state !== "running") {
+    askForSound(current);
+    return;
+  }
+  if (!joined || !current?.audioUrl || clipRequest || source ||
       performance.now() >= current.endsAt) return;
+  if ($("feedback").textContent === TAP_HINT) $("feedback").textContent = "";
   const request = (clipRequest = new AbortController());
   const canPlay = () =>
     joined && !request.signal.aborted && round === current && performance.now() < current.endsAt &&
@@ -246,7 +277,10 @@ function connect() {
   joined = false;
   let rejection = "";
 
-  ws.onopen = () => send({ type: "join", name: me });
+  ws.onopen = () => {
+    measureClock(ws); // first, so a reconnection mid-round already has a sample
+    send({ type: "join", name: me });
+  };
   ws.onmessage = ({ data }) => {
     if (ws !== socket) return;
     const message = JSON.parse(data);
@@ -277,6 +311,30 @@ function connect() {
 
 function send(message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+/**
+ * Each device hears round_start after its own network delay, so counting from that
+ * moment puts slow connections behind. Pings measure the server clock instead.
+ */
+function measureClock(ws) {
+  clockSamples = [];
+  let sent = 0;
+  const ping = () => {
+    if (ws !== socket || ws.readyState !== WebSocket.OPEN) return;
+    send({ type: "ping", t: performance.now() });
+    sent++;
+    setTimeout(ping, sent < CLOCK_BURST ? CLOCK_BURST_MS : CLOCK_EVERY_MS);
+  };
+  ping();
+}
+
+/** A server time in seconds as performance.now() milliseconds; null before any pong. */
+function localTime(serverSeconds) {
+  if (!clockSamples.length) return null;
+  // The fastest round trip has the least room for one-sided delay.
+  const best = clockSamples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
+  return serverSeconds * 1000 - best.offset;
 }
 
 function disconnect() {
@@ -318,7 +376,8 @@ const handlers = {
     playing = true;
     reveal = null;
     gains = {};
-    const startsAt = performance.now() + (message.starts_at - message.server_now) * 1000;
+    const startsAt = localTime(message.starts_at) ??
+      performance.now() + (message.starts_at - message.server_now) * 1000;
     const duration = message.duration * 1000;
     round = { startsAt, duration, endsAt: startsAt + duration, audioUrl: message.audio_url };
     document.body.dataset.round = message.round;
@@ -427,6 +486,14 @@ const handlers = {
     history.replaceState(null, "", location.pathname);
     setInvite("");
     show("end");
+  },
+
+  pong({ t, server_now: serverNow }) {
+    const now = performance.now();
+    const rtt = now - t;
+    if (!(rtt >= 0)) return;
+    clockSamples.push({ rtt, offset: serverNow * 1000 - (t + now) / 2 });
+    if (clockSamples.length > CLOCK_SAMPLES) clockSamples.shift();
   },
 
   error({ message }) {

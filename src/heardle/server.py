@@ -100,7 +100,14 @@ class SkipMessage(BaseModel):
     type: Literal["skip"]
 
 
-ClientMessage = JoinMessage | StartMessage | GuessMessage | SkipMessage
+class PingMessage(BaseModel):
+    """The page measures the server clock: it gets `t` back with `server_now`."""
+
+    type: Literal["ping"]
+    t: Annotated[float, Field(allow_inf_nan=False)]
+
+
+ClientMessage = JoinMessage | StartMessage | GuessMessage | SkipMessage | PingMessage
 _client_message: TypeAdapter[ClientMessage] = TypeAdapter(
     Annotated[ClientMessage, Field(discriminator="type")]
 )
@@ -327,6 +334,8 @@ class Connection:
     def _handle(self, message: ClientMessage | None) -> None:
         if message is None:
             self._error("Mensaje no válido.")
+        elif isinstance(message, PingMessage):
+            self._outbox.put_nowait({"type": "pong", "t": message.t, "server_now": clock()})
         elif isinstance(message, JoinMessage):
             self._join(message.name)
         elif self._name is None:

@@ -112,6 +112,20 @@ def audio_game(game: GamePage) -> GamePage:
     return game
 
 
+def test_home_form_stays_beside_title_on_wide_screens(game: GamePage) -> None:
+    page = game.page
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.route("**/room-limits", lambda route: route.fulfill(json={"min_players": 2, "max_players": 15}))
+    page.goto(ORIGIN)
+    expect(page.locator(".lead #home-capacity")).to_have_text("Para 2 a 15 jugadores.")
+
+    title = page.locator("#home h1").bounding_box()
+    form = page.locator("#join-form").bounding_box()
+    assert title is not None and form is not None
+    assert form["x"] >= title["x"] + title["width"]  # right column, not under the title
+    expect(page.get_by_role("button", name="Crear sala")).to_be_in_viewport()
+
+
 @pytest.mark.parametrize("width,height", [(1280, 800), (360, 640)])
 def test_full_room_layout_and_ranking(game: GamePage, width: int, height: int) -> None:
     page = game.page
